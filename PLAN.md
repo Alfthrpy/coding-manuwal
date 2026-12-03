@@ -192,14 +192,16 @@ export function twoPointersFrames(arr: number[], target: number): Frame[] { ... 
 - View primitif yang dipakai ulang: `ArrayView`, `StackView`, `GridView`, `TableView` (DP), `TreeView`,
   `GraphView` (SVG, layout manual dari koordinat yang ditentukan di preset).
 - Aksesibel: tombol punya label, warna bukan satu-satunya penanda (pakai label pointer/teks).
+- Bahasa visual, susunan Player, status elemen, dan field frame tambahan (`line`, status per elemen,
+  `question` untuk mode "Tebak dulu") mengikuti `docs/DESIGN.md §6.6`.
 
 ## 7. Halaman global
 
 | Halaman | Isi | Sesi (lihat CHECKLIST) |
 |---|---|---|
-| Beranda | Peta jalur + tombol "Mulai di sini" & "Lanjutkan: <lesson berikutnya>" | 01, 15 |
+| Beranda | **Papan latihan** (heatmap fase × lesson) + "Lanjutkan F1·04" / "Mulai F0·01" + "Ulas lagi" (DESIGN §6.5) | 01, 15 |
 | Mulai di sini | Cara belajar: urutan, aturan 30–45 menit buntu → lihat hint, spaced repetition, cara pakai situs | 05 |
-| Roadmap | **Peta jalur (transit map)**: tiap fase satu jalur, tiap lesson satu stasiun yang terisi saat selesai + export/import progress | 15 |
+| Roadmap | **Papan latihan penuh**: tiap fase satu baris, tiap lesson satu kotak bernomor berisi `latihan dicentang/total`, makin pekat saat latihan dicentang, ✓ saat selesai + export/import progress | 15 |
 | Cheatsheet | Tabel constraint→kompleksitas, kompleksitas operasi DS Python vs TS, ringkasan semua template | 15 |
 | Toolkit | Struktur data siap salin Python & TS (lihat §9), daftar dibuat otomatis dari `snippets/toolkit/*/meta.json` | 03 (halaman), item per lane |
 | Pattern Finder | Filter/search "sinyal" dari semua lesson → teknik + link lesson | 15 |
@@ -799,7 +801,7 @@ Catat setiap keputusan yang menyimpang dari plan, format: `YYYY-MM-DD — keputu
 dan log masing-masing ada di folder sendiri). Jalankan beberapa sesi agent sekaligus, satu lane per sesi,
 satu branch (`lane/sNN-<slug>`), satu PR. CI wajib hijau sebelum merge.
 
-**Scope v1.0 (wajib):** 59 lesson lengkap (teks, snippet teruji, latihan), toolkit, Roadmap transit map,
+**Scope v1.0 (wajib):** 59 lesson lengkap (teks, snippet teruji, latihan), toolkit, Roadmap papan latihan,
 Cheatsheet, Pattern Finder, progress, desain final, deploy HF.
 
 **Viz prioritas v1.0 (12):** f0-01 grafik pertumbuhan · f1-03 two pointers · f1-04 sliding window ·
@@ -815,6 +817,11 @@ semua link soal secara menyeluruh (Sesi 19), Lighthouse ≥ 90 di semua halaman.
 Detail lengkap di `docs/DESIGN.md`. Intinya:
 - Dirancang dulu sebagai artifact di Sesi 02 memakai skill `design:design-system`, `design:ux-copy`,
   `design:design-critique`, dan `design:accessibility-review`; pemilik memilih arah sebelum implementasi.
-- Ide utama diambil dari dunia subjek: **peta jalur (transit map)** untuk roadmap (fase = jalur,
-  lesson = stasiun), dan semua visualizer memakai satu bahasa visual yang konsisten.
+- Arah terpilih (Sesi 02 putaran 2): **papan latihan (heatmap)**, gelap ala editor (Geist + Geist Mono,
+  hitam kehijauan `#121412`, skala hijau 4 tingkat, oranye untuk "berikutnya"). Fase = baris, lesson = kotak
+  yang makin pekat sesuai latihan dicentang. Tanpa streak/kalender aktivitas.
+- Setiap penjelasan algoritma disertai visualisasi yang benar-benar menambah pemahaman; semua viz memakai satu
+  bahasa visual (status kandidat/aktif/dibandingkan/dibuang/selesai, label pointer, sorotan baris kode, mode
+  "Tebak dulu"), lihat `docs/DESIGN.md §6.6`.
+- Artifact desain final: https://claude.ai/artifact/BA4oEZDJE4zsKb8NjE3qkE (versi `1796298821-f07c`, menunggu persetujuan pemilik).
 - Aturan anti-"AI slop" wajib dipatuhi di semua halaman.

@@ -18,7 +18,7 @@ Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai · ⛔ menunggu keputus
 |---|---|---|---|---|---|
 | — | 00 | Plan & dokumen | — | — | ✅ |
 | H1 | 01 | Scaffold, tooling, CI, deploy HF | berurutan | 00 | 🟡 |
-| H1 | 02 | Desain UI di artifact (gate persetujuan pemilik) | berurutan | 01* | 🟡 |
+| H1 | 02 | Desain UI di artifact (gate persetujuan pemilik) | berurutan | 01* | 🟡 ⛔ |
 | H1 | 03 | Implementasi design system + komponen konten + progress | berurutan | 02 | ⬜ |
 | H2 | 04 | Viz framework + semua view primitif + lesson acuan f1-03 | berurutan | 03 | ⬜ |
 | H2 | 05 | Lane: Fase 0 Fondasi (6) + Mulai di sini | paralel | 04 | ⬜ |
@@ -31,7 +31,7 @@ Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai · ⛔ menunggu keputus
 | H3 | 12 | Lane: Fase 7B DP (f7-06..10) | paralel | 04 | ⬜ |
 | H3 | 13 | Lane: Fase 8A (f8-01..04) + Fenwick/SegTree/SortedList/Combinatorics | paralel | 04 | ⬜ |
 | H3 | 14 | Lane: Fase 8B (f8-05..08) + SparseTable/BinaryLifting | paralel | 04 | ⬜ |
-| H4 | 15 | Integrasi: f9-02, f9-04, Roadmap peta jalur, Cheatsheet, Pattern Finder, Beranda final | berurutan | 05–14 | ⬜ |
+| H4 | 15 | Integrasi: f9-02, f9-04, Roadmap papan latihan, Cheatsheet, Pattern Finder, Beranda final | berurutan | 05–14 | ⬜ |
 | H4 | 16 | QA & **rilis v1.0** | berurutan | 15 | ⬜ |
 | v1.1 | 17 | Playground / code runner | setelah rilis | 16 | ⬜ |
 | v1.1 | 18 | Visualizer sisanya | setelah rilis | 16 | ⬜ |
@@ -79,19 +79,21 @@ Status: 🟡 (menunggu ⛔ `HF_TOKEN` untuk deploy pertama)
 ---
 
 ## Sesi 02 — Desain UI di artifact
-Status: 🟡 (putaran 1 ditolak; ⛔ menunggu pemilik memilih arah putaran 2 A/B/C, lihat `docs/log/S02.md`)
+Status: 🟡 (arah C dipilih; desain final selesai, ⛔ menunggu persetujuan pemilik, lihat `docs/log/S02.md`)
 
 Ikuti `docs/DESIGN.md §1` dengan tepat.
 
 - [x] Panggil artifact `guide` (`intent: "design"`, lalu topik `design`); muat skill `design:design-system`,
       `design:ux-copy`, `design:design-critique`, `design:accessibility-review`.
-- [x] 2–3 arah visual (DESIGN §4) untuk layar Beranda + peta jalur, masing-masing dikritik dengan
+- [x] 2–3 arah visual (DESIGN §4) untuk layar Beranda, masing-masing dikritik dengan
       `design:design-critique` dan diperiksa terhadap aturan anti-slop (DESIGN §5).
-- [ ] ⛔ Pemilik memilih arah.
-- [ ] Kembangkan arah terpilih ke semua layar wajib (DESIGN §3): desktop, mobile, terang, gelap.
-- [ ] Microcopy final bahasa Indonesia lewat `design:ux-copy`.
-- [ ] Audit `design:accessibility-review` → perbaiki temuan.
-- [ ] Token & spesifikasi komponen ditulis ke `docs/DESIGN.md §6` (+ link artifact).
+- [x] ⛔ Pemilik memilih arah (putaran 2: C "Papan latihan", 2026-12-03).
+- [x] Kembangkan arah terpilih ke semua layar wajib (DESIGN §3): desktop, mobile, terang, gelap.
+- [x] Sistem visualisasi pembelajaran (Player, view primitif, status, pointer, sorotan kode, "Tebak dulu")
+      + mockup Two Pointers, Binary Search, Sliding Window, Dijkstra, tabel DP LCS, grafik Big-O.
+- [x] Microcopy final bahasa Indonesia lewat `design:ux-copy`.
+- [x] Audit `design:accessibility-review` → perbaiki temuan.
+- [x] Token & spesifikasi komponen ditulis ke `docs/DESIGN.md §6` (+ link artifact).
 - [ ] ⛔ Pemilik menyetujui desain final (catat tanggal).
 
 **DoD:** DESIGN §6 terisi lengkap, cukup jelas untuk diimplementasi tanpa melihat artifact.
@@ -103,7 +105,7 @@ Status: ⬜
 
 - [ ] `src/styles/tokens.css` dari DESIGN §6 + override CSS Starlight (warna, tipe, sidebar, header, tabel,
       Aside, tabs, code block); font self-host via `@fontsource`.
-- [ ] Override komponen Starlight yang perlu (mis. `PageTitle` untuk header "stasiun" lesson, `Hero`
+- [ ] Override komponen Starlight yang perlu (mis. `PageTitle` untuk header lesson + strip fase, `Sidebar`, `Hero`
       beranda) sesuai desain.
 - [ ] Tema Expressive Code sesuai token.
 - [ ] Extend schema `src/content.config.ts` (PLAN §5.2).
@@ -248,11 +250,11 @@ Status: ⬜
 
 - [ ] Pastikan semua PR lane 05–14 sudah merge; selesaikan permintaan komponen bersama dari log lane.
 - [ ] f9-02 Peta Pola dan f9-04 Studi Kasus Soal Hard & Rencana Latihan 12 Minggu.
-- [ ] `RoadmapDashboard.tsx`: **peta jalur** sesuai desain (59 stasiun dari content collection, status dari
-      progress), progress per fase, export/import progress.
+- [ ] `RoadmapDashboard.tsx`: **papan latihan** sesuai desain (59 kotak dari content collection, level dari
+      latihan dicentang), progress per fase, export/import progress.
 - [ ] `PatternFinder.tsx`: gabungkan `signals` + `tags` semua lesson saat build; search + filter → link lesson.
 - [ ] `cheatsheet.mdx`: tabel constraint, kompleksitas operasi DS (Python vs TS), indeks semua template.
-- [ ] Beranda final sesuai desain: peta jalur + "Lanjutkan: <lesson berikutnya>".
+- [ ] Beranda final sesuai desain: papan latihan + "Lanjutkan <lesson berikutnya>" + "Ulas lagi".
 - [ ] Indeks tiap fase diperbarui (link semua lesson, estimasi waktu total).
 
 ## Sesi 16 — QA & rilis v1.0
