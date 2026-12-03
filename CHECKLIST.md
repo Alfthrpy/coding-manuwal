@@ -21,10 +21,10 @@ Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai · ⛔ menunggu keputus
 | Hari | # | Sesi | Jenis | Bergantung | Status |
 |---|---|---|---|---|---|
 | — | 00 | Plan & dokumen | — | — | ✅ |
-| H1 | 01 | Scaffold, tooling, CI, deploy HF | berurutan | 00 | 🟡 |
+| H1 | 01 | Scaffold, tooling, CI, deploy HF | berurutan | 00 | ✅ |
 | H1 | 02 | Desain UI di artifact (gate persetujuan pemilik) | berurutan | 01* | ✅ |
-| H1 | 03 | Implementasi design system + komponen konten + progress | berurutan | 02 | 🟡 |
-| H2 | 04 | Viz framework + semua view primitif + lesson acuan f1-03 | berurutan | 03 | ⬜ |
+| H1 | 03 | Implementasi design system + komponen konten + progress | berurutan | 02 | ✅ |
+| H2 | 04 | Viz framework + semua view primitif + lesson acuan f1-03 | berurutan | 03 | ✅ |
 | H2 | 05 | Lane: Fase 0 Fondasi (6) + Mulai di sini | paralel | 04 | ⬜ |
 | H2 | 06 | Lane: Fase 1 Linear (8 sisa) + Deque/ListNode | paralel | 04 | ⬜ |
 | H2 | 07 | Lane: Fase 2 + Fase 3 (7) | paralel | 04 | ⬜ |
@@ -53,7 +53,7 @@ permintaan untuk Sesi 15.
 ---
 
 ## Sesi 01 — Scaffold, tooling, CI, deploy HF
-Status: 🟡 (menunggu ⛔ `HF_TOKEN` untuk deploy pertama)
+Status: ✅
 
 - [x] Inisialisasi Astro + Starlight (versi stabil terbaru) di root repo, TypeScript strict.
 - [x] Tambah `@astrojs/react`, React, Vitest, Prettier (+ plugin astro).
@@ -74,9 +74,9 @@ Status: 🟡 (menunggu ⛔ `HF_TOKEN` untuk deploy pertama)
       hapus file lama app Hoax Tracer, `concurrency`, smoke test URL).
 - [x] Uji image Docker secara lokal bila Docker tersedia (`docker build` + `curl localhost:7860`); kalau
       tidak tersedia, uji `npx serve@14 dist --listen 7860` dan catat.
-- [ ] ⛔ Langkah manual pemilik (tulis jelas di log & ringkasan akhir sesi): GitHub secret `HF_TOKEN`;
+- [x] ⛔ Langkah manual pemilik (tulis jelas di log & ringkasan akhir sesi): GitHub secret `HF_TOKEN` (dibuat pemilik dengan nama `HF_TOKENS`; workflow menerima keduanya);
       opsional hapus secrets lama dan lepas bucket `/data` di Space.
-- [ ] Semua quality gate lolos; setelah `HF_TOKEN` ada, deploy pertama sukses dan URL menampilkan situs.
+- [x] Semua quality gate lolos; setelah `HF_TOKEN` ada, deploy pertama sukses dan URL menampilkan situs (workflow deploy + smoke test hijau, 2026-12-03).
 
 **DoD:** CI hijau, situs kerangka live di https://petanihandal-ocr-services.hf.space.
 
@@ -106,7 +106,7 @@ Ikuti `docs/DESIGN.md §1` dengan tepat.
 ---
 
 ## Sesi 03 — Implementasi design system + komponen konten
-Status: 🟡 (token/CSS, tema kode, komponen konten, Beranda sederhana selesai; sisa: `PageTitle`/`Sidebar` ber-progres, `ProblemList`, `LessonDone`)
+Status: ✅
 
 - [x] `src/styles/tokens.css` dari DESIGN §6 + override CSS Starlight (warna, tipe, sidebar, header, tabel,
       Aside, tabs, code block); font self-host via `@fontsource`.
@@ -128,7 +128,7 @@ Status: 🟡 (token/CSS, tema kode, komponen konten, Beranda sederhana selesai; 
 ---
 
 ## Sesi 04 — Viz framework + view primitif + lesson acuan
-Status: ⬜
+Status: ✅
 
 Semua view primitif dibuat di sini supaya lane paralel tidak menyentuh komponen bersama.
 
