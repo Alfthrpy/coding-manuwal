@@ -9,10 +9,13 @@ dari `CHECKLIST.md`**. Kamu (agent) adalah engineer + penulis materi.
 ## Wajib dibaca di awal setiap sesi
 
 1. File ini (`CLAUDE.md`).
-2. `CHECKLIST.md` → cari **sesi pertama yang belum selesai** (`Status: ⬜` atau `🟡`). Itu tugasmu.
-3. `PLAN.md` → baca bagian umum (§1–§6) + bagian kurikulum untuk lesson yang kamu kerjakan.
+2. `CHECKLIST.md` → kerjakan sesi yang disebut user; kalau tidak disebut, **sesi pertama yang belum
+   selesai** (`⬜`/`🟡`) yang dependensinya sudah ✅. Itu tugasmu.
+3. `PLAN.md` → bagian umum (§1–§7), §13 timeline & scope, dan kurikulum (§8) untuk lesson yang kamu kerjakan.
 4. `docs/LESSON_TEMPLATE.mdx` + `docs/CONTENT_GUIDE.md` kalau sesi kamu menulis materi.
-5. Catatan "Handoff" dari sesi sebelumnya di bagian **Session Log** `CHECKLIST.md`.
+5. `docs/DESIGN.md` kalau sesi kamu menyentuh UI (komponen, CSS, viz, halaman global).
+6. `docs/DEPLOY_HF.md` kalau sesi kamu menyentuh deploy.
+7. Log sesi sebelumnya di `docs/log/` (minimal log dependensi sesimu).
 
 Kalau user memberi instruksi lain di chat, instruksi user menang.
 
@@ -28,12 +31,28 @@ Kalau user memberi instruksi lain di chat, instruksi user menang.
    npm run lint      # prettier --check + ruff
    npm run build     # build statis harus sukses
    ```
-4. Centang task yang selesai, set status `✅`, dan isi **Session Log** (apa yang dikerjakan, keputusan,
-   hal yang belum beres, saran untuk sesi berikutnya).
-5. Commit dengan pesan jelas (`feat(f1): two pointers & sliding window lessons`), lalu push ke branch
-   yang diminta user (default: branch kerja sesi ini; jangan force-push ke `main`).
-6. Kalau sesi terlalu besar untuk diselesaikan, selesaikan sebagian dengan rapi, status `🟡`, dan tulis
-   persis apa yang tersisa di Session Log.
+4. Centang task yang selesai, set status `✅` (di bagian sesi + tabel ringkasan), dan tulis log di
+   `docs/log/SNN.md` (apa yang dikerjakan, keputusan, yang belum beres, permintaan untuk sesi lain, handoff).
+5. Commit dengan pesan jelas (`feat(f1): two pointers & sliding window lessons`), push ke branch sesi
+   (lane: `lane/sNN-<slug>`), dan buka PR ke `main` bila user mengizinkan. Jangan force-push ke `main`.
+6. Kalau sesi terlalu besar, selesaikan sebagian dengan rapi, status `🟡`, dan tulis persis apa yang
+   tersisa di log.
+7. Langkah yang hanya bisa dilakukan pemilik (secret, persetujuan desain) ditandai ⛔ dan disebutkan
+   jelas di ringkasan akhir sesi.
+
+## Lane paralel (Sesi 05–14)
+
+Beberapa sesi agent berjalan bersamaan. Supaya tidak bentrok saat merge:
+- Sentuh hanya folder milik lane-mu: lesson fase-mu, `snippets/fN/`, `snippets/toolkit/<item>/`, viz khusus
+  topikmu (`src/components/viz/<Topic>Viz.tsx`, `src/viz/algos/<topic>.ts`), `docs/log/SNN.md`.
+- **Jangan** ubah komponen bersama, config, CSS token, atau lesson fase lain. Kalau butuh, tulis di log
+  bagian "Permintaan untuk sesi lain" → dikerjakan Sesi 15.
+- Di `CHECKLIST.md` ubah hanya bagian sesimu + baris status di tabel ringkasan.
+
+## Target rilis
+
+v1.0 dalam 3–5 hari (`PLAN.md §13`). Prioritaskan **kelengkapan dan kebenaran konten** di atas fitur tambahan.
+Visualizer hanya wajib untuk daftar viz prioritas; lesson lain memakai diagram statis yang rapi.
 
 ## Aturan teknis
 
@@ -51,6 +70,15 @@ Kalau user memberi instruksi lain di chat, instruksi user menang.
   UI di `src/components/viz/*.tsx`. Lihat `PLAN.md §6`.
 - Jangan commit file rahasia, `node_modules`, `dist`, `.venv`.
 
+## Aturan desain (ringkas — detail di `docs/DESIGN.md`)
+
+- Ikuti token & spesifikasi di `docs/DESIGN.md §6`. Tidak ada warna, font, atau ukuran hard-coded di luar token.
+- Patuhi aturan anti-"AI slop" (`docs/DESIGN.md §5`): tanpa hero + 3 kartu ikon, eyebrow kapital, gradien
+  ungu, bayangan besar, emoji di UI, atau slogan kosong.
+- Setiap perubahan UI dicek di 375px dan 1280px, terang dan gelap (screenshot Playwright, jangan di-commit).
+- Untuk pekerjaan desain gunakan skill `design:design-system`, `design:ux-copy`, `design:design-critique`,
+  dan `design:accessibility-review`.
+
 ## Aturan konten (ringkas — detail di `docs/CONTENT_GUIDE.md`)
 
 - Bahasa Indonesia santai tapi presisi. Istilah teknis tetap bahasa Inggris (array, stack, two pointers).
@@ -67,5 +95,10 @@ Kalau user memberi instruksi lain di chat, instruksi user menang.
 npm install                      # install deps
 pip install -r requirements-dev.txt
 npm run dev                      # dev server
-npm run new:lesson -- f1-04 sliding-window   # scaffold lesson + folder snippet (dibuat di Sesi 02)
+npm run new:lesson -- f1-04 sliding-window   # scaffold lesson + folder snippet (dibuat di Sesi 03)
 ```
+
+## Deploy
+
+Push ke `main` → GitHub Actions build lalu upload ke Hugging Face Docker Space `PetaniHandal/ocr-services`
+(https://petanihandal-ocr-services.hf.space). Butuh GitHub secret `HF_TOKEN`. Detail: `docs/DEPLOY_HF.md`.

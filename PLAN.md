@@ -47,7 +47,8 @@ atau TypeScript, tapi belum paham DSA secara sistematis.
 | Package manager | npm | Paling sederhana |
 | Runtime | Node 22 LTS, Python 3.11+ | — |
 | CI | GitHub Actions: check, lint, test, build | — |
-| Deploy | **GitHub Pages** lewat Actions (set `site` & `base` di `astro.config.mjs`) | Gratis |
+| Deploy | **Hugging Face Docker Space `PetaniHandal/ocr-services`** (sudah ada, isinya ditimpa), CPU Basic 2 vCPU / 16 GB, URL `https://petanihandal-ocr-services.hf.space`. Build di GitHub Actions → upload `dist/` + Dockerfile kecil. Detail: `docs/DEPLOY_HF.md` | Situs 100% statis, Space Docker yang sudah ada dipakai ulang |
+| Desain | Dirancang dulu sebagai **artifact** (Sesi 02) dengan skill desain, lalu diterapkan ke Starlight. Detail: `docs/DESIGN.md` | Tampilan khas, bukan template generik |
 | Code runner (Sesi 17) | Pyodide (Python, Web Worker, CDN), Sucrase untuk strip tipe TS lalu jalankan di Worker | Lazy-load, tidak membebani halaman lain |
 
 > Kalau API Starlight/Astro berubah dari yang tertulis di sini, ikuti dokumentasi resmi versi
@@ -58,9 +59,14 @@ atau TypeScript, tapi belum paham DSA secara sistematis.
 ```
 /
 ├─ CLAUDE.md  PLAN.md  CHECKLIST.md  README.md
+├─ Dockerfile                  # image HF Docker Space (build → serve di port 7860, uid 1000)
+├─ deploy/hf/README.md         # README + YAML frontmatter Space (sdk: docker | static)
 ├─ docs/
 │  ├─ LESSON_TEMPLATE.mdx      # template anatomi lesson
-│  └─ CONTENT_GUIDE.md         # gaya tulisan & aturan akurasi
+│  ├─ CONTENT_GUIDE.md         # gaya tulisan & aturan akurasi
+│  ├─ DESIGN.md                # brief desain, aturan anti-"AI slop", hasil Sesi 02
+│  ├─ DEPLOY_HF.md             # fakta & langkah deploy Hugging Face
+│  └─ log/                     # satu file log per sesi (SNN.md) → tidak bentrok saat paralel
 ├─ astro.config.mjs
 ├─ package.json  tsconfig.json  vitest.config.ts
 ├─ pyproject.toml              # konfigurasi pytest + ruff
@@ -75,7 +81,7 @@ atau TypeScript, tapi belum paham DSA secara sistematis.
 │  │  ├─ test_pair_sum_sorted.py
 │  │  ├─ pair_sum_sorted.ts
 │  │  └─ pair_sum_sorted.test.ts
-│  └─ toolkit/                 # Heap, Deque, DSU, Fenwick, SegTree, ... (py + ts)
+│  └─ toolkit/<nama>/          # Heap, Deque, DSU, ... (py + ts + test + meta.json) → halaman Toolkit dibuat otomatis
 ├─ src/
 │  ├─ content.config.ts        # extend docsSchema (lihat §5.2)
 │  ├─ content/docs/
@@ -105,8 +111,8 @@ atau TypeScript, tapi belum paham DSA secara sistematis.
 │  │     └─ <Topic>Viz.tsx      # mis. TwoPointersViz.tsx
 │  ├─ viz/algos/                # generator frame (fungsi murni) + *.test.ts
 │  ├─ lib/progress.ts           # localStorage store
-│  └─ styles/custom.css
-└─ .github/workflows/ci.yml, deploy.yml
+│  └─ styles/                   # tokens.css (hasil Sesi 02) + overrides Starlight
+└─ .github/workflows/ci.yml, deploy-hf.yml
 ```
 
 ## 5. Konvensi konten
@@ -189,15 +195,15 @@ export function twoPointersFrames(arr: number[], target: number): Frame[] { ... 
 
 ## 7. Halaman global
 
-| Halaman | Isi | Sesi |
+| Halaman | Isi | Sesi (lihat CHECKLIST) |
 |---|---|---|
-| Beranda | Pitch, cara pakai, tombol "Mulai di sini" & "Lanjutkan" (lesson terakhir yang belum selesai) | 01, 16 |
-| Mulai di sini | Cara belajar: urutan, aturan 30–45 menit buntu → lihat hint, spaced repetition, cara pakai situs | 03 |
-| Roadmap | Diagram fase + progress bar per fase + export/import progress | 16 |
-| Cheatsheet | Tabel constraint→kompleksitas, kompleksitas operasi DS Python vs TS, ringkasan semua template | 16 |
-| Toolkit | Struktur data siap salin Python & TS (lihat §9) | dibangun bertahap 03–14 |
-| Pattern Finder | Filter/search "sinyal" dari semua lesson → teknik + link lesson | 16 |
-| Playground | Code runner Python/TS dengan stdin ala HackerRank | 17 |
+| Beranda | Peta jalur + tombol "Mulai di sini" & "Lanjutkan: <lesson berikutnya>" | 01, 15 |
+| Mulai di sini | Cara belajar: urutan, aturan 30–45 menit buntu → lihat hint, spaced repetition, cara pakai situs | 05 |
+| Roadmap | **Peta jalur (transit map)**: tiap fase satu jalur, tiap lesson satu stasiun yang terisi saat selesai + export/import progress | 15 |
+| Cheatsheet | Tabel constraint→kompleksitas, kompleksitas operasi DS Python vs TS, ringkasan semua template | 15 |
+| Toolkit | Struktur data siap salin Python & TS (lihat §9), daftar dibuat otomatis dari `snippets/toolkit/*/meta.json` | 03 (halaman), item per lane |
+| Pattern Finder | Filter/search "sinyal" dari semua lesson → teknik + link lesson | 15 |
+| Playground | Code runner Python/TS dengan stdin ala HackerRank | 17 (v1.1) |
 
 ---
 
@@ -276,7 +282,7 @@ mengganti dengan soal setara.
   Consecutive Sequence (M), HR "Hash Tables: Ransom Note" (E), HR "Sherlock and Anagrams" (M),
   HR "Count Triplets" (M), HR "Frequency Queries" (M).
 
-**f1-03 Two Pointers** ⭐ *lesson acuan (gold standard), dibuat di Sesi 02*
+**f1-03 Two Pointers** ⭐ *lesson acuan (gold standard), dibuat di Sesi 04*
 - Materi: pointer berlawanan arah (array terurut), searah (slow/fast, partisi), merge dua array terurut,
   invariant "semua pasangan di luar [L,R] sudah dieliminasi", reduksi 3Sum → sort + two pointers.
 - Viz: L/R bergerak pada array terurut mencari target.
@@ -724,18 +730,18 @@ mengganti dengan soal setara.
 
 | Struktur/Util | Python | TypeScript | Dibuat di sesi |
 |---|---|---|---|
-| Fast I/O template | ✅ | ✅ | 03 |
-| `mulmod`, `modPow` (BigInt-safe) | (pakai `pow`) | ✅ | 03 / 14 |
-| `Deque` (ring buffer) | (pakai `collections.deque`) | ✅ | 05 |
+| Fast I/O template | ✅ | ✅ | 05 |
+| `mulmod`, `modPow` (BigInt-safe) | (pakai `pow`) | ✅ | 05 / 13 |
+| `Deque` (ring buffer) | (pakai `collections.deque`) | ✅ | 06 |
 | `MinHeap<T>` dengan comparator | (pakai `heapq`) | ✅ | 08 |
-| `buildTree` / `ListNode` helper (format LeetCode) | ✅ | ✅ | 05 / 08 |
+| `buildTree` / `ListNode` helper (format LeetCode) | ✅ | ✅ | 06 / 08 |
 | `Trie` | ✅ | ✅ | 08 |
-| `DSU` | ✅ | ✅ | 10 |
-| `Fenwick` | ✅ | ✅ | 14 |
-| `SegTree` (monoid) & `LazySegTree` | ✅ | ✅ | 14 |
-| `SortedList` sederhana (bucket/sqrt) | ✅ | ✅ | 14 |
-| `Combinatorics` (fact, invFact, nCr) | ✅ | ✅ | 14 |
-| `SparseTable`, `BinaryLifting` | ✅ | ✅ | 15 |
+| `DSU` | ✅ | ✅ | 09 |
+| `Fenwick` | ✅ | ✅ | 13 |
+| `SegTree` (monoid) & `LazySegTree` | ✅ | ✅ | 13 |
+| `SortedList` sederhana (bucket/sqrt) | ✅ | ✅ | 13 |
+| `Combinatorics` (fact, invFact, nCr) | ✅ | ✅ | 13 |
+| `SparseTable`, `BinaryLifting` | ✅ | ✅ | 14 |
 
 Semua item toolkit wajib punya test (termasuk test acak vs brute force untuk struktur data).
 
@@ -745,7 +751,8 @@ Semua item toolkit wajib punya test (termasuk test acak vs brute force untuk str
 - [ ] Frontmatter lengkap & valid (schema lolos `astro check`).
 - [ ] Anatomi 8 bagian lengkap sesuai `docs/LESSON_TEMPLATE.mdx`.
 - [ ] Semua snippet Python & TS ada, lolos test, tampil lewat `<CodeTabs>`.
-- [ ] Visualizer ada untuk lesson yang tercantum "Viz" di §8, algoritmanya ter-test.
+- [ ] Visualizer ada untuk lesson di **daftar viz prioritas v1.0** (§13); viz lain boleh menyusul di v1.1.
+- [ ] Mengikuti design system (`docs/DESIGN.md`): tidak ada warna/ukuran hard-coded di luar token.
 - [ ] Minimal 4 soal latihan bertingkat; tidak ada soal premium; URL berformat benar.
 - [ ] Klaim kompleksitas dicek ulang.
 - [ ] Tampil benar di mobile (lebar 375px) & dark mode.
@@ -763,3 +770,47 @@ Catat setiap keputusan yang menyimpang dari plan, format: `YYYY-MM-DD — keputu
 
 - 2026-12-03 — Stack Astro + Starlight + React islands, snippet sebagai file teruji — situs konten dengan
   sedikit interaktivitas; kode harus terbukti benar.
+- 2026-12-03 — Hosting di Hugging Face Space (bukan GitHub Pages) — permintaan pemilik. Dicek di dokumentasi
+  HF: membuat Docker Space baru butuh plan berbayar, tapi pemilik sudah punya Docker Space
+  `PetaniHandal/ocr-services` → dipakai ulang dan isinya ditimpa (instruksi pemilik). Static Space tetap jadi
+  cadangan gratis (lihat `docs/DEPLOY_HF.md`).
+- 2026-12-03 — UI dirancang dulu di artifact (Sesi 02) dengan skill desain, wajib lolos aturan anti-"AI slop"
+  di `docs/DESIGN.md` sebelum diimplementasi.
+- 2026-12-03 — Target rilis v1.0 dalam 3–5 hari → konten per fase dikerjakan **paralel** di branch terpisah
+  setelah fondasi (Sesi 01–04) selesai; Playground & sebagian visualizer dipindah ke v1.1.
+
+## 13. Timeline rilis & scope
+
+**Target:** v1.0 publik di Hugging Face dalam **3–5 hari** (paling cepat H4, paling lambat H5).
+
+| Hari | Sesi | Hasil akhir hari itu |
+|---|---|---|
+| H1 | 01 Scaffold + deploy HF · 02 Desain di artifact (**gate: pemilik menyetujui desain**) · 03 Design system + komponen konten | Situs kerangka sudah live di HF dengan tampilan final |
+| H2 | 04 Viz framework + lesson acuan f1-03 (pagi) → lane paralel 05–09 | Fase 0–6 sedang dikerjakan |
+| H3 | Sisa lane 05–09 + lane 10–14 | Semua 59 lesson ter-merge ke `main` |
+| H4 | 15 Integrasi halaman global · 16 QA → **rilis v1.0** | Live, link siap dibagikan |
+| H5 | Buffer: perbaikan hasil QA / lane yang molor | Batas rilis paling lambat |
+
+**Paralelisasi:** setelah Sesi 04 di-merge, lane 05–14 tidak saling bergantung (lesson, snippet, item toolkit,
+dan log masing-masing ada di folder sendiri). Jalankan beberapa sesi agent sekaligus, satu lane per sesi,
+satu branch (`lane/sNN-<slug>`), satu PR. CI wajib hijau sebelum merge.
+
+**Scope v1.0 (wajib):** 59 lesson lengkap (teks, snippet teruji, latihan), toolkit, Roadmap transit map,
+Cheatsheet, Pattern Finder, progress, desain final, deploy HF.
+
+**Viz prioritas v1.0 (12):** f0-01 grafik pertumbuhan · f1-03 two pointers · f1-04 sliding window ·
+f1-07 monotonic stack · f2-03 binary search · f3-02 pohon keputusan · f4-01 traversal · f4-03 heap ·
+f5-01 BFS/DFS · f5-05 Dijkstra · f7-01 tabel DP · f7-05 LCS. Lesson lain cukup diagram statis (SVG/tabel)
+di v1.0.
+
+**Backlog v1.1 (setelah rilis):** Playground/code runner (Sesi 17), visualizer sisanya (Sesi 18), verifikasi
+semua link soal secara menyeluruh (Sesi 19), Lighthouse ≥ 90 di semua halaman.
+
+## 14. Desain (ringkas)
+
+Detail lengkap di `docs/DESIGN.md`. Intinya:
+- Dirancang dulu sebagai artifact di Sesi 02 memakai skill `design:design-system`, `design:ux-copy`,
+  `design:design-critique`, dan `design:accessibility-review`; pemilik memilih arah sebelum implementasi.
+- Ide utama diambil dari dunia subjek: **peta jalur (transit map)** untuk roadmap (fase = jalur,
+  lesson = stasiun), dan semua visualizer memakai satu bahasa visual yang konsisten.
+- Aturan anti-"AI slop" wajib dipatuhi di semua halaman.

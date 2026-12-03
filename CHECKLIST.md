@@ -1,302 +1,301 @@
 # CHECKLIST — Eksekusi per Sesi Agent
 
-Cara pakai: setiap sesi agent baru cukup diberi prompt:
+**Target rilis v1.0: 3–5 hari** (H1 = hari pertama sesi 01). Timeline & scope: `PLAN.md §13`.
+
+Prompt untuk setiap sesi agent baru:
 
 > Baca `CLAUDE.md`, lalu kerjakan sesi berikutnya yang belum selesai di `CHECKLIST.md`.
 
-Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai
+Untuk lane paralel, sebutkan lane-nya:
 
-| # | Sesi | Status |
-|---|---|---|
-| 00 | Plan & dokumen (sesi ini) | ✅ |
-| 01 | Scaffold proyek, tooling, CI/CD | ⬜ |
-| 02 | Komponen inti + visualizer framework + lesson acuan f1-03 | ⬜ |
-| 03 | Fase 0 — Fondasi (6 lesson) + halaman Mulai di sini | ⬜ |
-| 04 | Fase 1A — f1-01, f1-02, f1-04, f1-05 | ⬜ |
-| 05 | Fase 1B — f1-06 s/d f1-09 + toolkit Deque | ⬜ |
-| 06 | Fase 2 — Searching & Sorting (4 lesson) | ⬜ |
-| 07 | Fase 3 — Divide & Conquer, Backtracking (3 lesson) | ⬜ |
-| 08 | Fase 4 — Tree (5 lesson) + toolkit Heap/Trie/tree helper | ⬜ |
-| 09 | Fase 5A — f5-01 s/d f5-03 + GraphView/GridView | ⬜ |
-| 10 | Fase 5B — f5-04 s/d f5-07 + toolkit DSU | ⬜ |
-| 11 | Fase 6 — Greedy (3 lesson) | ⬜ |
-| 12 | Fase 7A — DP f7-01 s/d f7-05 + TableView | ⬜ |
-| 13 | Fase 7B — DP f7-06 s/d f7-10 | ⬜ |
-| 14 | Fase 8A — f8-01 s/d f8-04 + toolkit Fenwick/SegTree/SortedList/Combinatorics | ⬜ |
-| 15 | Fase 8B — f8-05 s/d f8-08 + toolkit SparseTable/BinaryLifting | ⬜ |
-| 16 | Fase 9 + Cheatsheet + Pattern Finder + Roadmap dashboard + Beranda final | ⬜ |
-| 17 | Playground / Code Runner (Pyodide + TS) | ⬜ |
-| 18 | QA menyeluruh, polish, deploy final | ⬜ |
+> Baca `CLAUDE.md`, lalu kerjakan **Sesi 07** di `CHECKLIST.md`.
+
+Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai · ⛔ menunggu keputusan pemilik
+
+## Ringkasan
+
+| Hari | # | Sesi | Jenis | Bergantung | Status |
+|---|---|---|---|---|---|
+| — | 00 | Plan & dokumen | — | — | ✅ |
+| H1 | 01 | Scaffold, tooling, CI, deploy HF | berurutan | 00 | ⬜ |
+| H1 | 02 | Desain UI di artifact (gate persetujuan pemilik) | berurutan | 01* | ⬜ |
+| H1 | 03 | Implementasi design system + komponen konten + progress | berurutan | 02 | ⬜ |
+| H2 | 04 | Viz framework + semua view primitif + lesson acuan f1-03 | berurutan | 03 | ⬜ |
+| H2 | 05 | Lane: Fase 0 Fondasi (6) + Mulai di sini | paralel | 04 | ⬜ |
+| H2 | 06 | Lane: Fase 1 Linear (8 sisa) + Deque/ListNode | paralel | 04 | ⬜ |
+| H2 | 07 | Lane: Fase 2 + Fase 3 (7) | paralel | 04 | ⬜ |
+| H2 | 08 | Lane: Fase 4 Tree (5) + Heap/Trie/TreeNode | paralel | 04 | ⬜ |
+| H2 | 09 | Lane: Fase 5 Graph (7) + DSU | paralel | 04 | ⬜ |
+| H3 | 10 | Lane: Fase 6 Greedy (3) + f9-01, f9-03 | paralel | 04 | ⬜ |
+| H3 | 11 | Lane: Fase 7A DP (f7-01..05) | paralel | 04 | ⬜ |
+| H3 | 12 | Lane: Fase 7B DP (f7-06..10) | paralel | 04 | ⬜ |
+| H3 | 13 | Lane: Fase 8A (f8-01..04) + Fenwick/SegTree/SortedList/Combinatorics | paralel | 04 | ⬜ |
+| H3 | 14 | Lane: Fase 8B (f8-05..08) + SparseTable/BinaryLifting | paralel | 04 | ⬜ |
+| H4 | 15 | Integrasi: f9-02, f9-04, Roadmap peta jalur, Cheatsheet, Pattern Finder, Beranda final | berurutan | 05–14 | ⬜ |
+| H4 | 16 | QA & **rilis v1.0** | berurutan | 15 | ⬜ |
+| v1.1 | 17 | Playground / code runner | setelah rilis | 16 | ⬜ |
+| v1.1 | 18 | Visualizer sisanya | setelah rilis | 16 | ⬜ |
+| v1.1 | 19 | Verifikasi semua link soal + polish performa | setelah rilis | 16 | ⬜ |
+
+\* Sesi 02 bisa jalan bersamaan dengan Sesi 01 (artifact tidak menyentuh repo), tapi hasilnya dicatat
+ke repo setelah 01 di-merge.
+
+**Aturan lane paralel (05–14):** satu lane = satu sesi agent = satu branch `lane/sNN-<slug>` = satu PR.
+Sentuh hanya folder milik lane itu (lesson fase-nya, `snippets/fN/`, `snippets/toolkit/<item>/`, viz
+khusus topiknya, `docs/log/SNN.md`). Di `CHECKLIST.md` ubah **hanya** bagian sesi sendiri + status di
+tabel. Jangan ubah komponen bersama; kalau butuh perubahan di komponen bersama, catat di log sebagai
+permintaan untuk Sesi 15.
 
 ---
 
-## Sesi 01 — Scaffold proyek, tooling, CI/CD
+## Sesi 01 — Scaffold, tooling, CI, deploy HF
 Status: ⬜
 
 - [ ] Inisialisasi Astro + Starlight (versi stabil terbaru) di root repo, TypeScript strict.
-- [ ] Tambah `@astrojs/react`, React, Vitest, Prettier (+ plugin astro), konfigurasi `tsconfig` strict.
-- [ ] `pyproject.toml` (pytest `--import-mode=importlib`, testpaths `snippets`, konfigurasi ruff) +
-      `requirements-dev.txt`.
-- [ ] `snippets/conftest.py` dengan helper untuk memuat modul snippet berdasarkan path relatif file test.
-- [ ] Contoh snippet dummy `snippets/_example/add.py|.ts` + test keduanya (untuk membuktikan pipeline).
-- [ ] Script npm: `dev`, `build`, `preview`, `check` (astro check + tsc --noEmit), `test` (vitest run +
-      pytest), `test:ts`, `test:py`, `lint` (prettier --check + ruff check), `format`.
-- [ ] `astro.config.mjs`: title "DSA Dojo", locale default `id`, sidebar autogenerate per folder fase
-      (`fase-0-fondasi` … `fase-9-strategi`) + grup "Referensi" (Roadmap, Cheatsheet, Toolkit, Pattern
-      Finder, Playground), `site` & `base` untuk GitHub Pages (pakai nama repo `coding-manuwal`).
-- [ ] Buat folder fase dengan satu halaman `index.mdx` per fase (ringkasan fase + daftar lesson yang
-      akan datang, ambil dari PLAN §8).
-- [ ] Beranda sederhana (`index.mdx`, template splash Starlight) dengan pitch + tombol "Mulai di sini".
-- [ ] Halaman referensi placeholder: `roadmap`, `cheatsheet`, `toolkit`, `pattern-finder`, `playground`
-      (konten "segera hadir").
-- [ ] `src/styles/custom.css`: warna aksen, font yang nyaman dibaca, lebar konten.
-- [ ] `.gitignore`, `.nvmrc` (22), `README.md` (deskripsi singkat, cara menjalankan, link ke PLAN/CHECKLIST).
-- [ ] `.github/workflows/ci.yml`: setup Node 22 + Python 3.12 → install → check → lint → test → build
-      (di push & pull request).
-- [ ] `.github/workflows/deploy.yml`: deploy ke GitHub Pages saat push ke `main`.
-- [ ] Catat di Session Log: langkah manual yang perlu user lakukan (aktifkan Pages: Settings → Pages →
-      Source "GitHub Actions").
-- [ ] Semua quality gate lolos.
+- [ ] Tambah `@astrojs/react`, React, Vitest, Prettier (+ plugin astro).
+- [ ] `pyproject.toml` (pytest `--import-mode=importlib`, testpaths `snippets`, ruff) + `requirements-dev.txt`.
+- [ ] `snippets/conftest.py` dengan helper memuat modul snippet dari path relatif file test.
+- [ ] Snippet contoh `snippets/_example/add.py|.ts` + test keduanya (membuktikan pipeline).
+- [ ] Script npm: `dev`, `build`, `preview`, `check` (astro check + tsc --noEmit), `test`, `test:ts`, `test:py`,
+      `lint`, `format`.
+- [ ] `astro.config.mjs`: title "DSA Dojo", locale `id`, `site: https://petanihandal-ocr-services.hf.space`,
+      base `/`, sidebar autogenerate per folder fase (`fase-0-fondasi` … `fase-9-strategi`) + grup
+      "Referensi" (Roadmap, Cheatsheet, Toolkit, Pattern Finder, Playground).
+- [ ] Satu `index.mdx` per fase (ringkasan fase + daftar lesson yang akan datang dari PLAN §8).
+- [ ] Beranda & halaman referensi placeholder (tampilan default dulu; desain menyusul di Sesi 03).
+- [ ] `.gitignore`, `.nvmrc` (22), README diperbarui (cara menjalankan).
+- [ ] `.github/workflows/ci.yml`: Node 22 + Python 3.12 → install → check → lint → test → build (push & PR).
+- [ ] Deploy HF sesuai `docs/DEPLOY_HF.md`: `deploy/hf/README.md`, `deploy/hf/Dockerfile`,
+      `.github/workflows/deploy-hf.yml` (build → bundle → `hf upload` ke `PetaniHandal/ocr-services`,
+      hapus file lama app Hoax Tracer, `concurrency`, smoke test URL).
+- [ ] Uji image Docker secara lokal bila Docker tersedia (`docker build` + `curl localhost:7860`); kalau
+      tidak tersedia, uji `npx serve@14 dist --listen 7860` dan catat.
+- [ ] ⛔ Langkah manual pemilik (tulis jelas di log & ringkasan akhir sesi): GitHub secret `HF_TOKEN`;
+      opsional hapus secrets lama dan lepas bucket `/data` di Space.
+- [ ] Semua quality gate lolos; setelah `HF_TOKEN` ada, deploy pertama sukses dan URL menampilkan situs.
 
-**DoD:** `npm run build` sukses, situs menampilkan sidebar 10 fase + grup referensi, CI hijau.
+**DoD:** CI hijau, situs kerangka live di https://petanihandal-ocr-services.hf.space.
 
 ---
 
-## Sesi 02 — Komponen inti, visualizer framework, lesson acuan
+## Sesi 02 — Desain UI di artifact
 Status: ⬜
 
-- [ ] Extend schema di `src/content.config.ts` sesuai PLAN §5.2 (`lesson`, `signals`, `problems`), semua
-      field opsional untuk halaman non-lesson tapi divalidasi bila ada.
-- [ ] `Snippet.astro`: ambil isi file dari `snippets/` via `import.meta.glob` (`?raw`, eager, kecualikan file
-      test), hapus kata `export ` di TS saat render, error jelas kalau path tidak ada.
-- [ ] `CodeTabs.astro`: Starlight `<Tabs syncKey="lang">` berisi tab Python & TypeScript (pilihan bahasa
-      tersinkron & diingat di seluruh situs).
-- [ ] `ComplexityTable.astro`, `Signals.astro`, `Pitfalls.astro` (berbasis Starlight `Aside`/card).
-- [ ] `src/lib/progress.ts` sesuai PLAN §5.4 + unit test.
-- [ ] `ProblemList.tsx` (baca `problems` frontmatter, kelompok per difficulty, checkbox tersimpan, badge
-      platform, link buka tab baru) dan `LessonDone.tsx`.
-- [ ] Viz framework: `Player.tsx` + `ArrayView.tsx` sesuai PLAN §6 (kontrol, kecepatan, keyboard,
-      panel message/vars, responsif).
-- [ ] `scripts/new-lesson.mjs` (`npm run new:lesson -- f1-04 sliding-window`) membuat MDX dari template +
-      folder snippet.
-- [ ] `scripts/check-problems.mjs`: validasi URL (domain leetcode.com/hackerrank.com, format), duplikat,
-      difficulty valid; jalankan di `npm run check`.
-- [ ] **Lesson acuan f1-03 Two Pointers** lengkap (8 bagian, semua snippet + test, `TwoPointersViz` +
-      test algoritma) → menjadi contoh baku untuk semua sesi berikutnya.
-- [ ] Perbarui `docs/LESSON_TEMPLATE.mdx` bila ada penyesuaian API komponen.
-- [ ] Cek tampilan mobile (375px) & dark mode (screenshot Playwright, simpan di Session Log sebagai catatan
-      saja — jangan commit screenshot).
+Ikuti `docs/DESIGN.md §1` dengan tepat.
 
-**DoD:** f1-03 tampil sempurna, semua komponen dipakai di dalamnya, progress tersimpan setelah reload.
+- [ ] Panggil artifact `guide` (`intent: "design"`, lalu topik `design`); muat skill `design:design-system`,
+      `design:ux-copy`, `design:design-critique`, `design:accessibility-review`.
+- [ ] 2–3 arah visual (DESIGN §4) untuk layar Beranda + peta jalur, masing-masing dikritik dengan
+      `design:design-critique` dan diperiksa terhadap aturan anti-slop (DESIGN §5).
+- [ ] ⛔ Pemilik memilih arah.
+- [ ] Kembangkan arah terpilih ke semua layar wajib (DESIGN §3): desktop, mobile, terang, gelap.
+- [ ] Microcopy final bahasa Indonesia lewat `design:ux-copy`.
+- [ ] Audit `design:accessibility-review` → perbaiki temuan.
+- [ ] Token & spesifikasi komponen ditulis ke `docs/DESIGN.md §6` (+ link artifact).
+- [ ] ⛔ Pemilik menyetujui desain final (catat tanggal).
+
+**DoD:** DESIGN §6 terisi lengkap, cukup jelas untuk diimplementasi tanpa melihat artifact.
 
 ---
 
-## Sesi 03 — Fase 0: Fondasi
+## Sesi 03 — Implementasi design system + komponen konten
 Status: ⬜
 
-- [ ] `mulai-di-sini.mdx`: cara belajar, urutan, aturan buntu 30–45 menit, cara pakai latihan & progress.
-- [ ] f0-01 Big-O & Membaca Constraint (+ viz grafik pertumbuhan + kalkulator estimasi + kuis kecil).
+- [ ] `src/styles/tokens.css` dari DESIGN §6 + override CSS Starlight (warna, tipe, sidebar, header, tabel,
+      Aside, tabs, code block); font self-host via `@fontsource`.
+- [ ] Override komponen Starlight yang perlu (mis. `PageTitle` untuk header "stasiun" lesson, `Hero`
+      beranda) sesuai desain.
+- [ ] Tema Expressive Code sesuai token.
+- [ ] Extend schema `src/content.config.ts` (PLAN §5.2).
+- [ ] `Snippet.astro`, `CodeTabs.astro` (`<Tabs syncKey="lang">`), `ComplexityTable.astro`, `Signals.astro`,
+      `Pitfalls.astro`.
+- [ ] `src/lib/progress.ts` (PLAN §5.4) + test; `ProblemList.tsx`, `LessonDone.tsx`.
+- [ ] Halaman Toolkit otomatis dari `snippets/toolkit/*/meta.json` (nama, deskripsi, kompleksitas, snippet).
+- [ ] `scripts/new-lesson.mjs` dan `scripts/check-problems.mjs` (dijalankan di `npm run check`).
+- [ ] Halaman demo sementara memakai semua komponen; screenshot Playwright 375px & 1280px, terang & gelap,
+      bandingkan dengan artifact; jalankan `design:design-critique` pada hasil implementasi.
+
+**DoD:** tampilan situs sesuai artifact yang disetujui; deploy HF terbarui.
+
+---
+
+## Sesi 04 — Viz framework + view primitif + lesson acuan
+Status: ⬜
+
+Semua view primitif dibuat di sini supaya lane paralel tidak menyentuh komponen bersama.
+
+- [ ] `Player.tsx` (PLAN §6): kontrol, kecepatan, slider posisi, keyboard, panel message/vars, responsif,
+      `prefers-reduced-motion`.
+- [ ] View: `ArrayView`, `StackView`, `GridView`, `TableView` (DP), `TreeView`, `GraphView` (SVG, koordinat
+      preset) — masing-masing dengan halaman demo/story kecil dan test logika helper-nya.
+- [ ] **Lesson acuan f1-03 Two Pointers** lengkap (8 bagian, snippet + test, `TwoPointersViz` + test
+      algoritma). Ini contoh baku untuk semua lane.
+- [ ] Perbarui `docs/LESSON_TEMPLATE.mdx` sesuai API komponen final.
+- [ ] Hapus halaman demo sementara dari navigasi (boleh tetap di `/dev/` yang tidak tampil di sidebar).
+
+**DoD:** f1-03 sempurna di mobile & desktop, progress tersimpan setelah reload → **lane 05–14 boleh mulai**.
+
+---
+
+## Sesi 05 — Lane: Fase 0 Fondasi
+Status: ⬜ · Branch: `lane/s05-fase-0`
+
+- [ ] `mulai-di-sini.mdx`.
+- [ ] f0-01 Big-O & Membaca Constraint (**viz prioritas**: grafik pertumbuhan + kalkulator estimasi + kuis).
 - [ ] f0-02 Python untuk CP.
 - [ ] f0-03 TypeScript untuk CP.
 - [ ] f0-04 Input/Output HackerRank vs LeetCode.
-- [ ] f0-05 Rekursi & Call Stack (+ viz call stack / pohon rekursi).
+- [ ] f0-05 Rekursi & Call Stack.
 - [ ] f0-06 Matematika Dasar.
-- [ ] Toolkit: fast I/O template (py/ts), `mulmod` TS → tampilkan di `toolkit.mdx`.
+- [ ] Toolkit: `fast_io` (py/ts), `mulmod` (ts).
 
-**DoD:** 6 lesson memenuhi DoD per lesson (PLAN §10).
+## Sesi 06 — Lane: Fase 1 Linear
+Status: ⬜ · Branch: `lane/s06-fase-1`
 
----
+- [ ] f1-01 Array, String & Matrix.
+- [ ] f1-02 Hashing.
+- [ ] f1-04 Sliding Window (**viz prioritas**).
+- [ ] f1-05 Prefix Sum & Difference Array.
+- [ ] f1-06 Stack.
+- [ ] f1-07 Monotonic Stack (**viz prioritas**).
+- [ ] f1-08 Queue, Deque & Monotonic Deque.
+- [ ] f1-09 Linked List.
+- [ ] Toolkit: `deque` (ts), `list_node` (py/ts).
 
-## Sesi 04 — Fase 1A
-Status: ⬜
+## Sesi 07 — Lane: Fase 2 + Fase 3
+Status: ⬜ · Branch: `lane/s07-fase-2-3`
 
-- [ ] f1-01 Array, String & Matrix (+ viz rotasi/spiral).
-- [ ] f1-02 Hashing (+ viz Two Sum).
-- [ ] f1-04 Sliding Window (+ viz).
-- [ ] f1-05 Prefix Sum & Difference Array (+ viz).
-- [ ] Tambah view `GridView.tsx` jika dibutuhkan untuk spiral (bisa dipakai ulang di fase graph).
-
----
-
-## Sesi 05 — Fase 1B
-Status: ⬜
-
-- [ ] `StackView.tsx`.
-- [ ] f1-06 Stack (+ viz).
-- [ ] f1-07 Monotonic Stack (+ viz).
-- [ ] f1-08 Queue, Deque & Monotonic Deque (+ viz).
-- [ ] f1-09 Linked List (+ viz reverse).
-- [ ] Toolkit: `Deque` TS + test; helper `ListNode` / build list dari array (py & ts).
-- [ ] Halaman indeks Fase 1 diperbarui (link semua lesson).
-
----
-
-## Sesi 06 — Fase 2: Searching & Sorting
-Status: ⬜
-
-- [ ] f2-01 Algoritma Sorting (+ viz bar chart insertion/merge/quick).
+- [ ] f2-01 Algoritma Sorting.
 - [ ] f2-02 Custom Sort & Sorting sebagai Teknik.
-- [ ] f2-03 Binary Search (+ viz).
-- [ ] f2-04 Binary Search on Answer (+ viz predikat).
-
----
-
-## Sesi 07 — Fase 3: Divide & Conquer & Backtracking
-Status: ⬜
-
-- [ ] `TreeView.tsx` generik (dipakai untuk pohon keputusan & binary tree).
+- [ ] f2-03 Binary Search (**viz prioritas**).
+- [ ] f2-04 Binary Search on Answer.
 - [ ] f3-01 Divide & Conquer.
-- [ ] f3-02 Backtracking Dasar (+ viz pohon keputusan).
-- [ ] f3-03 Backtracking Lanjut & Pruning (+ viz N-Queens).
+- [ ] f3-02 Backtracking Dasar (**viz prioritas**: pohon keputusan).
+- [ ] f3-03 Backtracking Lanjut & Pruning.
 
----
+## Sesi 08 — Lane: Fase 4 Tree
+Status: ⬜ · Branch: `lane/s08-fase-4`
 
-## Sesi 08 — Fase 4: Tree
-Status: ⬜
-
-- [ ] f4-01 Binary Tree & Traversal (+ viz).
+- [ ] f4-01 Binary Tree & Traversal (**viz prioritas**).
 - [ ] f4-02 BST.
-- [ ] f4-03 Heap / Priority Queue (+ viz tree + array).
-- [ ] f4-04 Trie (+ viz).
+- [ ] f4-03 Heap / Priority Queue (**viz prioritas**).
+- [ ] f4-04 Trie.
 - [ ] f4-05 Pola DFS pada Tree Umum.
-- [ ] Toolkit: `MinHeap<T>` TS, `Trie` py/ts, `buildTree`/`TreeNode` helper format LeetCode py/ts.
+- [ ] Toolkit: `min_heap` (ts), `trie` (py/ts), `tree_node` (py/ts, format LeetCode).
 
----
+## Sesi 09 — Lane: Fase 5 Graph
+Status: ⬜ · Branch: `lane/s09-fase-5`
 
-## Sesi 09 — Fase 5A: Graph dasar
-Status: ⬜
-
-- [ ] `GraphView.tsx` (SVG, node/edge dengan koordinat preset, highlight, label bobot).
-- [ ] f5-01 Representasi Graph, DFS & BFS (+ viz).
-- [ ] f5-02 BFS Shortest Path, Grid & State Space (+ viz grid).
-- [ ] f5-03 Topological Sort & DAG (+ viz Kahn).
-
----
-
-## Sesi 10 — Fase 5B: Graph lanjut
-Status: ⬜
-
-- [ ] f5-04 Union-Find (+ viz).
-- [ ] f5-05 Shortest Path Berbobot (+ viz Dijkstra).
+- [ ] f5-01 Representasi Graph, DFS & BFS (**viz prioritas**).
+- [ ] f5-02 BFS Shortest Path, Grid & State Space.
+- [ ] f5-03 Topological Sort & DAG.
+- [ ] f5-04 Union-Find.
+- [ ] f5-05 Shortest Path Berbobot (**viz prioritas**: Dijkstra).
 - [ ] f5-06 Minimum Spanning Tree.
-- [ ] f5-07 Graph Lanjut (bipartite, SCC, bridges, Euler).
-- [ ] Toolkit: `DSU` py/ts (+ test acak vs brute force).
+- [ ] f5-07 Graph Lanjut.
+- [ ] Toolkit: `dsu` (py/ts, test acak vs brute force).
 
----
-
-## Sesi 11 — Fase 6: Greedy
-Status: ⬜
+## Sesi 10 — Lane: Fase 6 Greedy + Strategi (sebagian)
+Status: ⬜ · Branch: `lane/s10-fase-6-9`
 
 - [ ] f6-01 Greedy & Cara Membuktikannya.
-- [ ] f6-02 Interval & Sweep Line (+ viz).
+- [ ] f6-02 Interval & Sweep Line.
 - [ ] f6-03 Greedy + Heap.
+- [ ] f9-01 Framework Menghadapi Soal Baru.
+- [ ] f9-03 Debugging, Stress Testing & Performa (+ snippet stress test py/ts).
 
----
+## Sesi 11 — Lane: Fase 7A DP
+Status: ⬜ · Branch: `lane/s11-fase-7a`
 
-## Sesi 12 — Fase 7A: DP bagian 1
-Status: ⬜
-
-- [ ] `TableView.tsx` (tabel DP + panah dependensi + highlight sel).
-- [ ] f7-01 Cara Berpikir DP (+ viz).
+- [ ] f7-01 Cara Berpikir DP (**viz prioritas**: tabel DP).
 - [ ] f7-02 DP 1D.
 - [ ] f7-03 DP Grid & 2D.
-- [ ] f7-04 Knapsack (+ viz).
-- [ ] f7-05 DP String & Sequence (+ viz LCS).
+- [ ] f7-04 Knapsack.
+- [ ] f7-05 DP String & Sequence (**viz prioritas**: LCS).
 
----
-
-## Sesi 13 — Fase 7B: DP bagian 2
-Status: ⬜
+## Sesi 12 — Lane: Fase 7B DP
+Status: ⬜ · Branch: `lane/s12-fase-7b`
 
 - [ ] f7-06 Interval DP.
 - [ ] f7-07 Bitmask DP.
-- [ ] f7-08 DP on Tree & Rerooting (+ viz).
+- [ ] f7-08 DP on Tree & Rerooting.
 - [ ] f7-09 Digit DP & Counting DP.
 - [ ] f7-10 DP State Machine & Optimasi DP.
 
----
-
-## Sesi 14 — Fase 8A: Advanced bagian 1
-Status: ⬜
+## Sesi 13 — Lane: Fase 8A
+Status: ⬜ · Branch: `lane/s13-fase-8a`
 
 - [ ] f8-01 Bit Manipulation.
 - [ ] f8-02 Number Theory & Kombinatorika.
-- [ ] f8-03 Fenwick Tree (+ viz).
-- [ ] f8-04 Segment Tree (+ viz).
-- [ ] Toolkit: `Fenwick`, `SegTree`, `LazySegTree`, `SortedList`, `Combinatorics`, `modPow` TS (semua py/ts
-      + test acak vs brute force).
+- [ ] f8-03 Fenwick Tree.
+- [ ] f8-04 Segment Tree.
+- [ ] Toolkit: `fenwick`, `seg_tree`, `lazy_seg_tree`, `sorted_list`, `combinatorics`, `mod_pow` (py/ts,
+      test acak vs brute force).
 
----
-
-## Sesi 15 — Fase 8B: Advanced bagian 2
-Status: ⬜
+## Sesi 14 — Lane: Fase 8B
+Status: ⬜ · Branch: `lane/s14-fase-8b`
 
 - [ ] f8-05 Sparse Table, Sqrt Decomposition & Query Offline.
-- [ ] f8-06 LCA & Binary Lifting (+ viz).
-- [ ] f8-07 String Algorithms (+ viz prefix function).
+- [ ] f8-06 LCA & Binary Lifting.
+- [ ] f8-07 String Algorithms.
 - [ ] f8-08 Teknik Lanjut Lainnya.
-- [ ] Toolkit: `SparseTable`, `BinaryLifting` py/ts.
+- [ ] Toolkit: `sparse_table`, `binary_lifting` (py/ts).
 
 ---
 
-## Sesi 16 — Fase 9 + halaman global
+## Sesi 15 — Integrasi & halaman global
 Status: ⬜
 
-- [ ] f9-01 Framework Menghadapi Soal Baru.
-- [ ] f9-02 Peta Pola.
-- [ ] f9-03 Debugging, Stress Testing & Performa (+ snippet stress test).
-- [ ] f9-04 Studi Kasus Soal Hard & Rencana Latihan 12 Minggu.
-- [ ] `PatternFinder.tsx`: kumpulkan `signals` + `tags` semua lesson saat build, search + filter tag →
-      link lesson.
+- [ ] Pastikan semua PR lane 05–14 sudah merge; selesaikan permintaan komponen bersama dari log lane.
+- [ ] f9-02 Peta Pola dan f9-04 Studi Kasus Soal Hard & Rencana Latihan 12 Minggu.
+- [ ] `RoadmapDashboard.tsx`: **peta jalur** sesuai desain (59 stasiun dari content collection, status dari
+      progress), progress per fase, export/import progress.
+- [ ] `PatternFinder.tsx`: gabungkan `signals` + `tags` semua lesson saat build; search + filter → link lesson.
 - [ ] `cheatsheet.mdx`: tabel constraint, kompleksitas operasi DS (Python vs TS), indeks semua template.
-- [ ] `RoadmapDashboard.tsx`: progress per fase & total, lesson berikutnya, export/import progress.
-- [ ] Beranda final: tombol "Lanjutkan belajar" (lesson pertama yang belum selesai).
-- [ ] Toolkit page dirapikan (daftar isi, semua struktur).
+- [ ] Beranda final sesuai desain: peta jalur + "Lanjutkan: <lesson berikutnya>".
+- [ ] Indeks tiap fase diperbarui (link semua lesson, estimasi waktu total).
 
----
-
-## Sesi 17 — Playground / Code Runner
+## Sesi 16 — QA & rilis v1.0
 Status: ⬜
 
-- [ ] Worker Python: Pyodide lazy-load dari CDN, `sys.stdin` dari textarea, tangkap stdout/stderr.
-- [ ] Worker TS: strip tipe (Sucrase), jalankan di Worker dengan helper input ala HackerRank
-      (`readline()`/baca semua token) & tangkap `console.log`.
-- [ ] Timeout (mis. 5 detik → terminate worker), pesan error yang ramah.
-- [ ] Halaman `playground.mdx`: editor (textarea dengan font mono, atau CodeMirror jika ringan), pilihan
-      bahasa, stdin, output, waktu eksekusi.
-- [ ] Tombol "Coba di Playground" di `<CodeTabs>` (kirim kode via `sessionStorage`/query).
-- [ ] Fallback bila CDN gagal (pesan + saran salin ke LeetCode/HackerRank).
-
----
-
-## Sesi 18 — QA, polish, deploy final
-Status: ⬜
-
-- [ ] Review konsistensi seluruh lesson terhadap DoD per lesson (buat tabel audit di Session Log).
-- [ ] Cek semua link internal (tidak ada 404), validasi problems, hilangkan soal premium/duplikat.
-- [ ] Aksesibilitas: kontras, label tombol viz, navigasi keyboard.
-- [ ] Mobile & dark mode di semua jenis halaman; Lighthouse ≥ 90 (performance, a11y, best practices, SEO).
+- [ ] Audit semua lesson terhadap DoD (PLAN §10); tabel audit di `docs/log/S16.md`; perbaiki yang gagal.
+- [ ] Link internal tanpa 404; `check-problems` bersih; tidak ada soal premium/duplikat; soal `verified: false`
+      dicek bila network memungkinkan.
+- [ ] `design:accessibility-review` + `design:design-critique` pada 5 halaman representatif; perbaiki temuan.
+- [ ] Mobile 360px & dark mode di semua jenis halaman; tidak ada scroll horizontal.
 - [ ] Search (Pagefind) bekerja untuk istilah Indonesia & Inggris.
-- [ ] README final (screenshot opsional, cara kontribusi materi).
-- [ ] Deploy ke GitHub Pages & verifikasi URL publik.
+- [ ] Deploy HF terbaru, smoke test URL publik, cek cold start setelah Space tidur.
+- [ ] Tag `v1.0.0`, catatan rilis di README.
+
+---
+
+## Backlog v1.1
+
+### Sesi 17 — Playground / Code Runner
+- [ ] Worker Python: Pyodide lazy-load dari CDN, `sys.stdin` dari textarea, tangkap stdout/stderr.
+- [ ] Worker TS: strip tipe (Sucrase), jalankan di Worker dengan helper input ala HackerRank, tangkap
+      `console.log`.
+- [ ] Timeout 5 detik (terminate worker), pesan error yang ramah, fallback bila CDN gagal.
+- [ ] Halaman `playground.mdx` + tombol "Coba di Playground" di `<CodeTabs>`.
+
+### Sesi 18 — Visualizer sisanya
+- [ ] Viz untuk lesson bertanda "Viz" di PLAN §8 yang belum dibuat di v1.0.
+
+### Sesi 19 — Verifikasi soal & performa
+- [ ] Verifikasi semua URL soal (ubah `verified: true`), ganti yang tidak valid.
+- [ ] Lighthouse ≥ 90 di semua kategori untuk halaman beranda, lesson, roadmap.
 
 ---
 
 ## Session Log
 
-Isi setelah setiap sesi (terbaru di atas). Format:
+Satu file per sesi di `docs/log/SNN.md` (supaya lane paralel tidak bentrok). Format:
 
 ```
-### Sesi NN — YYYY-MM-DD
+# Sesi NN — YYYY-MM-DD
 - Dikerjakan: ...
 - Keputusan: ...
 - Belum beres / known issues: ...
+- Permintaan untuk sesi lain (mis. komponen bersama): ...
 - Handoff untuk sesi berikutnya: ...
 ```
-
-### Sesi 00 — 2026-12-03
-- Dikerjakan: analisis kebutuhan, `PLAN.md` (stack, arsitektur, kurikulum 59 lesson), `CHECKLIST.md`,
-  `CLAUDE.md`, `docs/LESSON_TEMPLATE.mdx`, `docs/CONTENT_GUIDE.md`.
-- Keputusan: Astro + Starlight + React islands; snippet sebagai file teruji (pytest + vitest); deploy
-  GitHub Pages; konten bahasa Indonesia; Python & TS berdampingan (tab tersinkron).
-- Handoff: mulai Sesi 01. Repo masih kosong.
