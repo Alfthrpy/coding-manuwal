@@ -1,6 +1,10 @@
 # CHECKLIST — Eksekusi per Sesi Agent
 
-**Target rilis v1.0: 3–5 hari** (H1 = hari pertama sesi 01). Timeline & scope: `PLAN.md §13`.
+**Rilis agile/bertahap** (keputusan pemilik 2026-12-03, `PLAN.md §13`): rilis 0.1 = web bisa dipakai + kursus
+wajib/awal + visualizer (Sesi 03, 04, 05, 06, dan Fase 2 dari 07, plus Beranda/Roadmap sederhana). Lainnya
+(Fase 3–9, Cheatsheet, Pattern Finder, Playground) ditambah bertahap dan otomatis ter-deploy tiap merge.
+Urutan prioritas sesi: 03 → 04 → 05 → 06 → 07 (f2 dulu) → 08 → 09 → 10 → 11 → 12 → 13 → 14 → 15/16 (polish).
+Kolom "Hari" di tabel hanya perkiraan awal.
 
 Prompt untuk setiap sesi agent baru:
 
@@ -18,7 +22,7 @@ Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai · ⛔ menunggu keputus
 |---|---|---|---|---|---|
 | — | 00 | Plan & dokumen | — | — | ✅ |
 | H1 | 01 | Scaffold, tooling, CI, deploy HF | berurutan | 00 | 🟡 |
-| H1 | 02 | Desain UI di artifact (gate persetujuan pemilik) | berurutan | 01* | 🟡 ⛔ |
+| H1 | 02 | Desain UI di artifact (gate persetujuan pemilik) | berurutan | 01* | ✅ |
 | H1 | 03 | Implementasi design system + komponen konten + progress | berurutan | 02 | ⬜ |
 | H2 | 04 | Viz framework + semua view primitif + lesson acuan f1-03 | berurutan | 03 | ⬜ |
 | H2 | 05 | Lane: Fase 0 Fondasi (6) + Mulai di sini | paralel | 04 | ⬜ |
@@ -79,7 +83,7 @@ Status: 🟡 (menunggu ⛔ `HF_TOKEN` untuk deploy pertama)
 ---
 
 ## Sesi 02 — Desain UI di artifact
-Status: 🟡 (arah C dipilih; desain final selesai, ⛔ menunggu persetujuan pemilik, lihat `docs/log/S02.md`)
+Status: ✅
 
 Ikuti `docs/DESIGN.md §1` dengan tepat.
 
@@ -94,7 +98,8 @@ Ikuti `docs/DESIGN.md §1` dengan tepat.
 - [x] Microcopy final bahasa Indonesia lewat `design:ux-copy`.
 - [x] Audit `design:accessibility-review` → perbaiki temuan.
 - [x] Token & spesifikasi komponen ditulis ke `docs/DESIGN.md §6` (+ link artifact).
-- [ ] ⛔ Pemilik menyetujui desain final (catat tanggal).
+- [x] ⛔ Pemilik menyetujui desain final (2026-12-03: disetujui sebagai rancangan dengan catatan revisi, lihat
+      `docs/DESIGN.md §6.11`; revisi diterapkan saat implementasi Sesi 03–04).
 
 **DoD:** DESIGN §6 terisi lengkap, cukup jelas untuk diimplementasi tanpa melihat artifact.
 

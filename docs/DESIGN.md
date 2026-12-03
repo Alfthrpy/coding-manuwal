@@ -98,7 +98,9 @@ Font: Geist (UI) + Geist Mono (kode, angka, kode lesson, sel viz). Hanya 1 kelua
   sumber (`Situs`, `Viz`, `Sistem`). Token di canvas ada di `project/dojo.css`; nilainya sama persis dengan
   tabel di bawah.
 - **Arah terpilih:** C "Papan latihan" (pemilik, 2026-12-03, putaran 2).
-- **Persetujuan desain final:** _(belum, ⛔ menunggu pemilik)_.
+- **Persetujuan desain final:** disetujui sebagai **rancangan acuan, dengan catatan revisi** (pemilik, 2026-12-03,
+  artifact versi `1796298821-f07c`). Catatan revisi di §6.11 **wajib** diterapkan saat implementasi; desain
+  di canvas tidak digambar ulang.
 - **Asumsi yang perlu dikonfirmasi pemilik** (diputuskan agent karena belum dijawab):
   1. Kalender aktivitas 12 minggu dari putaran 2 **dibuang**. Penggantinya blok "Ulas lagi" (3 lesson yang
      selesai > 7 hari lalu, dihitung dari tanggal di `dsa-dojo:v1`). Tidak ada streak, tidak ada "hari aktif".
@@ -398,3 +400,32 @@ minimum target 44×44 kecuali chip/tombol kecil 40px di dalam panel (masih ≥ 2
   jadi di lesson panel kode/variabel bisa dibuat bisa dilipat bila terasa panjang; label kurva Big-O rapat di
   mobile (masih terbaca, cek ulang saat implementasi).
 - Hal yang dicek di layar: desktop 1280 dan mobile 390, gelap dan terang, untuk semua layar dan 6 viz.
+
+### 6.11 Catatan revisi pemilik (wajib saat implementasi, 2026-12-03)
+
+Canvas final dianggap **rancangan maksimal**, bukan isi yang harus tampil semua. Prinsip yang menang bila
+canvas dan catatan ini berbeda: **sederhana, tapi tetap berkesan** (UI/UX tetap "nendang").
+
+**1. Kurangi informasi (progressive disclosure).** Pembelajar baru tidak boleh dihadapkan pada halaman rumit.
+- Beranda versi awal: satu sapaan, satu tombol "Lanjutkan/Mulai", papan fase. Blok "Ulas lagi", angka
+  latihan, dan elemen tambahan hanya tampil setelah ada progres atau lewat pengaturan, bukan di kunjungan pertama.
+- Setiap layar punya **satu hal utama**. Elemen sekunder (statistik, filter, legenda) dilipat atau dipindah
+  ke halaman lain. Bila ragu, buang dulu; tambah lagi bila terbukti perlu.
+- Halaman lesson: urutan 8 bagian tetap, tetapi bagian sekunder (jebakan lanjut, daftar sinyal panjang,
+  latihan di atas 5 soal) bisa dilipat. Hindari dinding teks.
+- Cheatsheet dan Pattern Finder: tampil ringkas dulu, detail muncul saat diklik.
+
+**2. Visualizer: lebih hidup, lebih tenang.** Tujuannya paham, bukan menampilkan semua kontrol.
+- Default ringkas: hanya area visual + kontrol inti (mundur, putar/jeda, maju) + satu kalimat penjelasan per
+  langkah. **Legenda, panel variabel, kecepatan, scrubber, "Tebak dulu" tertutup secara bawaan** (satu tombol
+  "Detail" untuk membukanya). Tidak ada tombol yang tidak terang gunanya.
+- Legenda status dibuat jelas dengan bahasa awam atau dihilangkan; tanda visual (bingkai, garis putus, coretan)
+  harus bisa dipahami tanpa membaca legenda. Satu legenda kecil, bukan daftar 5 status.
+- Animasi harus terasa hidup, bukan polos dan kaku: transisi bergerak antar langkah (elemen bergeser/menyala,
+  pointer meluncur, nilai berubah dengan easing, jejak elemen yang dibuang memudar), jeda kecil yang wajar,
+  fokus kamera pada bagian yang berubah. Tetap hormati `prefers-reduced-motion` (ganti dengan perubahan instan
+  + penanda). Gerak memberi makna (sebab → akibat), bukan hiasan.
+- Batas beban kognitif: pada satu langkah, tampilkan paling banyak satu penjelasan dan satu hal yang berubah
+  paling menonjol. Tombol "Tebak dulu" opsional, tidak muncul sampai pembelajar membuka Detail.
+- Sesi 04 menyesuaikan §6.6 mengikuti poin ini (mode "ringkas" sebagai default, "detail" sebagai tambahan) dan
+  boleh menyempurnakan tampilan saat implementasi; hasilnya dicek ulang oleh pemilik di lesson acuan f1-03.

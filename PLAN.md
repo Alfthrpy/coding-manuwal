@@ -785,9 +785,26 @@ Catat setiap keputusan yang menyimpang dari plan, format: `YYYY-MM-DD — keputu
   terbaru saat scaffold. Catatan API: sidebar autogenerate harus berbentuk `{ label, items: [{ autogenerate }] }`
   (Starlight ≥ 0.39 menolak `autogenerate` + `label` sekaligus).
 
+- 2026-12-03 — Rilis **agile/bertahap** (permintaan pemilik): situs dirilis setelah kursus wajib/awal + visualizer + web
+  sudah bisa dipakai; sisanya ditambah/diperbarui bertahap (deploy otomatis setiap merge ke `main`). Menggantikan
+  target "59 lesson lengkap sebelum rilis". Lihat §13.
+- 2026-12-03 — Desain final C disetujui sebagai rancangan dengan catatan revisi (UI lebih sederhana, visualizer
+  ringkas by default dan animasi lebih hidup) — lihat `docs/DESIGN.md §6.11`.
+
 ## 13. Timeline rilis & scope
 
-**Target:** v1.0 publik di Hugging Face dalam **3–5 hari** (paling cepat H4, paling lambat H5).
+> **Pendekatan rilis (agile, menggantikan target "semua 59 lesson sebelum rilis"):**
+> - **Rilis 0.1 (MVP):** web bisa dipakai + kursus wajib/awal + visualizer-nya: Sesi 03 (design system), 04
+>   (viz framework + f1-03), lane 05 (Fase 0), 06 (Fase 1), dan 07 bagian Fase 2 (f2-01..04, termasuk viz Binary
+>   Search), plus Beranda/Roadmap/Mulai-di-sini versi sederhana. Viz prioritas MVP: f0-01, f1-03, f1-04, f1-07,
+>   f2-03.
+> - Setelah itu **tambah bertahap**: Fase 3 → 4 → 5 → 6 → 7 → 8 → 9, Cheatsheet, Pattern Finder, Playground.
+>   Setiap lane yang lolos CI di-merge dan otomatis ter-deploy; tidak ada "rilis besar".
+> - Hanya konten yang sudah selesai dan teruji yang tampil di sidebar/Roadmap; fase yang belum ada ditandai
+>   "segera hadir".
+> - Tabel hari di bawah adalah perkiraan awal, bukan batas rilis.
+
+**Target (awal, kini perkiraan):** v1.0 publik di Hugging Face dalam **3–5 hari** (paling cepat H4, paling lambat H5).
 
 | Hari | Sesi | Hasil akhir hari itu |
 |---|---|---|
@@ -823,5 +840,5 @@ Detail lengkap di `docs/DESIGN.md`. Intinya:
 - Setiap penjelasan algoritma disertai visualisasi yang benar-benar menambah pemahaman; semua viz memakai satu
   bahasa visual (status kandidat/aktif/dibandingkan/dibuang/selesai, label pointer, sorotan baris kode, mode
   "Tebak dulu"), lihat `docs/DESIGN.md §6.6`.
-- Artifact desain final: https://claude.ai/artifact/BA4oEZDJE4zsKb8NjE3qkE (versi `1796298821-f07c`, menunggu persetujuan pemilik).
+- Artifact desain final: https://claude.ai/artifact/BA4oEZDJE4zsKb8NjE3qkE (versi `1796298821-f07c`, disetujui pemilik 2026-12-03 sebagai rancangan dengan catatan revisi: `docs/DESIGN.md §6.11`).
 - Aturan anti-"AI slop" wajib dipatuhi di semua halaman.
