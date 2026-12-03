@@ -192,14 +192,16 @@ export function twoPointersFrames(arr: number[], target: number): Frame[] { ... 
 - View primitif yang dipakai ulang: `ArrayView`, `StackView`, `GridView`, `TableView` (DP), `TreeView`,
   `GraphView` (SVG, layout manual dari koordinat yang ditentukan di preset).
 - Aksesibel: tombol punya label, warna bukan satu-satunya penanda (pakai label pointer/teks).
+- Bahasa visual, susunan Player, status elemen, dan field frame tambahan (`line`, status per elemen,
+  `question` untuk mode "Tebak dulu") mengikuti `docs/DESIGN.md §6.6`.
 
 ## 7. Halaman global
 
 | Halaman | Isi | Sesi (lihat CHECKLIST) |
 |---|---|---|
-| Beranda | Peta jalur + tombol "Mulai di sini" & "Lanjutkan: <lesson berikutnya>" | 01, 15 |
+| Beranda | **Papan latihan** (heatmap fase × lesson) + "Lanjutkan F1·04" / "Mulai F0·01" + "Ulas lagi" (DESIGN §6.5) | 01, 15 |
 | Mulai di sini | Cara belajar: urutan, aturan 30–45 menit buntu → lihat hint, spaced repetition, cara pakai situs | 05 |
-| Roadmap | **Peta jalur (transit map)**: tiap fase satu jalur, tiap lesson satu stasiun yang terisi saat selesai + export/import progress | 15 |
+| Roadmap | **Papan latihan penuh**: tiap fase satu baris, tiap lesson satu kotak bernomor berisi `latihan dicentang/total`, makin pekat saat latihan dicentang, ✓ saat selesai + export/import progress | 15 |
 | Cheatsheet | Tabel constraint→kompleksitas, kompleksitas operasi DS Python vs TS, ringkasan semua template | 15 |
 | Toolkit | Struktur data siap salin Python & TS (lihat §9), daftar dibuat otomatis dari `snippets/toolkit/*/meta.json` | 03 (halaman), item per lane |
 | Pattern Finder | Filter/search "sinyal" dari semua lesson → teknik + link lesson | 15 |
@@ -779,9 +781,30 @@ Catat setiap keputusan yang menyimpang dari plan, format: `YYYY-MM-DD — keputu
 - 2026-12-03 — Target rilis v1.0 dalam 3–5 hari → konten per fase dikerjakan **paralel** di branch terpisah
   setelah fondasi (Sesi 01–04) selesai; Playground & sebagian visualizer dipindah ke v1.1.
 
+- 2026-12-03 — Versi terpasang di Sesi 01: Astro 7.4, Starlight 0.43, React 19, Vitest 5, TypeScript 6 — versi stabil
+  terbaru saat scaffold. Catatan API: sidebar autogenerate harus berbentuk `{ label, items: [{ autogenerate }] }`
+  (Starlight ≥ 0.39 menolak `autogenerate` + `label` sekaligus).
+
+- 2026-12-03 — Rilis **agile/bertahap** (permintaan pemilik): situs dirilis setelah kursus wajib/awal + visualizer + web
+  sudah bisa dipakai; sisanya ditambah/diperbarui bertahap (deploy otomatis setiap merge ke `main`). Menggantikan
+  target "59 lesson lengkap sebelum rilis". Lihat §13.
+- 2026-12-03 — Desain final C disetujui sebagai rancangan dengan catatan revisi (UI lebih sederhana, visualizer
+  ringkas by default dan animasi lebih hidup) — lihat `docs/DESIGN.md §6.11`.
+
 ## 13. Timeline rilis & scope
 
-**Target:** v1.0 publik di Hugging Face dalam **3–5 hari** (paling cepat H4, paling lambat H5).
+> **Pendekatan rilis (agile, menggantikan target "semua 59 lesson sebelum rilis"):**
+> - **Rilis 0.1 (MVP):** web bisa dipakai + kursus wajib/awal + visualizer-nya: Sesi 03 (design system), 04
+>   (viz framework + f1-03), lane 05 (Fase 0), 06 (Fase 1), dan 07 bagian Fase 2 (f2-01..04, termasuk viz Binary
+>   Search), plus Beranda/Roadmap/Mulai-di-sini versi sederhana. Viz prioritas MVP: f0-01, f1-03, f1-04, f1-07,
+>   f2-03.
+> - Setelah itu **tambah bertahap**: Fase 3 → 4 → 5 → 6 → 7 → 8 → 9, Cheatsheet, Pattern Finder, Playground.
+>   Setiap lane yang lolos CI di-merge dan otomatis ter-deploy; tidak ada "rilis besar".
+> - Hanya konten yang sudah selesai dan teruji yang tampil di sidebar/Roadmap; fase yang belum ada ditandai
+>   "segera hadir".
+> - Tabel hari di bawah adalah perkiraan awal, bukan batas rilis.
+
+**Target (awal, kini perkiraan):** v1.0 publik di Hugging Face dalam **3–5 hari** (paling cepat H4, paling lambat H5).
 
 | Hari | Sesi | Hasil akhir hari itu |
 |---|---|---|
@@ -795,7 +818,7 @@ Catat setiap keputusan yang menyimpang dari plan, format: `YYYY-MM-DD — keputu
 dan log masing-masing ada di folder sendiri). Jalankan beberapa sesi agent sekaligus, satu lane per sesi,
 satu branch (`lane/sNN-<slug>`), satu PR. CI wajib hijau sebelum merge.
 
-**Scope v1.0 (wajib):** 59 lesson lengkap (teks, snippet teruji, latihan), toolkit, Roadmap transit map,
+**Scope v1.0 (wajib):** 59 lesson lengkap (teks, snippet teruji, latihan), toolkit, Roadmap papan latihan,
 Cheatsheet, Pattern Finder, progress, desain final, deploy HF.
 
 **Viz prioritas v1.0 (12):** f0-01 grafik pertumbuhan · f1-03 two pointers · f1-04 sliding window ·
@@ -811,6 +834,11 @@ semua link soal secara menyeluruh (Sesi 19), Lighthouse ≥ 90 di semua halaman.
 Detail lengkap di `docs/DESIGN.md`. Intinya:
 - Dirancang dulu sebagai artifact di Sesi 02 memakai skill `design:design-system`, `design:ux-copy`,
   `design:design-critique`, dan `design:accessibility-review`; pemilik memilih arah sebelum implementasi.
-- Ide utama diambil dari dunia subjek: **peta jalur (transit map)** untuk roadmap (fase = jalur,
-  lesson = stasiun), dan semua visualizer memakai satu bahasa visual yang konsisten.
+- Arah terpilih (Sesi 02 putaran 2): **papan latihan (heatmap)**, gelap ala editor (Geist + Geist Mono,
+  hitam kehijauan `#121412`, skala hijau 4 tingkat, oranye untuk "berikutnya"). Fase = baris, lesson = kotak
+  yang makin pekat sesuai latihan dicentang. Tanpa streak/kalender aktivitas.
+- Setiap penjelasan algoritma disertai visualisasi yang benar-benar menambah pemahaman; semua viz memakai satu
+  bahasa visual (status kandidat/aktif/dibandingkan/dibuang/selesai, label pointer, sorotan baris kode, mode
+  "Tebak dulu"), lihat `docs/DESIGN.md §6.6`.
+- Artifact desain final: https://claude.ai/artifact/BA4oEZDJE4zsKb8NjE3qkE (versi `1796298821-f07c`, disetujui pemilik 2026-12-03 sebagai rancangan dengan catatan revisi: `docs/DESIGN.md §6.11`).
 - Aturan anti-"AI slop" wajib dipatuhi di semua halaman.

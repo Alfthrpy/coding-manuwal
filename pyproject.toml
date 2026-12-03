@@ -1,0 +1,12 @@
+[tool.pytest.ini_options]
+addopts = "--import-mode=importlib"
+testpaths = ["snippets"]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["node_modules", "dist", ".astro"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

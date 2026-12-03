@@ -1,0 +1,43 @@
+name: Deploy ke Hugging Face
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: deploy-hf
+  cancel-in-progress: false
+env:
+  HF_SPACE: PetaniHandal/ocr-services
+  HF_URL: https://petanihandal-ocr-services.hf.space
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Susun bundle
+        run: |
+          mkdir hf-bundle
+          cp deploy/hf/README.md deploy/hf/Dockerfile hf-bundle/
+          cp -r dist hf-bundle/dist
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Upload ke Space (timpa isi lama)
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install -U huggingface_hub
+          test -n "$HF_TOKEN" || { echo "::error::Secret HF_TOKEN belum diset"; exit 1; }
+          hf upload "$HF_SPACE" hf-bundle . --repo-type space --delete "*" \
+            --commit-message "Deploy ${GITHUB_SHA::7}"
+      - name: Smoke test
+        run: |
+          for i in $(seq 1 40); do
+            code=$(curl -s -o page.html -w '%{http_code}' "$HF_URL/" || true)
+            if [ "$code" = "200" ] && grep -q "DSA Dojo" page.html; then echo "OK"; exit 0; fi
+            echo "percobaan $i: HTTP $code"; sleep 15
+          done
+          echo "::error::Smoke test gagal"; exit 1
