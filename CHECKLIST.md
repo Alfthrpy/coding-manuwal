@@ -161,9 +161,9 @@ Status: ⬜ · Branch: `lane/s05-fase-0`
 Status: 🟡 · Branch: `lane/s06-fase-1`
 
 - [x] f1-01 Array, String & Matrix.
-- [ ] f1-02 Hashing.
+- [x] f1-02 Hashing.
 - [ ] f1-04 Sliding Window (**viz prioritas**).
-- [ ] f1-05 Prefix Sum & Difference Array.
+- [x] f1-05 Prefix Sum & Difference Array.
 - [ ] f1-06 Stack.
 - [ ] f1-07 Monotonic Stack (**viz prioritas**).
 - [ ] f1-08 Queue, Deque & Monotonic Deque.

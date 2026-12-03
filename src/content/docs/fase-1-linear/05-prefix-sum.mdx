@@ -1,0 +1,288 @@
+---
+title: Prefix Sum & Difference Array
+description: Jawab query jumlah rentang dan lakukan update rentang dalam O(1) setelah prakomputasi.
+sidebar:
+  order: 5
+lesson:
+  id: f1-05
+  phase: 1
+  level: menengah
+  minutes: 70
+  prereq: [f1-01, f1-02]
+  tags: [prefix-sum, difference-array, subarray, hash-map]
+signals:
+  - 'banyak query "jumlah elemen dari indeks l sampai r" pada array yang tidak berubah'
+  - 'menghitung subarray dengan jumlah tertentu, padahal angkanya bisa negatif'
+  - 'banyak update "tambah x ke seluruh rentang [l, r]" lalu baca hasil akhir sekali'
+problems:
+  - title: Range Sum Query - Immutable
+    platform: leetcode
+    url: https://leetcode.com/problems/range-sum-query-immutable/
+    difficulty: easy
+    note: 'bangun prefix sekali di konstruktor, jawab tiap query O(1)'
+    verified: false
+  - title: Range Sum Query 2D - Immutable
+    platform: leetcode
+    url: https://leetcode.com/problems/range-sum-query-2d-immutable/
+    difficulty: medium
+    note: 'prefix 2D dengan inklusi-eksklusi'
+    verified: false
+  - title: Subarray Sum Equals K
+    platform: leetcode
+    url: https://leetcode.com/problems/subarray-sum-equals-k/
+    difficulty: medium
+    note: 'prefix sum + hash map; angka boleh negatif'
+    verified: false
+  - title: Subarray Sums Divisible by K
+    platform: leetcode
+    url: https://leetcode.com/problems/subarray-sums-divisible-by-k/
+    difficulty: medium
+    note: 'yang disimpan di map adalah sisa bagi prefix; awas sisa negatif'
+    verified: false
+  - title: Corporate Flight Bookings
+    platform: leetcode
+    url: https://leetcode.com/problems/corporate-flight-bookings/
+    difficulty: medium
+    note: 'difference array; indeks soal mulai dari 1'
+    verified: false
+  - title: Sherlock and Array
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/sherlock-and-array/problem
+    difficulty: easy
+    note: 'jumlah kiri harus sama dengan jumlah kanan; total dikurangi prefix'
+    verified: false
+  - title: Array Manipulation
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/crush/problem
+    difficulty: hard
+    note: 'difference array; hati-hati nilai besar, di TypeScript tetap aman di bawah 2^53'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Soal: array `nums` berisi 100.000 angka, dan ada 100.000 query "jumlah elemen dari `l` sampai `r`".
+
+Menjumlahkan tiap rentang dengan loop butuh O(n) per query. Total sekitar 10 miliar operasi, terlalu lambat.
+
+Bayangkan odometer mobil. Untuk tahu jarak perjalanan dari kota A ke kota B, kamu tidak perlu mencatat
+tiap kilometer. Cukup baca odometer di B, kurangi odometer di A. **Prefix sum** adalah odometer untuk array.
+
+Definisi (pakai indeks yang bergeser satu supaya rapi):
+
+- `prefix[0] = 0`
+- `prefix[i] = nums[0] + nums[1] + ... + nums[i-1]`
+
+Maka jumlah `nums[l..r]` (kedua ujung inklusif) = `prefix[r + 1] - prefix[l]`. Satu pengurangan, O(1).
+
+**Gagasan inti:** investasi O(n) sekali untuk membangun prefix, lalu tiap query O(1).
+
+**Invariant:** `prefix[i]` selalu sama dengan jumlah semua elemen sebelum indeks `i`. Elemen ekstra `prefix[0] = 0`
+mewakili "tidak ada elemen", sehingga query yang mulai dari indeks 0 tidak butuh kasus khusus.
+
+Ada dua perluasan penting:
+
+1. **Prefix sum + hash map** untuk menghitung subarray dengan jumlah tertentu, termasuk saat angka negatif (sliding window tidak bisa).
+2. **Difference array**, kebalikan prefix sum, untuk **update rentang** dalam O(1) per update.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini memakai tabel langkah. Prefix dari `nums = [-2, 0, 3, -5, 2, -1]`:
+
+| indeks `i` | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `nums[i-1]` | | -2 | 0 | 3 | -5 | 2 | -1 |
+| `prefix[i]` | 0 | -2 | -2 | 1 | -4 | -2 | -3 |
+
+Query jumlah `nums[2..5]` = `prefix[6] - prefix[2]` = `-3 - (-2)` = `-1`. Cek manual: `3 + (-5) + 2 + (-1)` = `-1`. Cocok.
+
+Prefix 2D memakai gambar yang sama dalam dua dimensi. `p[i][j]` adalah jumlah persegi panjang dari pojok
+kiri atas `(0, 0)` sampai sel `(i-1, j-1)`. Untuk mengambil persegi panjang di tengah, kurangi bagian atas
+dan kiri, lalu **tambah kembali** bagian kiri-atas yang terkurangi dua kali:
+
+```text
++-------+-----------+
+|   A   |     B     |      jumlah(D) = p[r2+1][c2+1]   (A + B + C + D)
++-------+-----------+                - p[r1][c2+1]     (A + B)
+|   C   |     D     |                - p[r2+1][c1]     (A + C)
++-------+-----------+                + p[r1][c1]       (A, terkurangi dua kali)
+```
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- banyak query **jumlah rentang** pada array yang **tidak berubah**
+- hitung subarray berjumlah tertentu, dan angkanya bisa **negatif**
+- banyak update **tambah ke rentang**, hasil dibaca setelah semua update selesai
+- subarray dengan jumlah **habis dibagi K** atau XOR tertentu
+
+<Fragment slot="no">
+
+- array **sering berubah** di antara query (update titik lalu query jumlah): prefix sum biasa tidak cukup, pakai Fenwick Tree atau Segment Tree (Fase 8)
+- semua angka non-negatif dan yang dicari subarray terpendek/terpanjang dengan syarat jumlah: sliding window (f1-04) lebih ringan
+- update rentang **diselingi** query: difference array biasa tidak cukup (butuh Fenwick/Segment Tree)
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Prefix sum 1D
+
+<CodeTabs src="f1/prefix_sum/prefix_sum_1d" />
+
+Baris kunci:
+
+- `prefix` berukuran `n + 1` dengan `prefix[0] = 0`. Inilah yang membuat `rangeSum` tidak punya `if l == 0`.
+- Query `[left, right]` inklusif memakai `prefix[right + 1] - prefix[left]`. Selalu cek ulang `+ 1` ini.
+
+### Prefix sum 2D
+
+<CodeTabs src="f1/prefix_sum/prefix_sum_2d" />
+
+Baris kunci:
+
+- Membangun: `atas + kiri - kiri-atas + sel`. Bagian kiri-atas tercakup di `atas` dan `kiri`, jadi dikurangi satu kali.
+- Query: kebalikan dari gambar di bagian 2. Ukuran `(m + 1) x (n + 1)` lagi-lagi menghindari kasus tepi.
+
+### Prefix sum + hash map: Subarray Sum Equals K
+
+Subarray `nums[i..j]` berjumlah `k` berarti `prefix[j+1] - prefix[i] = k`, atau `prefix[i] = prefix[j+1] - k`.
+Jadi untuk tiap posisi, tanya: **berapa kali nilai `total - k` pernah menjadi prefix sebelumnya?**
+Itu persis complement lookup dari f1-02.
+
+<CodeTabs src="f1/prefix_sum/subarray_sum_equals_k" />
+
+Baris kunci:
+
+- `seen = {0: 1}`: prefix kosong bernilai 0 dan sudah "terlihat" satu kali. Tanpa ini, subarray yang mulai dari indeks 0 tidak terhitung.
+- `count += seen[total - k]` dilakukan **sebelum** `seen[total]` diperbarui. Kalau `k = 0`, urutan terbalik akan menghitung subarray kosong.
+- Boleh ada angka negatif, karena kita tidak mengandalkan prefix yang monoton naik.
+
+<details>
+<summary>Difference array: update rentang O(1)</summary>
+
+Kebalikan prefix sum. Alih-alih menambah `delta` ke tiap elemen di `[left, right]` (O(n) per update),
+catat dua tanda saja di array `diff`: `diff[left] += delta` (mulai efek) dan `diff[right + 1] -= delta` (efek
+berhenti). Setelah semua update, prefix sum dari `diff` memberi total tambahan di tiap posisi.
+
+<CodeTabs src="f1/prefix_sum/difference_array" />
+
+`diff` berukuran `n + 1` supaya `diff[right + 1]` tidak keluar batas saat `right = n - 1`.
+
+</details>
+
+<details>
+<summary>Variasi: sisa bagi K dan prefix XOR</summary>
+
+- **Habis dibagi K.** Subarray `(i, j]` habis dibagi `k` bila `prefix[i] % k == prefix[j] % k`. Jadi simpan **sisa bagi** prefix di map, bukan nilainya. Di TypeScript, `%` bisa bernilai negatif: pakai `((total % k) + k) % k`. Di Python hasilnya sudah non-negatif.
+- **XOR.** XOR punya sifat `a ^ a = 0`, jadi prefix XOR bekerja seperti prefix sum: XOR rentang `[l, r]` = `prefixXor[r + 1] ^ prefixXor[l]`.
+- **2D difference array.** Update persegi panjang dicatat di empat pojok (`+`, `-`, `-`, `+`), mirip inklusi-eksklusi prefix 2D, lalu dibangun dengan prefix sum 2D.
+
+</details>
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Prefix sum 1D',
+      waktu: 'O(n) bangun, O(1) per query',
+      memori: 'O(n)',
+      kenapa: 'satu lintasan untuk membangun; query hanya satu pengurangan',
+    },
+    {
+      kasus: 'Prefix sum 2D',
+      waktu: 'O(m · n) bangun, O(1) per query',
+      memori: 'O(m · n)',
+      kenapa: 'tiap sel dihitung dari tiga tetangga yang sudah ada',
+    },
+    {
+      kasus: 'Subarray sum = K (prefix + map)',
+      waktu: 'O(n) rata-rata',
+      memori: 'O(n)',
+      kenapa: 'satu lintasan, tiap elemen satu lookup dan satu insert di map',
+    },
+    {
+      kasus: 'Difference array',
+      waktu: 'O(n + q) untuk q update',
+      memori: 'O(n)',
+      kenapa: 'tiap update O(1), satu lintasan akhir untuk merekonstruksi',
+    },
+  ]}
+/>
+
+Subarray sum memakai hash map, jadi angka di atas adalah rata-rata, bukan worst-case.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. Off-by-one pada indeks prefix: rumus yang benar untuk `[l, r]` inklusif adalah `prefix[r + 1] - prefix[l]`. Tulis definisi `prefix[i]` dulu sebelum menulis kode.
+2. Lupa `seen = {0: 1}` pada subarray sum: subarray yang dimulai dari indeks 0 tidak ikut terhitung.
+3. Memperbarui map sebelum menghitung `total - k`. Untuk `k = 0` itu menghitung subarray kosong.
+4. Memakai sliding window untuk soal subarray-sum dengan angka **negatif**. Window tidak monoton lagi, jadi hasilnya salah. Pakai prefix sum + map.
+5. TypeScript: `%` dengan operan negatif menghasilkan sisa negatif (`-7 % 5 === -2`). Normalisasi dengan `((x % k) + k) % k`.
+6. TypeScript: jumlah di atas `2^53` kehilangan presisi. Untuk soal seperti Array Manipulation, jumlah maksimum biasanya masih aman, tapi periksa batasan soal dulu. Jika tidak aman, pakai `BigInt`.
+7. Difference array berukuran `n` saja: `diff[right + 1]` keluar batas saat `right = n - 1`. Alokasikan `n + 1`.
+8. Soal dengan indeks mulai dari 1 (Corporate Flight Bookings): kurangi 1 saat memasukkan update, dan jangan lupa saat mengembalikan hasil.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Subarray Sum Equals K
+
+Hitung banyak subarray kontigu yang jumlahnya `k`. Contoh: `nums = [3, 4, 7, 2, -3, 1, 4, 2]`, `k = 7`, jawabannya 4.
+
+1. **Brute force.** Tiap pasangan `(i, j)`, jumlahkan `nums[i..j]`. O(n³) kalau dijumlahkan ulang, O(n²) bila jumlah dibawa sambil memperpanjang `j`. Untuk n = 20.000 itu masih sekitar 200 juta pasangan dan terus tumbuh kuadrat.
+2. **Bottleneck.** Sliding window tidak bisa dipakai karena ada angka negatif (`-3`): menambah elemen bisa menurunkan jumlah. Tetapi jumlah rentang bisa dijawab O(1) dengan prefix sum. Tinggal pertanyaan: untuk tiap `j`, ada berapa `i` dengan `prefix[i] = prefix[j+1] - k`?
+3. **Optimal.** Jawab pertanyaan itu dengan hash map yang menghitung kemunculan tiap prefix sum. Satu lintasan, O(n).
+
+Telusuri algoritmanya (`total` adalah prefix sampai elemen saat ini, `seen` awalnya `{0: 1}`):
+
+| `x` | `total` | dicari `total - 7` | ditemukan | `count` | isi `seen` sesudah |
+| --- | --- | --- | --- | --- | --- |
+| 3 | 3 | -4 | 0 | 0 | `{0:1, 3:1}` |
+| 4 | 7 | 0 | 1 | 1 | `{0:1, 3:1, 7:1}` |
+| 7 | 14 | 7 | 1 | 2 | `{..., 14:1}` |
+| 2 | 16 | 9 | 0 | 2 | `{..., 16:1}` |
+| -3 | 13 | 6 | 0 | 2 | `{..., 13:1}` |
+| 1 | 14 | 7 | 1 | 3 | `{..., 14:2}` |
+| 4 | 18 | 11 | 0 | 3 | `{..., 18:1}` |
+| 2 | 20 | 13 | 1 | **4** | `{..., 20:1}` |
+
+Empat subarray yang ditemukan: `[3, 4]`, `[7]`, `[7, 2, -3, 1]`, dan `[1, 4, 2]`.
+
+Kode lengkapnya adalah template prefix + hash map di bagian 4. Untuk LeetCode, bungkus ke `class Solution`
+dengan method `subarraySum(self, nums, k)`.
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />
