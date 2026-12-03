@@ -1,0 +1,120 @@
+---
+# TEMPLATE LESSON — salin ke src/content/docs/fase-X-.../NN-slug.mdx
+# (atau gunakan: npm run new:lesson -- fX-NN slug)
+# Path import komponen menyesuaikan kedalaman folder; sesuaikan setelah Sesi 02 bila API berubah.
+title: Two Pointers
+description: Dua penunjuk yang bergerak untuk mengeliminasi kandidat tanpa nested loop.
+sidebar:
+  order: 3
+lesson:
+  id: f1-03
+  phase: 1
+  level: dasar
+  minutes: 60
+  prereq: [f1-01]
+  tags: [array, two-pointers]
+signals:
+  - "array SUDAH TERURUT (atau boleh diurutkan) + cari pasangan/triplet dengan jumlah tertentu"
+  - "bandingkan elemen dari dua ujung (palindrom, container)"
+  - "hapus/partisi elemen in-place dengan memori O(1)"
+problems:
+  - title: Valid Palindrome
+    platform: leetcode
+    url: https://leetcode.com/problems/valid-palindrome/
+    difficulty: easy
+    verified: true
+  - title: Two Sum II - Input Array Is Sorted
+    platform: leetcode
+    url: https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/
+    difficulty: medium
+    note: "pointer berlawanan arah"
+    verified: true
+  - title: 3Sum
+    platform: leetcode
+    url: https://leetcode.com/problems/3sum/
+    difficulty: medium
+    note: "sort + loop luar + two pointers, hati-hati duplikat"
+    verified: true
+  - title: Trapping Rain Water
+    platform: leetcode
+    url: https://leetcode.com/problems/trapping-rain-water/
+    difficulty: hard
+    verified: true
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+import TwoPointersViz from '../../../components/viz/TwoPointersViz.tsx';
+
+{/* 1 */}
+## Intuisi
+
+Paragraf pembuka: masalah apa yang diselesaikan dan kenapa cara naif lambat (mis. O(n²) nested loop).
+Analogi sehari-hari. Lalu gagasan inti dalam 1–2 kalimat yang dicetak tebal.
+
+**Invariant:** tulis kondisi yang selalu benar selama algoritma berjalan — ini kunci pemahaman.
+
+{/* 2 */}
+## Visualisasi
+
+<TwoPointersViz client:visible />
+
+Jelaskan apa yang perlu diperhatikan saat menekan ▶ (kapan L maju, kapan R mundur, dan kenapa aman).
+
+{/* 3 */}
+## Sinyal di soal
+
+<Signals items={frontmatter.signals} />
+
+Tambahkan juga "**Bukan** two pointers kalau…" (mis. array tidak terurut dan tidak boleh diurutkan karena
+indeks asli dibutuhkan → pakai hashing).
+
+{/* 4 */}
+## Template
+
+<CodeTabs path="f1/two_pointers/pair_sum_sorted" />
+
+Jelaskan baris-baris kunci (bullet), hubungkan ke invariant.
+
+{/* 5 */}
+## Kompleksitas
+
+<ComplexityTable
+  rows={[
+    { op: 'Pair sum (array terurut)', time: 'O(n)', space: 'O(1)', why: 'tiap langkah salah satu pointer bergerak' },
+    { op: '3Sum', time: 'O(n²)', space: 'O(1) tambahan', why: 'sort O(n log n) + n kali two pointers O(n)' },
+  ]}
+/>
+
+{/* 6 */}
+## Jebakan
+
+<Pitfalls
+  items={[
+    'Lupa bahwa array harus terurut.',
+    'Duplikat di 3Sum: skip elemen sama setelah menemukan jawaban.',
+    'TS: `arr.sort()` tanpa comparator mengurutkan sebagai string → `[10, 2, 1]` jadi `[1, 10, 2]`.',
+  ]}
+/>
+
+{/* 7 */}
+## Contoh dibedah: 3Sum
+
+1. **Brute force** — 3 loop, O(n³). Kenapa terlalu lambat untuk n = 3000.
+2. **Bottleneck** — loop paling dalam mencari pasangan → bisa O(n) dengan two pointers kalau terurut.
+3. **Optimal** — sort, lalu untuk tiap i jalankan two pointers di kanan i.
+
+<CodeTabs path="f1/two_pointers/three_sum" />
+
+Telusuri satu contoh input dengan tangan (tabel kecil langkah demi langkah).
+
+{/* 8 */}
+## Latihan
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />
