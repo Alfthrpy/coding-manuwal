@@ -1,0 +1,292 @@
+---
+title: Queue, Deque & Monotonic Deque
+description: 'Antrean FIFO, antrean dua ujung, dan monotonic deque untuk maksimum/minimum pada window yang bergeser.'
+sidebar:
+  order: 8
+lesson:
+  id: f1-08
+  phase: 1
+  level: menengah
+  minutes: 75
+  prereq: [f1-04, f1-06, f1-07]
+  tags: [queue, deque, monotonic-deque, sliding-window]
+signals:
+  - 'yang pertama masuk harus yang pertama diproses (antrean, urutan kedatangan, BFS)'
+  - 'maksimum atau minimum dari window yang bergeser, atau dari k elemen terakhir'
+  - 'subarray terpendek dengan jumlah minimal tertentu, padahal angka boleh negatif'
+problems:
+  - title: Implement Queue using Stacks
+    platform: leetcode
+    url: https://leetcode.com/problems/implement-queue-using-stacks/
+    difficulty: easy
+    note: 'dua stack; pindahkan hanya saat outbox kosong'
+    verified: false
+  - title: Sliding Window Maximum
+    platform: leetcode
+    url: https://leetcode.com/problems/sliding-window-maximum/
+    difficulty: hard
+    note: 'ini yang dibedah di lesson; coba tulis ulang dari ingatan besok'
+    verified: false
+  - title: Jump Game VI
+    platform: leetcode
+    url: https://leetcode.com/problems/jump-game-vi/
+    difficulty: medium
+    note: 'DP dengan maksimum pada window k dp terakhir'
+    verified: false
+  - title: Shortest Subarray with Sum at Least K
+    platform: leetcode
+    url: https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/
+    difficulty: hard
+    note: 'prefix sum + deque dengan nilai prefix menaik'
+    verified: false
+  - title: 'Queues: A Tale of Two Stacks'
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/queue-using-two-stacks/problem
+    difficulty: medium
+    note: 'sama dengan Implement Queue using Stacks, dengan input HackerRank'
+    verified: false
+  - title: Truck Tour
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/truck-tour/problem
+    difficulty: medium
+    note: 'antrean titik awal; kalau bensin kurang, buang titik awal yang gagal'
+    verified: false
+  - title: Queries with Fixed Length
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/queries-with-fixed-length/problem
+    difficulty: hard
+    note: 'maksimum tiap window ukuran d, lalu ambil minimumnya'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Stack melayani yang **terakhir** datang. **Queue** (antrean) melayani yang **pertama** datang: **FIFO**
+(*first in, first out*). Seperti antrean di loket.
+
+Operasi utama queue:
+
+- `enqueue` (masuk di **belakang**)
+- `dequeue` (keluar dari **depan**)
+- `peek` (lihat yang paling depan)
+
+**Deque** (*double-ended queue*, dibaca "dek") membolehkan masuk dan keluar di **kedua ujung**. Semua
+operasinya O(1). Stack dan queue sebenarnya kasus khusus deque.
+
+**Masalah di Python dan TypeScript.** Jangan membuat queue dari array dengan mengambil elemen pertama:
+
+- Python: `list.pop(0)` adalah O(n) karena semua elemen digeser. Pakai `collections.deque` dan `popleft()` yang O(1).
+- TypeScript: `Array.shift()` juga O(n) di kasus umum. Untuk antrean besar, pakai `Deque` dari Toolkit (ring buffer), atau teknik penunjuk `head` seperti di template di bawah.
+
+Dengan n = 200.000 operasi, O(n) per operasi bisa berarti puluhan miliar langkah di kasus terburuk. Itu bukan soal
+gaya, itu beda lulus dan time limit.
+
+**Monotonic deque** adalah deque yang isinya terurut, seperti monotonic stack di f1-07, tapi elemen juga bisa
+**kedaluwarsa dari depan**. Ini cocok untuk **window yang bergeser**: dari belakang kita membuang kandidat yang
+sudah tidak berguna, dari depan kita membuang yang sudah keluar dari window.
+
+**Gagasan inti** (maksimum window): jika `x` masuk dan ada elemen di window yang `<= x` dan **lebih tua**,
+elemen lama itu tidak akan pernah jadi maksimum lagi: `x` lebih besar dan akan bertahan **lebih lama** di window.
+Jadi elemen lama itu dibuang. Deque berisi kandidat maksimum, menurun dari depan ke belakang, dan yang terdepan
+selalu maksimum window.
+
+**Invariant:** indeks di deque naik dari depan ke belakang, nilainya menurun, semuanya berada di window saat ini.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini memakai tabel langkah. Maksimum window ukuran 3 pada `[1, 3, -1, -3, 5, 3, 6, 7]`
+(deque menyimpan **indeks**; nilai di dalam kurung):
+
+| `i` | `x` | aksi di deque (depan → belakang) | isi deque | max window |
+| --- | --- | --- | --- | --- |
+| 0 | 1 | push | `0 (1)` | |
+| 1 | 3 | buang `0` karena 1 ≤ 3, push | `1 (3)` | |
+| 2 | -1 | push | `1 (3), 2 (-1)` | **3** |
+| 3 | -3 | push | `1 (3), 2 (-1), 3 (-3)` | **3** |
+| 4 | 5 | buang `3`, `2`, `1` (semua ≤ 5), push | `4 (5)` | **5** |
+| 5 | 3 | push | `4 (5), 5 (3)` | **5** |
+| 6 | 6 | buang `5` dan `4`, push | `6 (6)` | **6** |
+| 7 | 7 | buang `6`, push | `7 (7)` | **7** |
+
+Hasil `[3, 3, 5, 5, 6, 7]`. Pada `i = 3`, indeks 1 masih di dalam window `[1, 3]`, jadi tetap menjadi maksimum.
+Indeks 1 baru kedaluwarsa kalau `i - k >= 1`, yaitu mulai `i = 4`, dan saat itu ia sudah dibuang karena `5`.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- **yang pertama datang diproses lebih dulu**: antrean, urutan kedatangan, simulasi, BFS
+- **maksimum atau minimum** dari window yang bergeser, atau dari k elemen terakhir
+- subarray **terpendek** dengan jumlah **minimal** K, dan angka bisa **negatif**
+- DP di mana `dp[i]` bergantung pada maksimum atau minimum `dp[i - k .. i - 1]`
+
+<Fragment slot="no">
+
+- hanya butuh jumlah atau rata-rata window: cukup window tetap dengan satu variabel (f1-04)
+- yang dicari tetangga terdekat yang lebih besar, tanpa window yang bergeser: monotonic stack (f1-07)
+- perlu mengambil elemen **terkecil** dari kumpulan yang terus berubah, bukan dari window berurutan: heap (f4-03)
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Queue dari dua stack
+
+Soal klasik untuk melatih konsep **amortized**: menyusun FIFO hanya dari dua stack (LIFO).
+
+<CodeTabs src="f1/queue_deque/queue_two_stacks" />
+
+Baris kunci:
+
+- `push` masuk ke `inbox`. `pop` dan `peek` membaca dari `outbox`.
+- Elemen dipindah dari `inbox` ke `outbox` **hanya saat `outbox` kosong**. Memindahkan membalik urutan, jadi yang tadi paling lama (di dasar `inbox`) sekarang ada di atas `outbox`.
+- Kenapa O(1) amortized? Setiap elemen dipindah **paling banyak satu kali**. Satu `pop` bisa memindahkan banyak elemen, tapi biayanya sudah "dibayar" oleh push-push sebelumnya.
+
+### Sliding window maximum
+
+<CodeTabs src="f1/queue_deque/sliding_window_max" />
+
+Baris kunci:
+
+- Deque menyimpan **indeks**, bukan nilai, supaya bisa tahu kapan elemen kedaluwarsa (`dq[0] <= i - k`).
+- `<=` (bukan `<`) saat membuang dari belakang: elemen sama yang lebih tua tidak berguna dan boleh dibuang.
+- Hasil baru dicatat saat `i >= k - 1`, yaitu saat window pertama sudah penuh.
+- Di TypeScript, buang dari depan dengan `head++`, bukan `shift()`. Array tetap tumbuh, tapi tiap elemen masuk dan keluar sekali, jadi total O(n).
+
+<details>
+<summary>Toolkit: Deque ring buffer untuk TypeScript</summary>
+
+Kalau kamu perlu deque penuh (masuk dan keluar di kedua ujung, misalnya 0-1 BFS di Fase 5), pakai kelas `Deque`
+di halaman **Toolkit**. Ia menyimpan elemen di array melingkar: dua penunjuk menandai depan dan belakang, dan
+array digandakan bila penuh. Semua operasi O(1) amortized.
+
+```ts
+const dq = new Deque<number>();
+dq.pushBack(1);
+dq.pushFront(0);
+dq.popFront(); // 0
+dq.popBack(); // 1
+```
+
+Di Python, `collections.deque` sudah menyediakan `append`, `appendleft`, `pop`, dan `popleft`.
+
+</details>
+
+<details>
+<summary>Subarray terpendek dengan jumlah ≥ K, angka boleh negatif</summary>
+
+Dengan angka negatif, sliding window biasa gagal: menambah elemen bisa menurunkan jumlah. Gantinya, pakai
+**prefix sum** (f1-05) dan ubah soalnya menjadi: cari pasangan `(i, j)` dengan `prefix[j] - prefix[i] >= k` dan `j - i` terkecil.
+
+Deque menyimpan indeks `i` dengan nilai `prefix[i]` **menaik**. Untuk tiap `j`:
+
+- selama `prefix[j] - prefix[depan] >= k`, catat panjang `j - depan` lalu buang `depan` (indeks `j` yang lebih besar tidak akan memberi jawaban lebih pendek untuk `depan` itu);
+- buang dari belakang selama `prefix[belakang] >= prefix[j]` (indeks lebih lama dengan prefix lebih besar tidak pernah lebih baik dari `j`).
+
+<CodeTabs src="f1/queue_deque/shortest_subarray_sum_at_least_k" />
+
+</details>
+
+<details>
+<summary>Preview: deque untuk optimasi DP</summary>
+
+Banyak DP berbentuk `dp[i] = nilai[i] + max(dp[i - k .. i - 1])`. Kalau maksimum itu dicari dengan loop, totalnya
+O(n · k). Window `[i - k, i - 1]` bergeser satu per langkah, persis kasus monotonic deque, jadi biayanya turun menjadi O(n).
+Pola ini dibahas lagi di f7-10 dan muncul di soal Jump Game VI.
+
+</details>
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Operasi deque (kedua ujung)',
+      waktu: 'O(1)',
+      memori: 'O(n)',
+      kenapa: 'ring buffer atau penunjuk head; pembesaran array amortized O(1)',
+    },
+    {
+      kasus: 'Queue dari dua stack',
+      waktu: 'O(1) amortized per operasi',
+      memori: 'O(n)',
+      kenapa: 'tiap elemen dipindah dari inbox ke outbox paling banyak sekali; satu pop tunggal bisa O(n)',
+    },
+    {
+      kasus: 'Sliding window maximum',
+      waktu: 'O(n)',
+      memori: 'O(k)',
+      kenapa: 'tiap indeks masuk dan keluar deque paling banyak sekali; isi deque tidak melebihi ukuran window',
+    },
+    {
+      kasus: 'Shortest subarray sum ≥ K',
+      waktu: 'O(n)',
+      memori: 'O(n)',
+      kenapa: 'prefix sum O(n) plus deque yang tiap indeksnya masuk dan keluar sekali',
+    },
+  ]}
+/>
+
+Queue dua stack: **amortized**, bukan worst-case per operasi. Sisanya worst-case.
+Di TypeScript dengan teknik `head`, memori deque bisa mencapai O(n) karena array tidak menyusut.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. Python: `list.pop(0)` untuk antrean. O(n) per operasi, jadi BFS besar kena time limit. Pakai `collections.deque` dan `popleft()`.
+2. TypeScript: `Array.shift()` untuk antrean besar. Pakai `Deque` dari Toolkit atau penunjuk `head`.
+3. Menyimpan **nilai** di monotonic deque padahal butuh tahu kapan elemen kedaluwarsa. Simpan indeks.
+4. Memeriksa kedaluwarsa dengan batas yang salah: elemen di indeks `idx` masih di window ukuran `k` yang berakhir di `i` jika `idx > i - k`. Kedaluwarsa jika `idx <= i - k`.
+5. Memakai `<` bukannya `<=` saat membuang dari belakang pada maksimum window. Elemen yang sama menumpuk di deque: hasilnya tetap benar, tapi deque lebih besar dari perlu.
+6. Mengembalikan hasil sebelum window pertama penuh (`i < k - 1`). Hasil pertama baru valid di `i = k - 1`.
+7. Pada subarray terpendek jumlah ≥ K: memakai sliding window biasa saat ada angka negatif. Hasilnya salah tanpa error.
+8. Lupa kasus `k > n` atau `k = 0`. Pastikan fungsi mengembalikan hasil kosong atau `-1` sesuai soal.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Sliding Window Maximum
+
+Diberikan `nums = [1, 3, -1, -3, 5, 3, 6, 7]` dan `k = 3`, kembalikan maksimum tiap window ukuran 3. Jawabannya `[3, 3, 5, 5, 6, 7]`.
+
+1. **Brute force.** Untuk tiap window, cari maksimumnya dengan loop. `n - k + 1` window dikali `k` elemen: O(n · k). Untuk n = 100.000 dan k = 50.000, itu sekitar 2,5 miliar.
+2. **Bottleneck.** Window yang berdekatan berbagi hampir semua elemen, tapi kita mencari maksimum dari nol di tiap window. Dan elemen yang lebih kecil dari elemen **lebih baru** tidak akan pernah jadi maksimum lagi, jadi tidak perlu diingat.
+3. **Optimal.** Monotonic deque: simpan hanya kandidat maksimum, urut menurun. Buang dari belakang yang lebih kecil dari elemen baru, buang dari depan yang sudah keluar window. Terdepan adalah maksimum. O(n).
+
+Telusurannya ada di tabel bagian 2. Kuncinya ada di `i = 4`: angka `5` masuk dan membuang `3`, `-1`, `-3` sekaligus. Mereka lebih kecil dan
+lebih tua, sehingga selama `5` ada di window, tidak satu pun dari mereka bisa jadi maksimum.
+
+Kode lengkapnya adalah template sliding window maximum di bagian 4. Untuk LeetCode, bungkus ke `class Solution`
+dengan method `maxSlidingWindow(self, nums, k)`.
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />

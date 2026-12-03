@@ -1,0 +1,297 @@
+---
+title: Array, String & Matrix
+description: Operasi dasar array, string, dan matrix, plus trik in-place yang dipakai di hampir semua soal.
+sidebar:
+  order: 1
+lesson:
+  id: f1-01
+  phase: 1
+  level: dasar
+  minutes: 60
+  prereq: [f0-01]
+  tags: [array, string, matrix, in-place]
+signals:
+  - 'diminta mengubah array/matrix in-place dengan memori O(1)'
+  - 'soal menyebut rotasi, transpose, spiral, atau traversal diagonal'
+  - 'string hanya berisi huruf kecil a-z, sehingga frekuensi cukup disimpan di 26 slot'
+problems:
+  - title: Remove Duplicates from Sorted Array
+    platform: leetcode
+    url: https://leetcode.com/problems/remove-duplicates-from-sorted-array/
+    difficulty: easy
+    note: 'pointer read dan write, array sudah terurut'
+    verified: false
+  - title: Rotate Array
+    platform: leetcode
+    url: https://leetcode.com/problems/rotate-array/
+    difficulty: medium
+    note: 'tiga kali reverse; jangan lupa k bisa lebih besar dari n'
+    verified: false
+  - title: Rotate Image
+    platform: leetcode
+    url: https://leetcode.com/problems/rotate-image/
+    difficulty: medium
+    note: 'transpose lalu balik tiap baris'
+    verified: false
+  - title: Spiral Matrix
+    platform: leetcode
+    url: https://leetcode.com/problems/spiral-matrix/
+    difficulty: medium
+    note: 'empat batas yang menyempit; awas matrix satu baris atau satu kolom'
+    verified: false
+  - title: Product of Array Except Self
+    platform: leetcode
+    url: https://leetcode.com/problems/product-of-array-except-self/
+    difficulty: medium
+    note: 'tanpa pembagian: hasil kali sisi kiri kali hasil kali sisi kanan'
+    verified: false
+  - title: 2D Array - DS
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/2d-array/problem
+    difficulty: easy
+    note: 'jumlahkan pola jam pasir di grid 6 x 6'
+    verified: false
+  - title: Arrays - Left Rotation
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/array-left-rotation/problem
+    difficulty: easy
+    note: 'rotasi kiri; ubah jadi rotasi kanan dengan n - d'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Array adalah deretan sel berurutan di memori. Karena letaknya berurutan, komputer bisa lompat langsung
+ke indeks ke-`i` tanpa menyusuri sel sebelumnya. Itu sebabnya akses `a[i]` murni O(1).
+
+Harga dari kemudahan itu muncul saat kamu menyisipkan atau menghapus di tengah: semua elemen sesudahnya
+harus bergeser satu sel, jadi O(n).
+
+Array di Python (`list`) dan TypeScript (`Array`) adalah **dynamic array**. Kapasitasnya bisa membesar
+otomatis. Saat penuh, array baru yang kira-kira dua kali lebih besar dibuat, lalu isinya disalin.
+Penyalinan itu mahal tapi jarang terjadi, sehingga `append` tetap **O(1) amortized** (rata-rata per
+operasi, bukan per operasi tunggal).
+
+| Operasi | Kompleksitas |
+| --- | --- |
+| `a[i]` baca/tulis | O(1) |
+| `append` / `pop` di ujung | O(1) amortized / O(1) |
+| `insert` / `pop` di depan atau tengah | O(n) |
+| cari nilai (`in`, `indexOf`) | O(n) |
+| salin / iris (`a[l:r]`, `slice`) | O(panjang irisan) |
+
+**Gagasan inti:** banyak soal array meminta hasil **in-place**, yaitu mengubah array yang sama tanpa
+membuat array baru. Triknya hampir selalu sama: kombinasi **swap** dan **reverse**.
+
+**Invariant** yang kamu tulis sebelum coding menentukan benar atau tidaknya kode in-place. Contoh: "semua
+posisi di `[0, write)` sudah final".
+
+String sebagian besar diperlakukan seperti array karakter. Bedanya, string di Python dan TypeScript
+**immutable**: `s[0] = 'x'` tidak bisa. Untuk mengubahnya, ubah dulu jadi list/array karakter, kerjakan,
+lalu gabung lagi.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini memakai diagram statis. Telusuri rotasi `[1, 2, 3, 4, 5, 6, 7]` ke kanan sebanyak `k = 3`:
+
+| Langkah | Isi array | Penjelasan |
+| --- | --- | --- |
+| awal | `1 2 3 4 5 6 7` | |
+| 1. balik semua | `7 6 5 4 3 2 1` | tiga elemen terakhir sudah ada di depan, tapi urutannya terbalik |
+| 2. balik `k = 3` pertama | `5 6 7 4 3 2 1` | `5 6 7` kembali berurutan |
+| 3. balik sisanya | `5 6 7 1 2 3 4` | `1 2 3 4` kembali berurutan, selesai |
+
+Untuk spiral, bayangkan empat dinding (`top`, `bottom`, `left`, `right`) yang menyempit satu langkah ke
+dalam setiap putaran:
+
+```text
+ 1  2  3  4        putaran 1: 1 2 3 4, 8, 12 11 10, 9 5
+ 5  6  7  8        putaran 2: 6 7
+ 9 10 11 12        hasil:     1 2 3 4 8 12 11 10 9 5 6 7
+```
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- diminta mengubah array atau matrix **in-place** dengan memori tambahan O(1)
+- soal menyebut **rotasi**, **transpose**, **spiral**, atau traversal diagonal
+- string hanya berisi **huruf a sampai z**, jadi frekuensi cukup disimpan di array 26 slot
+
+<Fragment slot="no">
+
+- yang dicari pasangan atau triplet pada array terurut: pakai two pointers (f1-03)
+- perlu mencari "apakah nilai ini pernah muncul" berulang kali: pakai hash set (f1-02)
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Rotasi array: tiga kali reverse
+
+Rotasi ke kanan sebanyak `k` posisi. Idenya persis tabel di bagian 2.
+
+<CodeTabs src="f1/array_matrix/rotate_array" />
+
+Baris kunci:
+
+- `k %= n`: memutar `n` kali sama dengan tidak memutar. Tanpa baris ini, `k > n` membuat indeks keluar batas.
+- Urutan reverse: semua, lalu `k` pertama, lalu sisanya. Untuk rotasi **kiri**, tukar urutan dua reverse terakhir (atau pakai `k = n - d`).
+
+### Spiral order: empat batas
+
+<CodeTabs src="f1/array_matrix/spiral_order" />
+
+Baris kunci:
+
+- Setelah dua sisi pertama (atas dan kanan), sisi bawah dan kiri hanya dibaca bila `top < bottom` **dan** `left < right`. Kalau tidak, matrix satu baris atau satu kolom akan terbaca dua kali.
+- Setelah satu putaran, keempat batas bergerak satu langkah ke dalam.
+
+### Rotasi matrix 90 derajat: transpose lalu balik baris
+
+Untuk matrix `n x n`, putar searah jarum jam in-place.
+
+<CodeTabs src="f1/array_matrix/transpose_rotate_matrix" />
+
+Kenapa benar? Setelah transpose, sel `[i][j]` berpindah ke `[j][i]`. Membalik tiap baris memindahkannya lagi ke
+`[j][n - 1 - i]`. Dua gerakan itu persis rumus rotasi 90 derajat searah jarum jam.
+Untuk berlawanan arah jarum jam, balik **urutan baris** dulu (atau transpose lalu balik tiap kolom).
+
+<details>
+<summary>Frekuensi huruf dengan 26 slot</summary>
+
+Kalau string hanya berisi huruf kecil, array 26 elemen lebih ringan dari hash map:
+
+```python
+count = [0] * 26
+for ch in s:
+    count[ord(ch) - ord("a")] += 1
+```
+
+```ts
+const count: number[] = new Array(26).fill(0);
+for (const ch of s) count[ch.charCodeAt(0) - 97]!++;
+```
+
+Dua string adalah anagram bila array 26 slot keduanya sama.
+
+</details>
+
+<details>
+<summary>Traversal matrix: baris, kolom, diagonal</summary>
+
+Untuk matrix `m` baris dan `n` kolom, sel `[r][c]`:
+
+- baris demi baris: `for r in range(m): for c in range(n)`
+- diagonal utama (kiri atas ke kanan bawah): sel dengan `r - c` yang sama
+- anti-diagonal (kanan atas ke kiri bawah): sel dengan `r + c` yang sama
+
+Mengelompokkan sel berdasarkan `r - c` atau `r + c` adalah trik standar untuk soal diagonal.
+
+</details>
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Rotasi array (3x reverse)',
+      waktu: 'O(n)',
+      memori: 'O(1)',
+      kenapa: 'tiap elemen ditukar paling banyak dua kali; hanya beberapa variabel',
+    },
+    {
+      kasus: 'Spiral order',
+      waktu: 'O(m * n)',
+      memori: 'O(1) di luar output',
+      kenapa: 'setiap sel dibaca tepat satu kali; list hasil sebesar m * n tidak dihitung',
+    },
+    {
+      kasus: 'Rotasi matrix n x n',
+      waktu: 'O(n²)',
+      memori: 'O(1)',
+      kenapa: 'transpose dan balik baris masing-masing menyentuh n² sel; tanpa matrix baru',
+    },
+    {
+      kasus: 'Frekuensi 26 huruf',
+      waktu: 'O(n)',
+      memori: 'O(1)',
+      kenapa: 'satu lintasan string; array 26 slot ukurannya tetap',
+    },
+  ]}
+/>
+
+Semua angka di atas adalah worst-case.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. `k` lebih besar dari `n` pada rotasi: lupa `k %= n`, atau `n = 0` sehingga modulo membagi nol. Tangani array kosong dulu.
+2. Spiral pada matrix satu baris atau satu kolom: sisi bawah dan kiri terbaca ulang bila tidak dijaga `top < bottom` dan `left < right`.
+3. Python: `matrix = [[0] * n] * m` membuat `m` referensi ke **baris yang sama**. Ubah satu sel, semua baris ikut berubah. Pakai `[[0] * n for _ in range(m)]`.
+4. TypeScript: `new Array(n)` membuat array berlubang. Pakai `new Array(n).fill(0)` atau `Array.from({ length: n }, () => 0)`.
+5. String immutable: `s += ch` di dalam loop bisa jadi O(n²) di sebagian implementasi. Kumpulkan ke list lalu `"".join(...)` atau `parts.join('')`.
+6. Mengiris (`a[l:r]`, `slice`) menyalin O(panjang irisan). Memakainya di dalam loop menghilangkan klaim "O(1) memori".
+7. Soal rotasi sering minta hasil **di array yang sama** (fungsi `void`). Mengembalikan array baru tidak dianggap benar.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Rotate Image
+
+Putar matrix `n x n` sebesar 90 derajat searah jarum jam, tanpa membuat matrix baru.
+
+Contoh `[[1, 2, 3], [4, 5, 6], [7, 8, 9]]`.
+
+1. **Brute force.** Buat matrix baru `res`, isi `res[j][n - 1 - i] = matrix[i][j]`, salin balik. O(n²) waktu, O(n²) memori. Benar, tapi soal melarang matrix tambahan.
+2. **Bottleneck.** Memori. Memindahkan sel satu per satu menimpa sel yang belum dipindah.
+3. **Optimal.** Pecah rotasi jadi dua gerakan yang masing-masing bisa dilakukan lewat swap in-place: transpose, lalu balik tiap baris.
+
+| Tahap | Isi matrix |
+| --- | --- |
+| awal | `1 2 3 / 4 5 6 / 7 8 9` |
+| transpose | `1 4 7 / 2 5 8 / 3 6 9` |
+| balik tiap baris | `7 4 1 / 8 5 2 / 9 6 3` |
+
+Hasil akhir sama dengan memutar matrix awal searah jarum jam: baris pertama `7 4 1` adalah kolom pertama
+asli dibaca dari bawah ke atas.
+
+<details>
+<summary>Lihat kode</summary>
+
+Kode lengkapnya adalah template rotasi matrix di bagian 4. Untuk LeetCode, bungkus ke `class Solution`
+dengan method `rotate(self, matrix)` yang memanggil fungsi ini.
+
+</details>
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />
