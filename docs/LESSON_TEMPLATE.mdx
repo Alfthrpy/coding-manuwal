@@ -63,6 +63,28 @@ Analogi sehari-hari. Lalu gagasan inti dalam 1–2 kalimat yang dicetak tebal.
 
 <TwoPointersViz client:visible />
 
+{/*
+  API viz (Sesi 04). Pakai client:visible (bukan client:load). Jangan taruh viz di dalam komponen lain.
+  - Acuan: src/components/viz/TwoPointersViz.tsx + src/viz/algos/twoPointers.ts (+ .test.ts). Salin polanya:
+      1. src/viz/algos/<topic>.ts   fungsi murni (input) => Frame<S>[]  (WAJIB di-test)
+      2. src/components/viz/<Topic>Viz.tsx   form input + <Player frames render legend code inputSlot />
+  - Tipe: src/viz/types.ts. Frame<S> = { state, message, line?, vars?, question? }.
+      state = data view (ArrayData/StackData/GridData/TableData/TreeData/GraphData).
+      message = SATU kalimat konkret ("3 + 8 = 11, lebih besar dari target 10.").
+      Status elemen: 'aktif' | 'banding' | 'buang' | 'selesai' | 'kandidat' (tanpa status = belum diproses).
+      question = { text, options, answer, why } untuk mode "Tebak dulu" (opsional, tiap langkah keputusan).
+  - View: ArrayView, StackView, GridView, TableView, TreeView, GraphView (di src/components/viz/). Jangan
+    buat view baru di lane; kebutuhan view dicatat di log.
+  - Helper: src/viz/helpers.ts (parseNumberList, parseInteger, layoutBinaryTree, placePointers, ...).
+  - Player ringkas bawaan: area visual + mundur/putar/maju + satu kalimat. Legenda, variabel, kode,
+    scrubber, kecepatan, "Tebak dulu", dan form input ada di tombol "Detail". Jangan menambah tombol di luar Detail.
+  - Props Player: title, summary?, frames, render(frame), legend?: Status[] (2-3 status yang dipakai saja),
+    code?: { title, lines } (frame.line = nomor baris 1-based), inputSlot?, defaultDetailOpen?.
+  - Batas input: <= 20 elemen (DP <= 10 x 10); validasi dengan helper, pesan error spesifik.
+  - Warna/ukuran hanya lewat token; gaya viz di src/components/viz/viz.css. Gerak otomatis mati di
+    prefers-reduced-motion. Demo semua view: /dev/viz/.
+*/}
+
 Jelaskan apa yang perlu diperhatikan saat menekan ▶ (kapan L maju, kapan R mundur, dan kenapa aman).
 
 {/* 3 */}

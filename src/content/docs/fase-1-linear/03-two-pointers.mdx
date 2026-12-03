@@ -59,6 +59,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import TwoPointersViz from '../../../components/viz/TwoPointersViz.tsx';
 
 {/* 1 */}
 
@@ -88,7 +89,7 @@ Jadi `left` tidak punya pasangan lagi dan boleh dibuang. Kasus terlalu besar sim
 
 ## 2. Visualisasi
 
-{/* TODO(integrasi): <TwoPointersViz client:visible /> */}
+<TwoPointersViz client:visible />
 
 Saat memutar langkahnya, perhatikan tiga hal:
 
