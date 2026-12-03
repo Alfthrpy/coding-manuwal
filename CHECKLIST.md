@@ -162,10 +162,10 @@ Status: 🟡 · Branch: `lane/s06-fase-1`
 
 - [x] f1-01 Array, String & Matrix.
 - [x] f1-02 Hashing.
-- [ ] f1-04 Sliding Window (**viz prioritas**).
+- [x] f1-04 Sliding Window (**viz prioritas**).
 - [x] f1-05 Prefix Sum & Difference Array.
 - [ ] f1-06 Stack.
-- [ ] f1-07 Monotonic Stack (**viz prioritas**).
+- [x] f1-07 Monotonic Stack (**viz prioritas**).
 - [ ] f1-08 Queue, Deque & Monotonic Deque.
 - [ ] f1-09 Linked List.
 - [ ] Toolkit: `deque` (ts), `list_node` (py/ts).
