@@ -18,7 +18,7 @@ Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai · ⛔ menunggu keputus
 |---|---|---|---|---|---|
 | — | 00 | Plan & dokumen | — | — | ✅ |
 | H1 | 01 | Scaffold, tooling, CI, deploy HF | berurutan | 00 | 🟡 |
-| H1 | 02 | Desain UI di artifact (gate persetujuan pemilik) | berurutan | 01* | ⬜ |
+| H1 | 02 | Desain UI di artifact (gate persetujuan pemilik) | berurutan | 01* | 🟡 |
 | H1 | 03 | Implementasi design system + komponen konten + progress | berurutan | 02 | ⬜ |
 | H2 | 04 | Viz framework + semua view primitif + lesson acuan f1-03 | berurutan | 03 | ⬜ |
 | H2 | 05 | Lane: Fase 0 Fondasi (6) + Mulai di sini | paralel | 04 | ⬜ |
@@ -79,13 +79,13 @@ Status: 🟡 (menunggu ⛔ `HF_TOKEN` untuk deploy pertama)
 ---
 
 ## Sesi 02 — Desain UI di artifact
-Status: ⬜
+Status: 🟡 (⛔ menunggu pemilik memilih arah A/B/C, lihat `docs/log/S02.md`)
 
 Ikuti `docs/DESIGN.md §1` dengan tepat.
 
-- [ ] Panggil artifact `guide` (`intent: "design"`, lalu topik `design`); muat skill `design:design-system`,
+- [x] Panggil artifact `guide` (`intent: "design"`, lalu topik `design`); muat skill `design:design-system`,
       `design:ux-copy`, `design:design-critique`, `design:accessibility-review`.
-- [ ] 2–3 arah visual (DESIGN §4) untuk layar Beranda + peta jalur, masing-masing dikritik dengan
+- [x] 2–3 arah visual (DESIGN §4) untuk layar Beranda + peta jalur, masing-masing dikritik dengan
       `design:design-critique` dan diperiksa terhadap aturan anti-slop (DESIGN §5).
 - [ ] ⛔ Pemilik memilih arah.
 - [ ] Kembangkan arah terpilih ke semua layar wajib (DESIGN §3): desktop, mobile, terang, gelap.

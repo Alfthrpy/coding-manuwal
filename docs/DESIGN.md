@@ -85,7 +85,8 @@ Semua font di-self-host (`@fontsource/*`), maksimal 2 keluarga + 1 mono.
 
 ## 6. Hasil final (diisi Sesi 02)
 
-- Link artifact desain: _(belum)_
+- Link artifact desain: _(belum final)_. Eksplorasi 3 arah Beranda (Sesi 02, 2026-12-03, versi
+  `1796293889-464e`): https://claude.ai/artifact/JqHWqJw4W4YSc9rJGQ411h (private milik pemilik)
 - Arah terpilih & tanggal persetujuan: _(belum)_
 - Token: warna (terang/gelap), tipe (keluarga, 4 ukuran, berat), spasi, radius, garis, warna 10 jalur fase:
   _(belum)_
