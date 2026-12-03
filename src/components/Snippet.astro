@@ -1,0 +1,40 @@
+---
+/**
+ * Menampilkan satu file dari `snippets/`. Kata `export` di awal baris dihapus saat tampil
+ * supaya kode bisa langsung disalin ke LeetCode/HackerRank (lihat CLAUDE.md).
+ *
+ *   <Snippet src="_example/add" lang="ts" />   → snippets/_example/add.ts
+ */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { Code } from '@astrojs/starlight/components';
+
+interface Props {
+  /** Path relatif ke `snippets/` tanpa ekstensi. */
+  src: string;
+  lang: 'py' | 'ts';
+  /** Baris yang disorot, mis. "3-5" atau [2, "4-6"]. */
+  mark?: string | number | (string | number)[];
+  title?: string;
+}
+
+const { src, lang, mark, title } = Astro.props;
+const ext = lang === 'py' ? 'py' : 'ts';
+const file = resolve(process.cwd(), 'snippets', `${src}.${ext}`);
+let raw: string;
+try {
+  raw = readFileSync(file, 'utf8');
+} catch {
+  throw new Error(`<Snippet>: file tidak ditemukan: snippets/${src}.${ext}`);
+}
+const code = raw.replace(/^export\s+(?:default\s+)?/gm, '').replace(/\s+$/, '');
+const marks = mark === undefined ? [] : (Array.isArray(mark) ? mark : [mark]).map(String);
+---
+
+<Code
+  code={code}
+  lang={lang === 'py' ? 'python' : 'ts'}
+  title={title}
+  mark={marks}
+  frame={title ? 'code' : 'none'}
+/>

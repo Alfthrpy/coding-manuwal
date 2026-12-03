@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
+import { ecStyleOverrides, ecThemes } from './src/styles/ec-theme.mjs';
 
 const fase = [
   ['Fase 0 · Fondasi', 'fase-0-fondasi'],
@@ -24,6 +25,13 @@ export default defineConfig({
       title: 'DSA Dojo',
       description:
         'Belajar Data Structures & Algorithms dalam bahasa Indonesia, dengan kode Python dan TypeScript.',
+      customCss: ['./src/styles/tokens.css', './src/styles/starlight.css'],
+      components: { SiteTitle: './src/components/overrides/SiteTitle.astro' },
+      expressiveCode: {
+        themes: ecThemes,
+        useStarlightUiThemeColors: false,
+        styleOverrides: ecStyleOverrides,
+      },
       defaultLocale: 'root',
       locales: { root: { label: 'Bahasa Indonesia', lang: 'id' } },
       sidebar: [

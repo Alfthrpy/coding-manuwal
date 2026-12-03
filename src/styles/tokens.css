@@ -1,0 +1,126 @@
+/* Token DSA Dojo. Sumber: docs/DESIGN.md §6.1–§6.3. Hex hanya boleh ada di file ini
+   (dan cermin tema kode di ec-theme.mjs, dijaga oleh tokens.test.ts). */
+
+@import '@fontsource/geist-sans/400.css';
+@import '@fontsource/geist-sans/500.css';
+@import '@fontsource/geist-sans/600.css';
+@import '@fontsource/geist-sans/700.css';
+@import '@fontsource/geist-mono/400.css';
+@import '@fontsource/geist-mono/500.css';
+@import '@fontsource/geist-mono/600.css';
+
+/* Gelap = bawaan (juga fallback sebelum atribut tema terpasang). */
+:root,
+:root[data-theme='dark'] {
+  --bg: #121412;
+  --bg-2: #181b18;
+  --bg-3: #1f231f;
+  --line: #272b27;
+  --line-strong: #646c61;
+  --ink: #e9ece6;
+  --dim: #9ea59a;
+  --acc: #ff8f4a;
+  --on-acc: #1a0c03;
+  --acc-tint: #3a2312;
+  --cmp: #6cb6ff;
+  --cmp-tint: #15263a;
+  --bad: #ff8577;
+  --h0: #1f231f;
+  --h1: #264a2b;
+  --h2: #33703a;
+  --h3: #4f9e4f;
+  --h4: #86c96f;
+  --on-h1: #e9ece6;
+  --on-h2: #e9ece6;
+  --on-h3: #0b160b;
+  --on-h4: #0b160b;
+  --kw: #ff9e6b;
+  --fn: #d8c46a;
+  --str: #8cc8ff;
+  --num: #86c96f;
+  --cm: #8b9387;
+}
+
+:root[data-theme='light'] {
+  --bg: #ffffff;
+  --bg-2: #f5f7f4;
+  --bg-3: #eceeea;
+  --line: #dfe4dd;
+  --line-strong: #858c82;
+  --ink: #141713;
+  --dim: #5d655a;
+  --acc: #ad4609;
+  --on-acc: #ffffff;
+  --acc-tint: #fdebdd;
+  --cmp: #0b5cad;
+  --cmp-tint: #e3effc;
+  --bad: #b42318;
+  --h0: #eceeea;
+  --h1: #c3e2b5;
+  --h2: #87c37a;
+  --h3: #4a9a43;
+  --h4: #23672a;
+  --on-h1: #141713;
+  --on-h2: #141713;
+  --on-h3: #141713;
+  --on-h4: #ffffff;
+  --kw: #ad4609;
+  --fn: #6d5a00;
+  --str: #0b5cad;
+  --num: #23672a;
+  --cm: #5d655a;
+}
+
+:root {
+  --focus: var(--ink);
+  --bad-tint: color-mix(in srgb, var(--bad) 14%, var(--bg));
+
+  /* Tipe (§6.2) */
+  --font-ui: 'Geist', system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --fs-1: 2.75rem;
+  --fs-2: 1.5rem;
+  --fs-3: 1rem;
+  --fs-4: 0.875rem;
+
+  /* Spasi (§6.3) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4rem;
+
+  /* Radius */
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 8px;
+  --r-4: 10px;
+
+  /* Gerak */
+  --dur-1: 120ms;
+  --dur-2: 240ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Ukuran kontrol dan papan */
+  --tap: 2.75rem;
+  --cell: 2.125rem;
+  --cell-gap: 0.375rem;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --fs-1: 2.125rem;
+    --cell: 1.5rem;
+    --cell-gap: 0.1875rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+  }
+}

@@ -1,0 +1,63 @@
+---
+/**
+ * Kotak "Sinyal di soal". Slot bawaan = daftar sinyal yang cocok (<ul>); slot `no` = daftar
+ * "bukan ... kalau". Glyph hanya hiasan (aria-hidden); artinya dibawa teks dan sub-label.
+ */
+interface Props {
+  title?: string;
+  noTitle?: string;
+}
+const { title = 'Sinyal di soal', noTitle = 'Bukan kalau' } = Astro.props;
+const hasNo = Astro.slots.has('no');
+---
+
+<section class="signals" aria-label={title}>
+  <h3 class="label">{title}</h3>
+  <div class="yes">
+    <slot />
+  </div>
+  {hasNo && (
+    <>
+      <h3 class="label no-label">{noTitle}</h3>
+      <div class="no">
+        <slot name="no" />
+      </div>
+    </>
+  )}
+</section>
+
+<style>
+  .signals {
+    margin-block: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+  .label {
+    margin: var(--s-4) 0 var(--s-1);
+    font-size: var(--fs-4);
+    font-weight: 600;
+    color: var(--dim);
+  }
+  .signals :global(ul) {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .signals :global(li) {
+    position: relative;
+    margin: 0;
+    padding: var(--s-2) 0 var(--s-2) var(--s-5);
+    border-bottom: 1px solid var(--line);
+  }
+  .signals :global(li)::before {
+    content: '+';
+    position: absolute;
+    inset-inline-start: 0;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--h4);
+  }
+  .no :global(li)::before {
+    content: '\2212';
+    color: var(--bad);
+  }
+</style>

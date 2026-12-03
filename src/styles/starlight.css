@@ -1,0 +1,323 @@
+/* Override Starlight → token DSA Dojo. Tanpa warna/ukuran literal; semua dari tokens.css. */
+
+:root {
+  --sl-font: var(--font-ui);
+  --sl-font-mono: var(--font-mono);
+
+  --sl-color-white: var(--ink);
+  --sl-color-gray-1: var(--ink);
+  --sl-color-gray-2: var(--ink);
+  --sl-color-gray-3: var(--dim);
+  --sl-color-gray-4: var(--dim);
+  --sl-color-gray-5: var(--line-strong);
+  --sl-color-gray-6: var(--bg-3);
+  --sl-color-gray-7: var(--bg-2);
+  --sl-color-black: var(--bg);
+
+  --sl-color-accent-low: var(--acc-tint);
+  --sl-color-accent: var(--acc);
+  --sl-color-accent-high: var(--acc);
+  --sl-color-text: var(--ink);
+  --sl-color-text-accent: var(--acc);
+  --sl-color-text-invert: var(--on-acc);
+  --sl-color-bg: var(--bg);
+  --sl-color-bg-nav: var(--bg);
+  --sl-color-bg-sidebar: var(--bg-2);
+  --sl-color-bg-inline-code: var(--bg-3);
+  --sl-color-bg-accent: var(--acc);
+  --sl-color-hairline-light: var(--line);
+  --sl-color-hairline: var(--line);
+  --sl-color-hairline-shade: var(--line);
+  --sl-color-backdrop-overlay: color-mix(in srgb, var(--bg) 70%, transparent);
+
+  /* Aside: note=biru, tip=hijau, caution=oranye, danger=merah */
+  --sl-color-blue: var(--cmp);
+  --sl-color-blue-low: var(--cmp-tint);
+  --sl-color-blue-high: var(--cmp);
+  --sl-color-purple: var(--h4);
+  --sl-color-purple-low: color-mix(in srgb, var(--h4) 14%, var(--bg));
+  --sl-color-purple-high: var(--h4);
+  --sl-color-orange: var(--acc);
+  --sl-color-orange-low: var(--acc-tint);
+  --sl-color-orange-high: var(--acc);
+  --sl-color-red: var(--bad);
+  --sl-color-red-low: var(--bad-tint);
+  --sl-color-red-high: var(--bad);
+
+  --sl-shadow-sm: none;
+  --sl-shadow-md: none;
+  --sl-shadow-lg: none;
+
+  /* Empat ukuran teks */
+  --sl-text-2xs: var(--fs-4);
+  --sl-text-xs: var(--fs-4);
+  --sl-text-sm: var(--fs-4);
+  --sl-text-base: var(--fs-3);
+  --sl-text-body: var(--fs-3);
+  --sl-text-body-sm: var(--fs-4);
+  --sl-text-code: var(--fs-4);
+  --sl-text-code-sm: var(--fs-4);
+  --sl-text-h1: var(--fs-1);
+  --sl-text-h2: var(--fs-2);
+  --sl-text-h3: var(--fs-3);
+  --sl-text-h4: var(--fs-3);
+  --sl-text-h5: var(--fs-3);
+  --sl-line-height: 1.6;
+  --sl-line-height-headings: 1.2;
+
+  /* Tata letak */
+  --sl-nav-height: 3.5rem;
+  --sl-nav-pad-x: var(--s-4);
+  --sl-sidebar-width: 16rem;
+  --sl-content-width: 45rem;
+  --sl-content-pad-x: var(--s-4);
+}
+
+@media (min-width: 50em) {
+  :root {
+    --sl-nav-height: 3.5rem;
+    --sl-text-h1: var(--fs-1);
+    --sl-text-h2: var(--fs-2);
+    --sl-text-h3: var(--fs-3);
+    --sl-text-h4: var(--fs-3);
+    --sl-nav-pad-x: var(--s-5);
+  }
+}
+
+@media (min-width: 72rem) {
+  :root {
+    --sl-content-pad-x: var(--s-7);
+  }
+}
+
+html {
+  font-family: var(--font-ui);
+  font-feature-settings: 'tnum' 1;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Fokus: cincin 2px --focus */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---- Judul ---- */
+.sl-markdown-content h1,
+.content-panel h1,
+h1 {
+  font-size: var(--fs-1);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.sl-markdown-content :is(h2, h3, h4, h5) {
+  color: var(--ink);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sl-markdown-content h2 {
+  font-size: var(--fs-2);
+  line-height: 1.2;
+  margin-top: var(--s-6);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--line);
+}
+
+.sl-markdown-content h3 {
+  font-size: var(--fs-3);
+  line-height: 1.6;
+}
+
+.sl-markdown-content p,
+.sl-markdown-content li {
+  max-width: 68ch;
+}
+
+.sl-markdown-content a:not(.sl-link-button) {
+  color: var(--ink);
+  text-decoration-color: var(--acc);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+
+.sl-markdown-content a:not(.sl-link-button):hover {
+  color: var(--acc);
+}
+
+/* ---- Header ---- */
+header.header {
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.site-title {
+  font-size: var(--fs-3);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+site-search button[data-open-modal],
+starlight-menu-button button,
+starlight-theme-select select {
+  min-height: var(--tap);
+  border-radius: var(--r-3);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-2);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-4);
+}
+
+starlight-menu-button button {
+  min-width: var(--tap);
+}
+
+starlight-theme-select select {
+  min-width: 7.5rem;
+}
+
+/* ---- Sidebar ---- */
+#starlight__sidebar,
+.sidebar-pane {
+  background: var(--bg-2);
+  border-inline-end: 1px solid var(--line);
+}
+
+.sidebar-content a {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  border-radius: var(--r-2);
+  font-size: var(--fs-4);
+  color: var(--ink);
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+.sidebar-content a:hover {
+  background: var(--bg-3);
+}
+
+.sidebar-content a[aria-current='page'] {
+  background: var(--bg-3);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sidebar-content summary,
+.sidebar-content .large {
+  font-size: var(--fs-4);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---- Tabel ---- */
+.sl-markdown-content table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--fs-4);
+  width: 100%;
+}
+
+.sl-markdown-content :is(th, td) {
+  padding: var(--s-3) var(--s-4);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+
+.sl-markdown-content thead th {
+  border-bottom: 1px solid var(--line-strong);
+  font-weight: 600;
+  color: var(--ink);
+  background: none;
+}
+
+.sl-markdown-content tr:nth-child(2n) {
+  background: none;
+}
+
+/* ---- Kode inline ---- */
+.sl-markdown-content :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+  background: var(--bg-3);
+  border-radius: var(--r-1);
+  padding: 0.1em 0.35em;
+  border: 0;
+}
+
+/* ---- Aside ---- */
+.starlight-aside {
+  border: 1px solid var(--sl-color-asides-text-accent);
+  border-radius: var(--r-3);
+  border-inline-start-width: 1px;
+  padding: var(--s-4);
+}
+
+.starlight-aside__title {
+  font-weight: 600;
+  font-size: var(--fs-3);
+}
+
+/* ---- Tabs ---- */
+starlight-tabs [role='tablist'] {
+  border-bottom: 1px solid var(--line);
+  gap: var(--s-1);
+}
+
+starlight-tabs .tab > [role='tab'] {
+  min-height: var(--tap);
+  padding: 0 var(--s-4);
+  border-radius: var(--r-2) var(--r-2) 0 0;
+  font-size: var(--fs-4);
+  color: var(--dim);
+  box-shadow: none;
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+starlight-tabs .tab [role='tab'][aria-selected='true'] {
+  background: var(--bg-3);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--acc);
+}
+
+/* ---- Tombol / link-button ---- */
+.sl-link-button {
+  min-height: var(--tap);
+  border-radius: var(--r-3);
+  font-weight: 600;
+  font-size: var(--fs-3);
+  box-shadow: none;
+}
+
+/* ---- Pagination ---- */
+.pagination-links a {
+  border-radius: var(--r-3);
+  border: 1px solid var(--line-strong);
+  box-shadow: none;
+}
+
+/* ---- Kode: bingkai EC ikut token ---- */
+.expressive-code {
+  margin-block: var(--s-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

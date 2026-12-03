@@ -1,11 +1,15 @@
 ---
-title: DSA Dojo
+title: Papan latihan
 description: Belajar Data Structures & Algorithms dalam bahasa Indonesia, dengan kode Python dan TypeScript.
 template: splash
 ---
 
-Belajar Data Structures & Algorithms dari fondasi sampai siap menyelesaikan soal Hard di HackerRank
-dan LeetCode. Kode ditulis dalam Python dan TypeScript, dan setiap template teruji.
+import PhaseBoard from '../../components/PhaseBoard.astro';
+import { LinkButton } from '@astrojs/starlight/components';
 
-Situs ini masih dalam pembangunan (kerangka). Mulai dari [Mulai di sini](/mulai-di-sini/) atau lihat
-[Fase 0 — Fondasi](/fase-0-fondasi/).
+Tiap kotak satu lesson, tiap baris satu fase. Dari Fase 0 sampai soal Hard di LeetCode dan
+HackerRank, dengan kode Python dan TypeScript yang teruji.
+
+<LinkButton href="/fase-0-fondasi/" variant="primary">Mulai F0·01</LinkButton>
+
+<PhaseBoard />

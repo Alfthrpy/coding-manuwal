@@ -1,0 +1,33 @@
+---
+/** Tab Python | TypeScript untuk satu template; pilihan bahasa tersinkron lewat `syncKey="lang"`. */
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+import Snippet from './Snippet.astro';
+
+interface Props {
+  /** Path relatif ke `snippets/` tanpa ekstensi; harus ada versi `.py` dan `.ts`. */
+  src: string;
+  mark?: string | number | (string | number)[];
+}
+
+const { src, mark } = Astro.props;
+---
+
+<div class="code-tabs">
+  <Tabs syncKey="lang">
+    <TabItem label="Python">
+      <Snippet {src} lang="py" {mark} />
+    </TabItem>
+    <TabItem label="TypeScript">
+      <Snippet {src} lang="ts" {mark} />
+    </TabItem>
+  </Tabs>
+</div>
+
+<style>
+  .code-tabs {
+    margin-block: var(--s-4);
+  }
+  .code-tabs :global(.expressive-code) {
+    margin-block: 0;
+  }
+</style>

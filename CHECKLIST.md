@@ -114,7 +114,7 @@ Status: 🟡 (non-UI selesai di `s03-core`; UI di `s03-ui`; `ProblemList`/`Lesso
       beranda) sesuai desain.
 - [ ] Tema Expressive Code sesuai token.
 - [x] Extend schema `src/content.config.ts` (PLAN §5.2).
-- [ ] `Snippet.astro`, `CodeTabs.astro` (`<Tabs syncKey="lang">`), `ComplexityTable.astro`, `Signals.astro`,
+- [x] `Snippet.astro`, `CodeTabs.astro` (`<Tabs syncKey="lang">`), `ComplexityTable.astro`, `Signals.astro`,
       `Pitfalls.astro`.
 - [x] `src/lib/progress.ts` (PLAN §5.4) + test; `ProblemList.tsx`, `LessonDone.tsx`.
 - [x] Halaman Toolkit otomatis dari `snippets/toolkit/*/meta.json` (nama, deskripsi, kompleksitas, snippet).
