@@ -132,14 +132,14 @@ Status: ⬜
 
 Semua view primitif dibuat di sini supaya lane paralel tidak menyentuh komponen bersama.
 
-- [ ] `Player.tsx` (PLAN §6): kontrol, kecepatan, slider posisi, keyboard, panel message/vars, responsif,
-      `prefers-reduced-motion`.
-- [ ] View: `ArrayView`, `StackView`, `GridView`, `TableView` (DP), `TreeView`, `GraphView` (SVG, koordinat
+- [x] `Player.tsx` (PLAN §6, DESIGN §6.11 ringkas bawaan + Detail): kontrol, kecepatan, slider posisi, keyboard,
+      panel message/vars, responsif, `prefers-reduced-motion` (branch `s04-viz`).
+- [x] View: `ArrayView`, `StackView`, `GridView`, `TableView` (DP), `TreeView`, `GraphView` (SVG, koordinat
       preset) — masing-masing dengan halaman demo/story kecil dan test logika helper-nya.
 - [ ] **Lesson acuan f1-03 Two Pointers** lengkap (8 bagian, snippet + test, `TwoPointersViz` + test
       algoritma). Ini contoh baku untuk semua lane.
-- [ ] Perbarui `docs/LESSON_TEMPLATE.mdx` sesuai API komponen final.
-- [ ] Hapus halaman demo sementara dari navigasi (boleh tetap di `/dev/` yang tidak tampil di sidebar).
+- [x] Perbarui `docs/LESSON_TEMPLATE.mdx` (bagian API viz) sesuai API komponen final.
+- [x] Hapus halaman demo sementara dari navigasi (`/dev/viz/` tidak di sidebar) (boleh tetap di `/dev/` yang tidak tampil di sidebar).
 
 **DoD:** f1-03 sempurna di mobile & desktop, progress tersimpan setelah reload → **lane 05–14 boleh mulai**.
 

@@ -1,0 +1,29 @@
+---
+/** Halaman demo sistem visualisasi (tidak masuk sidebar). Buka di /dev/viz/. */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import TwoPointersViz from '../../components/viz/TwoPointersViz.tsx';
+import VizDemos from '../../components/viz/VizDemos.tsx';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Demo visualizer',
+    description: 'Halaman uji sistem visualisasi.',
+    sidebar: { hidden: true },
+  }}
+>
+  <p>Halaman ini hanya untuk pengembangan. Tiap view primitif tampil dengan data contoh.</p>
+
+  <h2>TwoPointersViz (viz acuan)</h2>
+  <TwoPointersViz client:load />
+
+  <h2>TwoPointersViz dengan Detail terbuka</h2>
+  <TwoPointersViz
+    client:load
+    defaultDetailOpen
+    initialNums={[-8, -3, 0, 2, 2, 5, 9, 14]}
+    initialTarget={-1}
+  />
+
+  <VizDemos client:load />
+</StarlightPage>
