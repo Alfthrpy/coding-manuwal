@@ -1,0 +1,7 @@
+{
+  "name": "ListNode (format LeetCode)",
+  "description": "Kelas node linked list beserta helper untuk membangun list dari array dan membacanya kembali. Berguna untuk menguji solusi di lokal.",
+  "complexity": "build/baca ≈ O(n)",
+  "lesson": "f1-09",
+  "files": { "py": "list_node.py", "ts": "list_node.ts" }
+}
