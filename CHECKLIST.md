@@ -17,7 +17,7 @@ Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai · ⛔ menunggu keputus
 | Hari | # | Sesi | Jenis | Bergantung | Status |
 |---|---|---|---|---|---|
 | — | 00 | Plan & dokumen | — | — | ✅ |
-| H1 | 01 | Scaffold, tooling, CI, deploy HF | berurutan | 00 | ⬜ |
+| H1 | 01 | Scaffold, tooling, CI, deploy HF | berurutan | 00 | 🟡 |
 | H1 | 02 | Desain UI di artifact (gate persetujuan pemilik) | berurutan | 01* | ⬜ |
 | H1 | 03 | Implementasi design system + komponen konten + progress | berurutan | 02 | ⬜ |
 | H2 | 04 | Viz framework + semua view primitif + lesson acuan f1-03 | berurutan | 03 | ⬜ |
@@ -49,26 +49,26 @@ permintaan untuk Sesi 15.
 ---
 
 ## Sesi 01 — Scaffold, tooling, CI, deploy HF
-Status: ⬜
+Status: 🟡 (menunggu ⛔ `HF_TOKEN` untuk deploy pertama)
 
-- [ ] Inisialisasi Astro + Starlight (versi stabil terbaru) di root repo, TypeScript strict.
-- [ ] Tambah `@astrojs/react`, React, Vitest, Prettier (+ plugin astro).
-- [ ] `pyproject.toml` (pytest `--import-mode=importlib`, testpaths `snippets`, ruff) + `requirements-dev.txt`.
-- [ ] `snippets/conftest.py` dengan helper memuat modul snippet dari path relatif file test.
-- [ ] Snippet contoh `snippets/_example/add.py|.ts` + test keduanya (membuktikan pipeline).
-- [ ] Script npm: `dev`, `build`, `preview`, `check` (astro check + tsc --noEmit), `test`, `test:ts`, `test:py`,
+- [x] Inisialisasi Astro + Starlight (versi stabil terbaru) di root repo, TypeScript strict.
+- [x] Tambah `@astrojs/react`, React, Vitest, Prettier (+ plugin astro).
+- [x] `pyproject.toml` (pytest `--import-mode=importlib`, testpaths `snippets`, ruff) + `requirements-dev.txt`.
+- [x] `snippets/conftest.py` dengan helper memuat modul snippet dari path relatif file test.
+- [x] Snippet contoh `snippets/_example/add.py|.ts` + test keduanya (membuktikan pipeline).
+- [x] Script npm: `dev`, `build`, `preview`, `check` (astro check + tsc --noEmit), `test`, `test:ts`, `test:py`,
       `lint`, `format`.
-- [ ] `astro.config.mjs`: title "DSA Dojo", locale `id`, `site: https://petanihandal-ocr-services.hf.space`,
+- [x] `astro.config.mjs`: title "DSA Dojo", locale `id`, `site: https://petanihandal-ocr-services.hf.space`,
       base `/`, sidebar autogenerate per folder fase (`fase-0-fondasi` … `fase-9-strategi`) + grup
       "Referensi" (Roadmap, Cheatsheet, Toolkit, Pattern Finder, Playground).
-- [ ] Satu `index.mdx` per fase (ringkasan fase + daftar lesson yang akan datang dari PLAN §8).
-- [ ] Beranda & halaman referensi placeholder (tampilan default dulu; desain menyusul di Sesi 03).
-- [ ] `.gitignore`, `.nvmrc` (22), README diperbarui (cara menjalankan).
-- [ ] `.github/workflows/ci.yml`: Node 22 + Python 3.12 → install → check → lint → test → build (push & PR).
-- [ ] Deploy HF sesuai `docs/DEPLOY_HF.md`: `deploy/hf/README.md`, `deploy/hf/Dockerfile`,
+- [x] Satu `index.mdx` per fase (ringkasan fase + daftar lesson yang akan datang dari PLAN §8).
+- [x] Beranda & halaman referensi placeholder (tampilan default dulu; desain menyusul di Sesi 03).
+- [x] `.gitignore`, `.nvmrc` (22), README diperbarui (cara menjalankan).
+- [x] `.github/workflows/ci.yml`: Node 22 + Python 3.12 → install → check → lint → test → build (push & PR).
+- [x] Deploy HF sesuai `docs/DEPLOY_HF.md`: `deploy/hf/README.md`, `deploy/hf/Dockerfile`,
       `.github/workflows/deploy-hf.yml` (build → bundle → `hf upload` ke `PetaniHandal/ocr-services`,
       hapus file lama app Hoax Tracer, `concurrency`, smoke test URL).
-- [ ] Uji image Docker secara lokal bila Docker tersedia (`docker build` + `curl localhost:7860`); kalau
+- [x] Uji image Docker secara lokal bila Docker tersedia (`docker build` + `curl localhost:7860`); kalau
       tidak tersedia, uji `npx serve@14 dist --listen 7860` dan catat.
 - [ ] ⛔ Langkah manual pemilik (tulis jelas di log & ringkasan akhir sesi): GitHub secret `HF_TOKEN`;
       opsional hapus secrets lama dan lepas bucket `/data` di Space.

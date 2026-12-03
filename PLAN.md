@@ -779,6 +779,10 @@ Catat setiap keputusan yang menyimpang dari plan, format: `YYYY-MM-DD — keputu
 - 2026-12-03 — Target rilis v1.0 dalam 3–5 hari → konten per fase dikerjakan **paralel** di branch terpisah
   setelah fondasi (Sesi 01–04) selesai; Playground & sebagian visualizer dipindah ke v1.1.
 
+- 2026-12-03 — Versi terpasang di Sesi 01: Astro 7.4, Starlight 0.43, React 19, Vitest 5, TypeScript 6 — versi stabil
+  terbaru saat scaffold. Catatan API: sidebar autogenerate harus berbentuk `{ label, items: [{ autogenerate }] }`
+  (Starlight ≥ 0.39 menolak `autogenerate` + `label` sekaligus).
+
 ## 13. Timeline rilis & scope
 
 **Target:** v1.0 publik di Hugging Face dalam **3–5 hari** (paling cepat H4, paling lambat H5).

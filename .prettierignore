@@ -1,0 +1,10 @@
+dist/
+.astro/
+node_modules/
+package-lock.json
+*.mdx
+CHECKLIST.md
+PLAN.md
+docs/
+*.md
+deploy/hf/README.md
