@@ -26,7 +26,11 @@ export default defineConfig({
       description:
         'Belajar Data Structures & Algorithms dalam bahasa Indonesia, dengan kode Python dan TypeScript.',
       customCss: ['./src/styles/tokens.css', './src/styles/starlight.css'],
-      components: { SiteTitle: './src/components/overrides/SiteTitle.astro' },
+      components: {
+        SiteTitle: './src/components/overrides/SiteTitle.astro',
+        PageTitle: './src/components/overrides/PageTitle.astro',
+        Sidebar: './src/components/overrides/Sidebar.astro',
+      },
       expressiveCode: {
         themes: ecThemes,
         useStarlightUiThemeColors: false,

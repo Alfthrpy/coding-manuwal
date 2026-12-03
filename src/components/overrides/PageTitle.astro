@@ -1,0 +1,148 @@
+---
+/**
+ * Judul halaman. Lesson (punya frontmatter `lesson`) mendapat header "stasiun": kode F1·03, H1, satu
+ * baris meta, dan strip posisi di fase. Halaman lain: H1 biasa. Disederhanakan menurut DESIGN §6.11.
+ */
+import { getCollection } from 'astro:content';
+import { phases } from '../phases';
+import { displayCode } from '../../lib/lessonCode';
+
+const { entry } = Astro.locals.starlightRoute;
+const lesson = entry.data.lesson;
+
+const phase = lesson ? phases[lesson.phase] : undefined;
+const published = lesson
+  ? (await getCollection('docs')).filter((e) => e.data.lesson?.phase === lesson.phase)
+  : [];
+
+const cells = phase
+  ? Array.from({ length: phase.lessons }, (_, i) => {
+      const id = `f${phase.code.slice(1)}-${String(i + 1).padStart(2, '0')}`;
+      const e = published.find((p) => p.data.lesson?.id === id);
+      return {
+        id,
+        title: e?.data.title,
+        href: e ? `/${e.id}/` : undefined,
+        current: id === lesson?.id,
+      };
+    })
+  : [];
+---
+
+{lesson && phase ? (
+  <header class="station">
+    <p class="code" translate="no">
+      {displayCode(lesson.id)}
+    </p>
+    <h1 id="_top">{entry.data.title}</h1>
+    <p class="meta">
+      Fase {lesson.phase}, {phase.name} · Level {lesson.level} · ±{lesson.minutes} menit
+    </p>
+    <nav class="strip" aria-label={`Lesson di Fase ${lesson.phase}, ${phase.name}`}>
+      {cells.map((c) =>
+        c.href && c.title ? (
+          <a
+            href={c.href}
+            data-lesson={c.id}
+            aria-current={c.current ? 'page' : undefined}
+            aria-label={`${displayCode(c.id)} ${c.title}`}
+            title={`${displayCode(c.id)} ${c.title}`}
+            class:list={['cell', { current: c.current }]}
+          />
+        ) : (
+          <span class="cell empty" aria-hidden="true" />
+        ),
+      )}
+    </nav>
+  </header>
+) : (
+  <h1 id="_top">{entry.data.title}</h1>
+)}
+
+<script>
+  import { onProgress } from '../../lib/progressDom';
+
+  onProgress((data) => {
+    document.querySelectorAll<HTMLElement>('.strip [data-lesson]').forEach((el) => {
+      const done = (el.dataset.lesson ?? '') in data.lessons;
+      el.toggleAttribute('data-done', done);
+    });
+  });
+</script>
+
+<style is:global>
+  /* Tabel markdown di lesson: kolom terakhir (penjelasan) tidak boleh menyempit di mobile;
+     tabel sudah overflow-x:auto di starlight.css, jadi sisanya bisa digeser. */
+  .sl-markdown-content table td:last-child {
+    min-width: 11rem;
+  }
+</style>
+
+<style>
+  .station {
+    margin-top: var(--s-4);
+  }
+  .code {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-4);
+    font-weight: 600;
+    color: var(--acc);
+  }
+  h1 {
+    margin: var(--s-1) 0 0;
+    font-size: var(--sl-text-h1);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .meta {
+    margin: var(--s-3) 0 0;
+    font-size: var(--fs-4);
+    color: var(--dim);
+  }
+  .strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cell-gap);
+    margin-top: var(--s-4);
+  }
+  .cell {
+    position: relative;
+    display: block;
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: var(--r-2);
+    background: var(--h0);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .cell.empty {
+    background: none;
+  }
+  a.cell {
+    background: var(--bg-3);
+  }
+  a.cell[data-done] {
+    background: var(--h4);
+    box-shadow: none;
+  }
+  a.cell[data-done]::after {
+    content: '\2713';
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: var(--fs-4);
+    color: var(--on-h4);
+  }
+  a.cell.current {
+    box-shadow:
+      0 0 0 2px var(--bg),
+      0 0 0 4px var(--ink);
+  }
+  a.cell:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+</style>

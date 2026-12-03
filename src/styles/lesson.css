@@ -1,0 +1,178 @@
+/* Gaya komponen lesson (ProblemList, LessonDone, header lesson, sidebar ber-progres).
+   Hanya memakai token dari tokens.css (DESIGN §6). */
+
+/* ---- Tombol ---- */
+.btn {
+  min-height: var(--tap);
+  padding: 0 var(--s-5);
+  border-radius: var(--r-3);
+  font-family: var(--font-ui);
+  font-size: var(--fs-3);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease);
+}
+.btn-primary {
+  background: var(--acc);
+  color: var(--on-acc);
+  border: 1px solid var(--acc);
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.btn-secondary:hover {
+  background: var(--bg-3);
+}
+
+/* ---- ProblemList ---- */
+.pl {
+  margin-block: var(--s-4);
+}
+.pl-summary {
+  margin: 0 0 var(--s-2);
+  font-size: var(--fs-4);
+  color: var(--dim);
+}
+.pl-batch {
+  margin: 0 0 var(--s-3);
+}
+.pl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.pl-row {
+  display: grid;
+  grid-template-columns: var(--tap) minmax(0, 1fr) auto auto;
+  align-items: center;
+  column-gap: var(--s-2);
+  min-height: 3.25rem;
+  margin: 0;
+  padding-block: var(--s-1);
+  border-bottom: 1px solid var(--line);
+}
+.pl-check {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  cursor: pointer;
+}
+.pl-check input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.pl-box {
+  display: grid;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-1);
+  background: var(--bg);
+  color: var(--on-h4);
+  font-size: var(--fs-4);
+  line-height: 1;
+  transition: background-color var(--dur-2) var(--ease);
+}
+.pl-check input:checked + .pl-box {
+  background: var(--h4);
+  border-color: var(--h4);
+}
+.pl-check input:checked + .pl-box::after {
+  content: '\2713';
+}
+.pl-check input:focus-visible + .pl-box {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.pl-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pl-title {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.pl-plat {
+  margin-inline-end: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+  font-weight: 600;
+  color: var(--dim);
+  text-decoration: none;
+}
+.pl-note,
+.pl-unverified {
+  font-size: var(--fs-4);
+  color: var(--dim);
+}
+.pl-unverified {
+  font-style: italic;
+}
+.pl-diff {
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+  color: var(--dim);
+}
+.pl-hard {
+  color: var(--acc);
+  font-weight: 600;
+}
+.pl-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding-inline: var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-3);
+  font-size: var(--fs-4);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+.pl-open:hover {
+  background: var(--bg-3);
+}
+@media (max-width: 600px) {
+  .pl-row {
+    grid-template-columns: var(--tap) minmax(0, 1fr) auto;
+    row-gap: 0;
+  }
+  .pl-diff {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .pl-open {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    justify-self: start;
+    margin-bottom: var(--s-1);
+  }
+}
+
+/* ---- LessonDone ---- */
+.ld {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+  margin-block: var(--s-6) var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-3);
+}
+.ld-text {
+  flex: 1 1 16rem;
+  margin: 0;
+}
