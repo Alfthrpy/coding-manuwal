@@ -26,7 +26,7 @@ Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai · ⛔ menunggu keputus
 | H1 | 03 | Implementasi design system + komponen konten + progress | berurutan | 02 | ✅ |
 | H2 | 04 | Viz framework + semua view primitif + lesson acuan f1-03 | berurutan | 03 | ✅ |
 | H2 | 05 | Lane: Fase 0 Fondasi (6) + Mulai di sini | paralel | 04 | ⬜ |
-| H2 | 06 | Lane: Fase 1 Linear (8 sisa) + Deque/ListNode | paralel | 04 | ⬜ |
+| H2 | 06 | Lane: Fase 1 Linear (8 sisa) + Deque/ListNode | paralel | 04 | 🟡 |
 | H2 | 07 | Lane: Fase 2 + Fase 3 (7) | paralel | 04 | ⬜ |
 | H2 | 08 | Lane: Fase 4 Tree (5) + Heap/Trie/TreeNode | paralel | 04 | ⬜ |
 | H2 | 09 | Lane: Fase 5 Graph (7) + DSU | paralel | 04 | ⬜ |
@@ -158,9 +158,9 @@ Status: ⬜ · Branch: `lane/s05-fase-0`
 - [ ] Toolkit: `fast_io` (py/ts), `mulmod` (ts).
 
 ## Sesi 06 — Lane: Fase 1 Linear
-Status: ⬜ · Branch: `lane/s06-fase-1`
+Status: 🟡 · Branch: `lane/s06-fase-1`
 
-- [ ] f1-01 Array, String & Matrix.
+- [x] f1-01 Array, String & Matrix.
 - [ ] f1-02 Hashing.
 - [ ] f1-04 Sliding Window (**viz prioritas**).
 - [ ] f1-05 Prefix Sum & Difference Array.
