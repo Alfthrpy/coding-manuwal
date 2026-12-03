@@ -23,7 +23,7 @@ Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai · ⛔ menunggu keputus
 | — | 00 | Plan & dokumen | — | — | ✅ |
 | H1 | 01 | Scaffold, tooling, CI, deploy HF | berurutan | 00 | 🟡 |
 | H1 | 02 | Desain UI di artifact (gate persetujuan pemilik) | berurutan | 01* | ✅ |
-| H1 | 03 | Implementasi design system + komponen konten + progress | berurutan | 02 | ⬜ |
+| H1 | 03 | Implementasi design system + komponen konten + progress | berurutan | 02 | 🟡 |
 | H2 | 04 | Viz framework + semua view primitif + lesson acuan f1-03 | berurutan | 03 | ⬜ |
 | H2 | 05 | Lane: Fase 0 Fondasi (6) + Mulai di sini | paralel | 04 | ⬜ |
 | H2 | 06 | Lane: Fase 1 Linear (8 sisa) + Deque/ListNode | paralel | 04 | ⬜ |
@@ -106,19 +106,19 @@ Ikuti `docs/DESIGN.md §1` dengan tepat.
 ---
 
 ## Sesi 03 — Implementasi design system + komponen konten
-Status: ⬜
+Status: 🟡 (non-UI selesai di `s03-core`; UI di `s03-ui`; `ProblemList`/`LessonDone` menyusul)
 
 - [ ] `src/styles/tokens.css` dari DESIGN §6 + override CSS Starlight (warna, tipe, sidebar, header, tabel,
       Aside, tabs, code block); font self-host via `@fontsource`.
 - [ ] Override komponen Starlight yang perlu (mis. `PageTitle` untuk header lesson + strip fase, `Sidebar`, `Hero`
       beranda) sesuai desain.
 - [ ] Tema Expressive Code sesuai token.
-- [ ] Extend schema `src/content.config.ts` (PLAN §5.2).
+- [x] Extend schema `src/content.config.ts` (PLAN §5.2).
 - [ ] `Snippet.astro`, `CodeTabs.astro` (`<Tabs syncKey="lang">`), `ComplexityTable.astro`, `Signals.astro`,
       `Pitfalls.astro`.
-- [ ] `src/lib/progress.ts` (PLAN §5.4) + test; `ProblemList.tsx`, `LessonDone.tsx`.
-- [ ] Halaman Toolkit otomatis dari `snippets/toolkit/*/meta.json` (nama, deskripsi, kompleksitas, snippet).
-- [ ] `scripts/new-lesson.mjs` dan `scripts/check-problems.mjs` (dijalankan di `npm run check`).
+- [x] `src/lib/progress.ts` (PLAN §5.4) + test; `ProblemList.tsx`, `LessonDone.tsx`.
+- [x] Halaman Toolkit otomatis dari `snippets/toolkit/*/meta.json` (nama, deskripsi, kompleksitas, snippet).
+- [x] `scripts/new-lesson.mjs` dan `scripts/check-problems.mjs` (dijalankan di `npm run check`).
 - [ ] Halaman demo sementara memakai semua komponen; screenshot Playwright 375px & 1280px, terang & gelap,
       bandingkan dengan artifact; jalankan `design:design-critique` pada hasil implementasi.
 

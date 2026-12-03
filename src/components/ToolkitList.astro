@@ -1,0 +1,20 @@
+---
+import { Code } from '@astrojs/starlight/components';
+import { loadToolkit } from '../lib/toolkit';
+
+const items = loadToolkit();
+---
+
+{items.length === 0 && (
+  <p>Belum ada item toolkit. Item akan muncul di sini seiring lesson ditambahkan.</p>
+)}
+{items.map((item) => (
+  <section id={item.slug}>
+    <h2>{item.name}</h2>
+    <p>{item.description}</p>
+    {item.complexity && <p>Kompleksitas: {item.complexity}</p>}
+    {item.lesson && <p>Lesson terkait: {item.lesson}</p>}
+    {item.code.py && <Code code={item.code.py} lang="python" title={`${item.slug}.py`} />}
+    {item.code.ts && <Code code={item.code.ts} lang="ts" title={`${item.slug}.ts`} />}
+  </section>
+))}
