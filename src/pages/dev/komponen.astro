@@ -1,0 +1,88 @@
+---
+/** Halaman demo komponen konten (tidak masuk sidebar). Buka di /dev/komponen/. */
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Aside } from '@astrojs/starlight/components';
+import Snippet from '../../components/Snippet.astro';
+import CodeTabs from '../../components/CodeTabs.astro';
+import ComplexityTable from '../../components/ComplexityTable.astro';
+import Signals from '../../components/Signals.astro';
+import Pitfalls from '../../components/Pitfalls.astro';
+
+const rows = [
+  {
+    kasus: 'Terbaik',
+    waktu: 'O(1)',
+    memori: 'O(1)',
+    kenapa: 'Penjumlahan dua bilangan, tanpa loop.',
+  },
+  {
+    kasus: 'Terburuk',
+    waktu: 'O(1)',
+    memori: 'O(1)',
+    kenapa: 'Sama: tidak bergantung pada ukuran input.',
+  },
+];
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Demo komponen',
+    description: 'Halaman uji komponen konten.',
+    sidebar: { hidden: true },
+  }}
+>
+  <p>
+    Halaman ini hanya untuk pengembangan: tiap komponen konten tampil di sini dengan data contoh.
+  </p>
+
+  <h2>Snippet</h2>
+  <p>
+    Kata <code>export</code> dihapus saat tampil.
+  </p>
+  <Snippet src="_example/add" lang="ts" title="add.ts" />
+
+  <h2>CodeTabs</h2>
+  <CodeTabs src="_example/add" mark="2" />
+
+  <h2>ComplexityTable</h2>
+  <ComplexityTable rows={rows} />
+
+  <h2>Signals</h2>
+  <Signals>
+    <ul>
+      <li>Array sudah terurut dan diminta pasangan dengan jumlah tertentu.</li>
+      <li>
+        Soal meminta <code>O(1)</code> memori ekstra.
+      </li>
+    </ul>
+    <Fragment slot="no">
+      <ul>
+        <li>Array tidak terurut dan urutan asli harus dipertahankan.</li>
+      </ul>
+    </Fragment>
+  </Signals>
+
+  <h2>Pitfalls</h2>
+  <Pitfalls>
+    <ol>
+      <li>Lupa menggeser pointer setelah menemukan pasangan, sehingga loop tak berhenti.</li>
+      <li>
+        Memakai <code>&lt;</code> padahal harus <code>&lt;=</code> saat dua pointer bisa bertemu.
+      </li>
+    </ol>
+  </Pitfalls>
+
+  <h2>Aside</h2>
+  <Aside type="note" title="Catatan">
+    Aside bawaan Starlight mengikuti token.
+  </Aside>
+  <Aside type="tip" title="Tips">
+    Hijau untuk tips.
+  </Aside>
+  <Aside type="caution" title="Hati-hati">
+    Oranye untuk peringatan.
+  </Aside>
+  <Aside type="danger" title="Bahaya">
+    Merah untuk bahaya.
+  </Aside>
+</StarlightPage>

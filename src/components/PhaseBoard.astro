@@ -1,0 +1,132 @@
+---
+/**
+ * Papan fase untuk Beranda: satu baris per fase, satu kotak per lesson.
+ * Versi sederhana (DESIGN §6.11): statis, tanpa progres; kotak lesson pertama diberi cincin oranye.
+ * Progres per kotak menyusul setelah `lib/progress.ts` ada.
+ */
+import { boardColumns, phases } from './phases';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<div class="board" style={`--cols:${boardColumns}`} role="list" aria-label="Papan fase">
+  {phases.map((p, pi) => (
+    <div class="row" role="listitem">
+      <a class="label" href={`${base}/${p.slug}/`}>
+        <span class="code">{p.code}</span>
+        <span class="name">{p.name}</span>
+      </a>
+      <div class="cells" aria-hidden="true">
+        {Array.from({ length: p.lessons }, (_, i) => (
+          <span class:list={['cell', { next: pi === 0 && i === 0 }]}>
+            {pi === 0 && i === 0 ? '→' : ''}
+          </span>
+        ))}
+      </div>
+      <span class="count">{`0/${p.lessons}`}</span>
+    </div>
+  ))}
+</div>
+<p class="legend">
+  <span class="cell next" aria-hidden="true">
+    {'→'}
+  </span>{' '}
+  lesson berikutnya
+</p>
+
+<style>
+  .board {
+    display: grid;
+    gap: var(--s-1);
+    margin-block: var(--s-5) var(--s-3);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 8.75rem minmax(0, 1fr) 3rem;
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .label {
+    display: flex;
+    gap: var(--s-2);
+    align-items: baseline;
+    min-height: var(--tap);
+    align-items: center;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: var(--fs-4);
+    min-width: 0;
+  }
+  .label:hover .name {
+    text-decoration: underline;
+    text-decoration-color: var(--acc);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .code {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--dim);
+  }
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cells {
+    display: flex;
+    gap: var(--cell-gap);
+  }
+  .cell {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--cell);
+    height: var(--cell);
+    border-radius: var(--r-2);
+    background: var(--h0);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--fs-4);
+    font-weight: 600;
+  }
+  .cell.next {
+    box-shadow: inset 0 0 0 3px var(--acc);
+    color: var(--acc);
+  }
+  .count {
+    font-family: var(--font-mono);
+    font-size: var(--fs-4);
+    color: var(--dim);
+    text-align: end;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin: 0;
+    font-size: var(--fs-4);
+    color: var(--dim);
+  }
+  .legend .cell {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: var(--fs-4);
+  }
+  @media (max-width: 600px) {
+    .row {
+      grid-template-columns: 1.75rem minmax(0, 1fr) 2.75rem;
+      gap: var(--s-2);
+    }
+    .name {
+      display: none;
+    }
+    .cell.next {
+      box-shadow: inset 0 0 0 2px var(--acc);
+    }
+    .legend .cell {
+      width: var(--cell);
+      height: var(--cell);
+    }
+  }
+</style>

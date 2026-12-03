@@ -1,0 +1,43 @@
+---
+/** Logo: 6 kotak (2 baris x 3) bergaya papan + nama situs (DESIGN §6.4). */
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+const levels = ['h4', 'h4', 'h1', 'h4', 'h1', 'h1'];
+---
+
+<a href={siteTitleHref} class="site-title">
+  <span class="mark" aria-hidden="true">
+    {levels.map((l) => (
+      <i class={l} />
+    ))}
+  </span>
+  <span translate="no">{siteTitle}</span>
+</a>
+
+<style>
+  .site-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: var(--tap);
+    text-decoration: none;
+    color: var(--ink);
+    font-size: var(--fs-3);
+    font-weight: 600;
+  }
+  .mark {
+    display: grid;
+    grid-template-columns: repeat(3, 0.4375rem);
+    gap: 2px;
+  }
+  .mark i {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 1px;
+  }
+  .h4 {
+    background: var(--h4);
+  }
+  .h1 {
+    background: var(--h1);
+  }
+</style>

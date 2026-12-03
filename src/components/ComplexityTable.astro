@@ -1,0 +1,70 @@
+---
+/** Tabel Kasus | Waktu | Memori | Kenapa. Kompleksitas ditulis mono. */
+interface Row {
+  kasus: string;
+  waktu: string;
+  memori: string;
+  kenapa: string;
+}
+interface Props {
+  rows: Row[];
+}
+const { rows } = Astro.props;
+---
+
+<div class="complexity" tabindex="0" role="region" aria-label="Tabel kompleksitas">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Kasus</th>
+        <th scope="col">Waktu</th>
+        <th scope="col">Memori</th>
+        <th scope="col">Kenapa</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <th scope="row">{r.kasus}</th>
+          <td class="mono">{r.waktu}</td>
+          <td class="mono">{r.memori}</td>
+          <td>{r.kenapa}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+<style>
+  .complexity {
+    overflow-x: auto;
+    margin-block: var(--s-4);
+  }
+  table {
+    display: table;
+    width: 100%;
+    min-width: 33.75rem;
+    border-collapse: collapse;
+    font-size: var(--fs-4);
+  }
+  th,
+  td {
+    padding: var(--s-3) var(--s-4) var(--s-3) 0;
+    text-align: start;
+    vertical-align: top;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    background: none;
+  }
+  thead th {
+    border-bottom-color: var(--line-strong);
+    font-weight: 600;
+  }
+  tbody th {
+    font-weight: 600;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+</style>

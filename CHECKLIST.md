@@ -106,20 +106,21 @@ Ikuti `docs/DESIGN.md §1` dengan tepat.
 ---
 
 ## Sesi 03 — Implementasi design system + komponen konten
-Status: 🟡 (non-UI selesai di `s03-core`; UI di `s03-ui`; `ProblemList`/`LessonDone` menyusul)
+Status: 🟡 (token/CSS, tema kode, komponen konten, Beranda sederhana selesai; sisa: `PageTitle`/`Sidebar` ber-progres, `ProblemList`, `LessonDone`)
 
-- [ ] `src/styles/tokens.css` dari DESIGN §6 + override CSS Starlight (warna, tipe, sidebar, header, tabel,
+- [x] `src/styles/tokens.css` dari DESIGN §6 + override CSS Starlight (warna, tipe, sidebar, header, tabel,
       Aside, tabs, code block); font self-host via `@fontsource`.
 - [ ] Override komponen Starlight yang perlu (mis. `PageTitle` untuk header lesson + strip fase, `Sidebar`, `Hero`
-      beranda) sesuai desain.
-- [ ] Tema Expressive Code sesuai token.
+      beranda) sesuai desain. (Sudah: `SiteTitle`, Beranda sederhana. Sisa: `PageTitle`, `Sidebar`.)
+- [x] Tema Expressive Code sesuai token.
 - [x] Extend schema `src/content.config.ts` (PLAN §5.2).
-- [ ] `Snippet.astro`, `CodeTabs.astro` (`<Tabs syncKey="lang">`), `ComplexityTable.astro`, `Signals.astro`,
+- [x] `Snippet.astro`, `CodeTabs.astro` (`<Tabs syncKey="lang">`), `ComplexityTable.astro`, `Signals.astro`,
       `Pitfalls.astro`.
-- [x] `src/lib/progress.ts` (PLAN §5.4) + test; `ProblemList.tsx`, `LessonDone.tsx`.
+- [x] `src/lib/progress.ts` (PLAN §5.4) + test.
+- [ ] `ProblemList.tsx`, `LessonDone.tsx` (memakai `src/lib/progress.ts`).
 - [x] Halaman Toolkit otomatis dari `snippets/toolkit/*/meta.json` (nama, deskripsi, kompleksitas, snippet).
 - [x] `scripts/new-lesson.mjs` dan `scripts/check-problems.mjs` (dijalankan di `npm run check`).
-- [ ] Halaman demo sementara memakai semua komponen; screenshot Playwright 375px & 1280px, terang & gelap,
+- [x] Halaman demo sementara (`/dev/komponen/`) memakai semua komponen; screenshot Playwright 375px & 1280px, terang & gelap,
       bandingkan dengan artifact; jalankan `design:design-critique` pada hasil implementasi.
 
 **DoD:** tampilan situs sesuai artifact yang disetujui; deploy HF terbarui.

@@ -1,0 +1,41 @@
+---
+/** Daftar jebakan bernomor `01 02`. Isi slot = daftar markdown/HTML berurutan (<ol>). */
+interface Props {
+  title?: string;
+}
+const { title = 'Jebakan' } = Astro.props;
+---
+
+<section class="pitfalls" aria-label={title}>
+  <slot />
+</section>
+
+<style>
+  .pitfalls {
+    margin-block: var(--s-4);
+  }
+  .pitfalls :global(ol),
+  .pitfalls :global(ul) {
+    list-style: none;
+    counter-reset: pit;
+    margin: 0;
+    padding: 0;
+  }
+  .pitfalls :global(li) {
+    counter-increment: pit;
+    position: relative;
+    margin: 0;
+    padding: var(--s-3) 0 var(--s-3) var(--s-7);
+    border-bottom: 1px solid var(--line);
+  }
+  .pitfalls :global(li)::before {
+    position: absolute;
+    inset-inline-start: 0;
+    content: counter(pit, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: var(--fs-4);
+    line-height: 1.6;
+    color: var(--acc);
+  }
+</style>
