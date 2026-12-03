@@ -1,0 +1,67 @@
+---
+/**
+ * Sidebar bawaan Starlight + penanda progres ringan: lesson selesai diberi centang, lesson
+ * berikutnya diberi panah. Penanda dipasang oleh skrip kecil dari localStorage (tanpa island React).
+ */
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import { getCollection } from 'astro:content';
+
+const lessons = (await getCollection('docs'))
+  .filter((e) => e.data.lesson)
+  .map((e) => ({ path: `/${e.id}/`, id: e.data.lesson!.id }));
+const map = Object.fromEntries(lessons.map((l) => [l.path, l.id]));
+---
+
+<Default>
+  <slot />
+</Default>
+<script type="application/json" id="lesson-map" set:html={JSON.stringify(map)} />
+<script>
+  import { onProgress } from '../../lib/progressDom';
+  import { nextLessonId } from '../../lib/lessonCode';
+
+  const raw = document.getElementById('lesson-map')?.textContent ?? '{}';
+  const map = JSON.parse(raw) as Record<string, string>;
+  const norm = (p: string) => (p.endsWith('/') ? p : `${p}/`);
+
+  onProgress((data) => {
+    const next = nextLessonId(Object.values(map), data.lessons);
+    document.querySelectorAll<HTMLAnchorElement>('.sidebar-content a[href]').forEach((a) => {
+      const id = map[norm(new URL(a.href, location.href).pathname)];
+      a.querySelector('.prog')?.remove();
+      delete a.dataset.status;
+      if (!id) return;
+      const status = id in data.lessons ? 'done' : id === next ? 'next' : '';
+      if (!status) return;
+      a.dataset.status = status;
+      const mark = document.createElement('span');
+      mark.className = 'prog';
+      mark.textContent = status === 'done' ? '✓' : '→';
+      const sr = document.createElement('span');
+      sr.className = 'sr-only';
+      sr.textContent = status === 'done' ? ', selesai' : ', berikutnya';
+      a.append(sr, mark);
+    });
+  });
+</script>
+
+<style is:global>
+  .sidebar-content a .prog {
+    margin-inline-start: auto;
+    padding-inline-start: var(--s-2);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--h4);
+  }
+  .sidebar-content a[data-status='next'] .prog {
+    color: var(--acc);
+  }
+  .sidebar-content a .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
