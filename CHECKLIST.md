@@ -79,7 +79,7 @@ Status: 🟡 (menunggu ⛔ `HF_TOKEN` untuk deploy pertama)
 ---
 
 ## Sesi 02 — Desain UI di artifact
-Status: 🟡 (⛔ menunggu pemilik memilih arah A/B/C, lihat `docs/log/S02.md`)
+Status: 🟡 (putaran 1 ditolak; ⛔ menunggu pemilik memilih arah putaran 2 A/B/C, lihat `docs/log/S02.md`)
 
 Ikuti `docs/DESIGN.md §1` dengan tepat.
 
