@@ -11,3 +11,4 @@ hf-bundle/
 .env.*
 *.log
 .DS_Store
+.claude/worktrees/
