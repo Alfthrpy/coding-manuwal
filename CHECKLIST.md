@@ -110,14 +110,14 @@ Status: 🟡 (token/CSS, tema kode, komponen konten, Beranda sederhana selesai; 
 
 - [x] `src/styles/tokens.css` dari DESIGN §6 + override CSS Starlight (warna, tipe, sidebar, header, tabel,
       Aside, tabs, code block); font self-host via `@fontsource`.
-- [ ] Override komponen Starlight yang perlu (mis. `PageTitle` untuk header lesson + strip fase, `Sidebar`, `Hero`
-      beranda) sesuai desain. (Sudah: `SiteTitle`, Beranda sederhana. Sisa: `PageTitle`, `Sidebar`.)
+- [x] Override komponen Starlight yang perlu (mis. `PageTitle` untuk header lesson + strip fase, `Sidebar`, `Hero`
+      beranda) sesuai desain. (`SiteTitle`, Beranda sederhana, `PageTitle`, `Sidebar` ber-progres.)
 - [x] Tema Expressive Code sesuai token.
 - [x] Extend schema `src/content.config.ts` (PLAN §5.2).
 - [x] `Snippet.astro`, `CodeTabs.astro` (`<Tabs syncKey="lang">`), `ComplexityTable.astro`, `Signals.astro`,
       `Pitfalls.astro`.
 - [x] `src/lib/progress.ts` (PLAN §5.4) + test.
-- [ ] `ProblemList.tsx`, `LessonDone.tsx` (memakai `src/lib/progress.ts`).
+- [x] `ProblemList.tsx`, `LessonDone.tsx` (memakai `src/lib/progress.ts`).
 - [x] Halaman Toolkit otomatis dari `snippets/toolkit/*/meta.json` (nama, deskripsi, kompleksitas, snippet).
 - [x] `scripts/new-lesson.mjs` dan `scripts/check-problems.mjs` (dijalankan di `npm run check`).
 - [x] Halaman demo sementara (`/dev/komponen/`) memakai semua komponen; screenshot Playwright 375px & 1280px, terang & gelap,
@@ -136,8 +136,8 @@ Semua view primitif dibuat di sini supaya lane paralel tidak menyentuh komponen 
       `prefers-reduced-motion`.
 - [ ] View: `ArrayView`, `StackView`, `GridView`, `TableView` (DP), `TreeView`, `GraphView` (SVG, koordinat
       preset) — masing-masing dengan halaman demo/story kecil dan test logika helper-nya.
-- [ ] **Lesson acuan f1-03 Two Pointers** lengkap (8 bagian, snippet + test, `TwoPointersViz` + test
-      algoritma). Ini contoh baku untuk semua lane.
+- [x] Lesson acuan f1-03 Two Pointers: teks, snippet + test (bagian lesson; `TwoPointersViz` menunggu integrasi, lihat `docs/log/S04-lesson.md`).
+- [ ] `TwoPointersViz` + test algoritma, tersambung di lesson. Ini contoh baku untuk semua lane.
 - [ ] Perbarui `docs/LESSON_TEMPLATE.mdx` sesuai API komponen final.
 - [ ] Hapus halaman demo sementara dari navigasi (boleh tetap di `/dev/` yang tidak tampil di sidebar).
 

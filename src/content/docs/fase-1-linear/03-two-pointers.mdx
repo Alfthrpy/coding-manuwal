@@ -1,0 +1,245 @@
+---
+title: Two Pointers
+description: Dua penunjuk yang bergerak untuk mengeliminasi kandidat tanpa nested loop.
+sidebar:
+  order: 3
+lesson:
+  id: f1-03
+  phase: 1
+  level: dasar
+  minutes: 60
+  prereq: [f1-01]
+  tags: [array, two-pointers]
+signals:
+  - 'array SUDAH TERURUT (atau boleh diurutkan) dan diminta pasangan/triplet dengan jumlah tertentu'
+  - 'bandingkan elemen dari dua ujung (palindrom, container)'
+  - 'hapus/partisi elemen in-place dengan memori O(1)'
+problems:
+  - title: Valid Palindrome
+    platform: leetcode
+    url: https://leetcode.com/problems/valid-palindrome/
+    difficulty: easy
+    note: 'dua pointer dari ujung, lewati karakter non-alfanumerik'
+    verified: false
+  - title: Two Sum II - Input Array Is Sorted
+    platform: leetcode
+    url: https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/
+    difficulty: medium
+    note: 'indeks di soal mulai dari 1'
+    verified: false
+  - title: 3Sum
+    platform: leetcode
+    url: https://leetcode.com/problems/3sum/
+    difficulty: medium
+    note: 'sort + loop luar + two pointers, hati-hati duplikat'
+    verified: false
+  - title: Container With Most Water
+    platform: leetcode
+    url: https://leetcode.com/problems/container-with-most-water/
+    difficulty: medium
+    note: 'pointer mana yang aman digeser? yang lebih pendek'
+    verified: false
+  - title: Sort Colors
+    platform: leetcode
+    url: https://leetcode.com/problems/sort-colors/
+    difficulty: medium
+    note: 'tiga zona, satu lintasan'
+    verified: false
+  - title: Trapping Rain Water
+    platform: leetcode
+    url: https://leetcode.com/problems/trapping-rain-water/
+    difficulty: hard
+    note: 'simpan tinggi maksimum dari kiri dan kanan'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Soal: array terurut `[2, 7, 11, 15]`, cari dua angka yang jumlahnya 9.
+
+Cara naif mencoba semua pasangan dengan dua loop bersarang: O(n²). Untuk n = 100.000 itu sekitar
+5 miliar pasangan, terlalu lambat.
+
+Bayangkan dua orang berdiri di ujung kiri dan kanan sebuah barisan angka yang urut dari kecil ke
+besar. Kalau jumlah angka mereka terlalu kecil, hanya ada satu jalan: yang kiri harus pindah ke angka
+yang lebih besar. Kalau terlalu besar, yang kanan pindah ke angka yang lebih kecil. Mereka terus
+mendekat sampai ketemu atau bertemu di tengah.
+
+**Gagasan inti:** pakai dua pointer, dan di setiap langkah buang satu kandidat yang pasti tidak
+mungkin jadi jawaban. Satu loop saja, O(n).
+
+**Invariant:** semua pasangan yang melibatkan indeks di kiri `left` atau di kanan `right` sudah
+terbukti bukan jawaban. Jawaban, kalau ada, pasti masih berada di dalam `[left, right]`.
+
+Kenapa aman? Misalkan `nums[left] + nums[right] < target`. Pasangan `nums[left]` dengan elemen mana pun
+di `[left + 1, right]` paling besar hasilnya `nums[left] + nums[right]`, yang sudah terlalu kecil.
+Jadi `left` tidak punya pasangan lagi dan boleh dibuang. Kasus terlalu besar simetris untuk `right`.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+{/* TODO(integrasi): <TwoPointersViz client:visible /> */}
+
+Saat memutar langkahnya, perhatikan tiga hal:
+
+- `L` hanya bergerak ke kanan dan `R` hanya ke kiri. Tidak ada yang mundur, jadi totalnya paling banyak n langkah.
+- Setiap langkah, jumlah dibandingkan dengan target. Terlalu kecil: `L` maju. Terlalu besar: `R` mundur.
+- Bagian array di luar `[L, R]` sudah dicoret. Itulah invariant di atas yang terlihat.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- array **sudah terurut**, atau boleh diurutkan, dan soal minta pasangan/triplet dengan jumlah tertentu
+- membandingkan elemen dari **dua ujung** (palindrom, container)
+- menghapus atau memisahkan elemen **in-place** dengan memori O(1)
+
+<Fragment slot="no">
+
+- array tidak terurut dan **indeks asli** dibutuhkan, urutan tidak boleh diubah: pakai hashing (f1-02)
+- yang dicari **subarray kontigu** dengan syarat tertentu: pakai sliding window (f1-04)
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+Pasangan dengan jumlah target di array terurut. Mengembalikan indeks `(left, right)` atau tidak ada.
+
+<CodeTabs src="f1/two_pointers/pair_sum_sorted" />
+
+Baris kunci:
+
+- `while left < right`: kedua pointer tidak boleh bertemu di elemen yang sama, pasangan butuh dua elemen berbeda.
+- `total < target` menggeser `left`; `total > target` menggeser `right`. Ini langsung dari invariant.
+- Array **harus terurut naik**. Tanpa itu, kesimpulan "terlalu kecil berarti geser kiri" tidak berlaku.
+
+Dua pola lain yang sering muncul, buka kalau perlu:
+
+<details>
+<summary>Searah: tulis elemen yang dipertahankan (hapus in-place)</summary>
+
+Pointer `read` menyisir semua elemen, pointer `write` hanya maju saat ada elemen yang dipertahankan.
+Invariant: `nums[0:write]` selalu berisi elemen yang lolos, dengan urutan asli.
+
+<CodeTabs src="f1/two_pointers/remove_in_place" />
+
+Pola yang sama dipakai untuk "hapus duplikat dari array terurut" dan "pindahkan semua nol ke belakang".
+
+</details>
+
+<details>
+<summary>Tiga zona: Dutch national flag</summary>
+
+Array hanya berisi 0, 1, 2 dan harus diurutkan dalam satu lintasan. Tiga pointer menjaga empat zona:
+`[0, low)` berisi 0, `[low, mid)` berisi 1, `[mid, high]` belum diperiksa, `(high, akhir]` berisi 2.
+
+<CodeTabs src="f1/two_pointers/dutch_flag" />
+
+Saat menukar dengan `high`, `mid` **tidak** maju karena nilai yang baru datang belum diperiksa.
+
+</details>
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Pair sum (terurut)',
+      waktu: 'O(n)',
+      memori: 'O(1)',
+      kenapa: 'tiap langkah salah satu pointer bergerak, total paling banyak n langkah',
+    },
+    {
+      kasus: 'Hapus in-place',
+      waktu: 'O(n)',
+      memori: 'O(1)',
+      kenapa: 'satu kali lintasan, hanya dua indeks',
+    },
+    {
+      kasus: 'Dutch flag',
+      waktu: 'O(n)',
+      memori: 'O(1)',
+      kenapa: 'tiap iterasi memajukan mid atau memundurkan high',
+    },
+    {
+      kasus: '3Sum',
+      waktu: 'O(n²)',
+      memori: 'O(n) di template ini',
+      kenapa:
+        'sort O(n log n) + n kali two pointers O(n). Memori tambahan O(1) bila boleh mengurutkan input langsung; output tidak dihitung.',
+    },
+  ]}
+/>
+
+Semua angka di atas adalah worst-case.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. Lupa bahwa array harus **terurut**. Pair sum di array acak memberi jawaban salah tanpa error.
+2. Duplikat di 3Sum: setelah menemukan jawaban, lewati nilai yang sama di `left` dan `right`, dan lewati `i` yang nilainya sama dengan `i - 1`.
+3. TypeScript: `arr.sort()` tanpa comparator mengurutkan sebagai string, sehingga `[10, 2, 1]` menjadi `[1, 10, 2]`. Selalu tulis `(a, b) => a - b`.
+4. Soal LeetCode meminta indeks mulai dari 1 (Two Sum II): jangan lupa tambah 1 saat mengembalikan.
+5. Python: `nums.sort()` mengubah input, sedangkan `sorted(nums)` membuat salinan. Pilih sesuai apakah input boleh berubah.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: 3Sum
+
+Cari semua triplet unik dengan jumlah 0. Contoh: `[-1, 0, 1, 2, -1, -4]` menghasilkan `[-1, -1, 2]` dan `[-1, 0, 1]`.
+
+1. **Brute force.** Tiga loop, O(n³). Untuk n = 3000 itu sekitar 4,5 miliar kombinasi, terlalu lambat.
+2. **Bottleneck.** Loop terdalam hanya mencari pasangan yang jumlahnya `-nums[i]`. Itu persis pair sum, dan di array terurut bisa O(n).
+3. **Optimal.** Urutkan, lalu untuk setiap `i` jalankan two pointers di sebelah kanan `i`. Total O(n²).
+
+Telusuri dengan array terurut `[-4, -1, -1, 0, 1, 2]`:
+
+| `i` | `L`, `R` | Jumlah | Aksi |
+| --- | --- | --- | --- |
+| 0 (`-4`) | 1, 5 | `-4 + -1 + 2 = -3` | terlalu kecil, `L` maju |
+| 0 (`-4`) | 2 sampai 4, 5 | `-3`, `-2`, `-1` | `L` terus maju sampai bertemu `R`, tidak ada jawaban |
+| 1 (`-1`) | 2, 5 | `-1 + -1 + 2 = 0` | catat `[-1, -1, 2]`, `L` maju, `R` mundur |
+| 1 (`-1`) | 3, 4 | `-1 + 0 + 1 = 0` | catat `[-1, 0, 1]`, pointer bertemu, selesai |
+| 2 (`-1`) | | | sama dengan `i - 1`, dilewati |
+| 3 (`0`) | 4, 5 | `0 + 1 + 2 = 3` | terlalu besar, `R` mundur, bertemu, selesai |
+
+<details>
+<summary>Lihat kode 3Sum</summary>
+
+<CodeTabs src="f1/two_pointers/three_sum" />
+
+Untuk LeetCode, bungkus ke `class Solution` dengan method yang memanggil fungsi ini.
+
+</details>
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />
