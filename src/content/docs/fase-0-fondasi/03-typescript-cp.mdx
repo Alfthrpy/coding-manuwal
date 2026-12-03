@@ -1,0 +1,247 @@
+---
+title: TypeScript untuk Competitive Programming
+description: Jebakan angka, sort, dan struktur data di TypeScript/JavaScript, plus template yang aman untuk soal algoritma.
+sidebar:
+  order: 3
+lesson:
+  id: f0-03
+  phase: 0
+  level: dasar
+  minutes: 60
+  prereq: [f0-01]
+  tags: [typescript, bigint, sort, io]
+signals:
+  - 'nilai di soal bisa melewati 2⁵³ (sekitar 9 × 10¹⁵), atau ada perkalian modulo 10⁹+7'
+  - 'kamu mengurutkan angka dengan `sort()` dan hasilnya aneh'
+  - 'antrean dengan `shift()` terasa lambat, atau kamu butuh heap'
+problems:
+  - title: Simple Array Sum
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/simple-array-sum/problem
+    difficulty: easy
+    note: 'pemanasan membaca input di Node'
+    verified: false
+  - title: Compare the Triplets
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/compare-the-triplets/problem
+    difficulty: easy
+    note: 'dua array tiga angka, hitung skor tiap pihak'
+    verified: false
+  - title: Mini-Max Sum
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/mini-max-sum/problem
+    difficulty: easy
+    note: 'jumlah bisa melewati 32-bit; hindari `| 0` dan operator bitwise'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import Snippet from '../../../components/Snippet.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+TypeScript dijalankan sebagai JavaScript, dan JavaScript punya beberapa perilaku yang akan menjebak
+orang yang terbiasa dengan bahasa lain. Kebanyakan jebakan itu berkaitan dengan **angka**.
+
+**Gagasan inti:** semua `number` di JavaScript adalah bilangan floating point 64-bit (double). Bilangan
+bulat disimpan *persis* hanya sampai `Number.MAX_SAFE_INTEGER = 2⁵³ − 1 = 9.007.199.254.740.991`.
+Lewat dari itu, hasil hitungan bisa meleset tanpa error apa pun.
+
+```ts
+2 ** 53 === 2 ** 53 + 1; // true, dan itu bukan salah ketik
+0.1 + 0.2; // 0.30000000000000004
+```
+
+Konsekuensinya:
+
+- Jumlah dan hasil kali yang melewati 2⁵³ tidak lagi akurat. Contoh klasik: `(10⁹ + 6) * (10⁹ + 6)` untuk
+  perkalian modulo `10⁹ + 7`. Hasil kalinya sekitar 10¹⁸, jauh di atas 2⁵³. Solusinya `BigInt` atau
+  `mulmod` (bagian 4).
+- Operator bitwise (`|`, `&`, `^`, `<<`, `>>`) mengubah operan menjadi **integer 32-bit bertanda**
+  lebih dulu. `x | 0` memotong angka di atas 2³¹ − 1. Jangan pakai trik `| 0` untuk angka besar.
+- Tidak ada bilangan bulat terpisah dari pecahan. Pembagian `7 / 2` memberi `3.5`, bukan 3.
+
+Keuntungan: tidak ada overflow yang "membungkus" diam-diam seperti di C++, dan kecepatan Node (V8)
+sekitar 10⁸ operasi sederhana per detik, kira-kira 10 kali Python.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini tidak punya visualizer. Bagian 4 berisi template yang bisa langsung disalin.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- nilai maksimum di soal ≥ 10¹⁶, atau jawabannya diminta "modulo 10⁹ + 7" dan melibatkan perkalian: pakai `BigInt` atau `mulmod`
+- mengurutkan angka: **selalu** beri comparator
+- antrean besar: jangan `shift()` pada array besar, pakai indeks kepala atau `Deque` (toolkit)
+- butuh heap atau priority queue: JavaScript tidak punya bawaan (lihat toolkit MinHeap di Fase 4)
+
+<Fragment slot="no">
+
+- semua nilai kecil dan hanya penjumlahan: `number` cukup, jangan memakai `BigInt` (lebih lambat)
+- kamu butuh kecepatan pada array angka sangat besar: pertimbangkan `Int32Array` atau `Float64Array`
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Membaca input di HackerRank (Node)
+
+Pola sama dengan Python: baca semuanya sekali, proses, cetak sekali. `solve` murni (string masuk, string
+keluar) sehingga gampang diuji tanpa stdin.
+
+<Snippet src="toolkit/fast_io/fast_io" lang="ts" />
+
+- `readFileSync(0, 'utf8')` membaca file descriptor 0 (stdin) sampai habis.
+- `split(/\s+/)` lalu `filter(Boolean)` membuang token kosong di awal atau akhir.
+- `typeof module !== 'undefined' && require.main === module` hanya menjalankan `main()` saat file dieksekusi
+  langsung. Untuk soal gaya LeetCode, kamu hanya perlu fungsinya.
+
+### Sort angka
+
+`[10, 2, 1].sort()` menghasilkan `[1, 10, 2]`, karena `sort()` tanpa argumen membandingkan **sebagai
+string**. Selalu beri comparator.
+
+<Snippet src="f0/typescript_cp/sort_numbers" lang="ts" />
+
+- Comparator ditulis dengan `<` dan `>` supaya aman untuk `Infinity`. `Infinity - Infinity` adalah `NaN`, yang
+  merusak hasil sort.
+- `[...nums].sort(...)` mengurutkan salinan. `sort()` pada array asli **mengubahnya** di tempat.
+- Untuk array angka yang besar, `Float64Array.from(nums).sort()` mengurutkan secara numerik tanpa comparator
+  dan biasanya lebih cepat.
+
+### Perkalian modulo yang aman
+
+Soal sering meminta hasil modulo `10⁹ + 7`. Menjumlahkan aman, tapi mengalikan dua angka di bawah modulo
+bisa menghasilkan ~10¹⁸ yang melewati 2⁵³.
+
+<Snippet src="toolkit/mulmod/mulmod" lang="ts" />
+
+- `mulmod` memakai `BigInt` untuk perkalian lalu mengembalikannya ke `number`. Aman untuk modulo sampai 2⁵³.
+- `mulmod31` memecah `b` menjadi dua bagian 16-bit supaya semua perantara tetap di bawah 2⁵³, tanpa
+  `BigInt`. Syaratnya `a, b < m ≤ 2³¹`. `10⁹ + 7` memenuhi.
+- `modPow` memakai pangkat cepat (kuadratkan lalu bagi dua pangkat), O(log e) perkalian.
+- Python tidak butuh ini: `pow(a, b, m)` sudah bawaan dan benar.
+
+### `BigInt` secara singkat
+
+```ts
+const big = 10n ** 20n; // literal dengan akhiran n
+BigInt(5) + 3n; // 8n; tidak boleh mencampur BigInt dan number tanpa konversi
+Number(big); // kembali ke number; presisi hilang kalau terlalu besar
+```
+
+`BigInt` jauh lebih lambat daripada `number`. Pakai hanya saat nilai benar-benar bisa melewati 2⁵³.
+
+### Struktur data bawaan
+
+- **`Array`**: `push`/`pop` O(1). `shift`/`unshift` pada array besar sebaiknya dianggap **O(n)**. Untuk
+  antrean, simpan indeks kepala (`head`) dan majukan, jangan `shift()`.
+- **`Map` dan `Set`**: rata-rata O(1), dan **mempertahankan urutan penyisipan**. Kunci objek atau array
+  dibandingkan berdasarkan *referensi*, jadi `map.get([1, 2])` tidak menemukan `[1, 2]` yang lain. Ubah
+  jadi string: `` `${a},${b}` ``.
+- **Tidak ada heap/priority queue bawaan.** Kamu akan memakai `MinHeap` dari toolkit di Fase 4.
+- **Membangun string**: kumpulkan potongan ke array lalu `join`. Penjumlahan `+=` sering cepat di V8,
+  tetapi `push` + `join` konsisten untuk output besar.
+- **Typed array**: `Int32Array`, `Float64Array` untuk tabel numerik besar. Lebih hemat memori dan lebih
+  cepat, tetapi ukurannya tetap dan `Int32Array` akan memotong nilai di luar rentang 32-bit.
+- **Kedalaman rekursi** Node sekitar 10⁴ pemanggilan untuk fungsi sederhana. Lebih dalam dari itu akan
+  `RangeError: Maximum call stack size exceeded`. Ubah ke iteratif dengan stack eksplisit (f0-05).
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'push / pop pada Array',
+      waktu: 'O(1) amortized',
+      memori: 'O(1)',
+      kenapa: 'dynamic array',
+    },
+    {
+      kasus: 'shift / unshift pada Array besar',
+      waktu: 'O(n) (anggap demikian)',
+      memori: 'O(1)',
+      kenapa: 'elemen lain bergeser; V8 punya optimasi untuk array kecil, jangan mengandalkannya',
+    },
+    {
+      kasus: 'Map / Set: get, set, has, delete',
+      waktu: 'O(1) rata-rata',
+      memori: 'O(n)',
+      kenapa: 'hash table',
+    },
+    {
+      kasus: 'sort dengan comparator',
+      waktu: 'O(n log n)',
+      memori: 'tergantung implementasi',
+      kenapa: 'V8 memakai TimSort yang stabil',
+    },
+    {
+      kasus: 'mulmod / modPow',
+      waktu: 'O(1) / O(log e)',
+      memori: 'O(1)',
+      kenapa: 'jumlah perkalian tetap atau logaritmik terhadap pangkat',
+    },
+  ]}
+/>
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. **`arr.sort()` tanpa comparator** mengurutkan sebagai string: `[10, 2, 1]` menjadi `[1, 10, 2]`.
+2. **Angka di atas 2⁵³ tidak akurat.** Hasil hitungan yang meleset tidak memunculkan error, hanya jawaban salah.
+3. **`x | 0` atau `x >> 1` untuk angka besar.** Operator bitwise bekerja pada 32-bit. `2 ** 31 | 0` hasilnya `-2147483648`. Untuk membagi dua, gunakan `Math.floor(x / 2)`.
+4. **`new Array(n).fill([])`** membuat n referensi ke *satu* array yang sama. Pakai `Array.from({ length: n }, () => [])`.
+5. **`a % b` untuk angka negatif** hasilnya mengikuti tanda `a`: `-3 % 5 === -3`. Normalkan dengan `((a % b) + b) % b`.
+6. **`Math.max(...arr)` untuk array sangat besar** bisa melempar `RangeError` karena terlalu banyak argumen. Pakai loop atau `reduce`.
+7. **Mengurutkan huruf** dengan `<` itu perbandingan kode unit UTF-16, bukan urutan kamus bahasa tertentu. Untuk soal ASCII itu justru yang dibutuhkan, tapi jangan memakai `localeCompare` kecuali memang diminta.
+8. **Memakai `==`** menimbulkan konversi tipe diam-diam. Gunakan `===`.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Mini-Max Sum
+
+Diberi lima bilangan bulat positif (sampai sekitar 10⁹). Hitung jumlah terkecil dan terbesar dari empat
+bilangan.
+
+1. **Brute force.** Untuk tiap bilangan, jumlahkan keempat lainnya, lalu ambil minimum dan maksimum. Hanya
+   lima kandidat, jadi O(n²) pun tidak masalah.
+2. **Bottleneck.** Tidak ada: n sangat kecil. Yang perlu dijaga adalah **ketepatan angka**. Total lima
+   bilangan sampai 10⁹ adalah sekitar 5 × 10⁹, lewat dari batas 32-bit.
+3. **Optimal.** Jumlah semua bilangan dikurangi bilangan terbesar memberi jumlah terkecil. Dikurangi
+   bilangan terkecil memberi yang terbesar. O(n).
+
+Di JavaScript, 5 × 10⁹ masih sangat jauh di bawah 2⁵³, jadi `number` biasa cukup. Satu-satunya cara
+membuatnya salah adalah memakai operator bitwise (`| 0`) atau `Int32Array`.
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />

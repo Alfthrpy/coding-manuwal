@@ -1,0 +1,190 @@
+/* Gaya khusus viz Big-O (f0-01). Hanya token dari src/styles/tokens.css. */
+
+.bigo-controls {
+  display: grid;
+  gap: var(--s-3);
+}
+.bigo-field {
+  display: grid;
+  gap: var(--s-1);
+  font-size: var(--fs-4);
+  color: var(--dim);
+}
+.bigo-field output {
+  font-family: var(--font-mono);
+  font-size: var(--fs-3);
+  color: var(--ink);
+}
+.bigo-field input[type='range'] {
+  width: 100%;
+  min-height: var(--tap);
+  accent-color: var(--acc);
+}
+.bigo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  align-items: center;
+}
+.bigo-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+  font-size: var(--fs-4);
+  color: var(--dim);
+}
+
+/* ---- Grafik ---- */
+.bigo-chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  font-family: var(--font-mono);
+}
+.bigo-axis {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+.bigo-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.bigo-tick {
+  fill: var(--dim);
+  font-size: 11px;
+}
+.bigo-axis-title {
+  fill: var(--dim);
+  font-size: 11px;
+  font-family: var(--font-ui);
+}
+.bigo-curve {
+  fill: none;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bigo-curve[data-id='const'] {
+  stroke: var(--dim);
+  stroke-dasharray: 2 5;
+}
+.bigo-curve[data-id='log'] {
+  stroke: var(--h3);
+  stroke-dasharray: 8 4;
+}
+.bigo-curve[data-id='lin'] {
+  stroke: var(--cmp);
+}
+.bigo-curve[data-id='nlogn'] {
+  stroke: var(--h4);
+  stroke-dasharray: 3 3;
+}
+.bigo-curve[data-id='quad'] {
+  stroke: var(--acc);
+}
+.bigo-curve[data-id='exp'] {
+  stroke: var(--bad);
+  stroke-width: 3;
+}
+.bigo-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.bigo-label-note {
+  font-weight: 400;
+  fill: var(--dim);
+}
+
+/* ---- Tabel estimasi ---- */
+.bigo-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+}
+.bigo-table-wrap:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.bigo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-4);
+  min-width: 34rem;
+}
+.bigo-table th,
+.bigo-table td {
+  padding: var(--s-2) var(--s-3);
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.bigo-table thead th {
+  color: var(--dim);
+  font-weight: 500;
+  background: var(--bg-2);
+}
+.bigo-table tbody tr:last-child td,
+.bigo-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+.bigo-table th[scope='row'],
+.bigo-table td.mono {
+  font-family: var(--font-mono);
+}
+.bigo-verdict {
+  font-weight: 600;
+}
+.bigo-verdict[data-v='aman'] {
+  color: var(--h4);
+}
+.bigo-verdict[data-v='mepet'] {
+  color: var(--acc);
+}
+.bigo-verdict[data-v='lambat'] {
+  color: var(--bad);
+}
+.bigo-note {
+  margin: 0;
+  font-size: var(--fs-4);
+  color: var(--dim);
+}
+
+/* ---- Kuis ---- */
+.bigo-q {
+  display: grid;
+  gap: var(--s-3);
+  padding-block: var(--s-3);
+  border-top: 1px solid var(--line);
+}
+.bigo-q:first-of-type {
+  border-top: 0;
+}
+.bigo-q-prompt {
+  margin: 0;
+}
+.bigo-q-code {
+  margin: 0;
+  padding: var(--s-3);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+  overflow-x: auto;
+}
+.bigo-q-fb {
+  margin: 0;
+  font-size: var(--fs-4);
+}
+.bigo-q-fb[data-ok='true'] strong {
+  color: var(--h4);
+}
+.bigo-q-fb[data-ok='false'] strong {
+  color: var(--bad);
+}
+.bigo-score {
+  margin: 0;
+  font-weight: 600;
+}

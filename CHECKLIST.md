@@ -25,7 +25,7 @@ Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai · ⛔ menunggu keputus
 | H1 | 02 | Desain UI di artifact (gate persetujuan pemilik) | berurutan | 01* | ✅ |
 | H1 | 03 | Implementasi design system + komponen konten + progress | berurutan | 02 | ✅ |
 | H2 | 04 | Viz framework + semua view primitif + lesson acuan f1-03 | berurutan | 03 | ✅ |
-| H2 | 05 | Lane: Fase 0 Fondasi (6) + Mulai di sini | paralel | 04 | ⬜ |
+| H2 | 05 | Lane: Fase 0 Fondasi (6) + Mulai di sini | paralel | 04 | ✅ |
 | H2 | 06 | Lane: Fase 1 Linear (8 sisa) + Deque/ListNode | paralel | 04 | ⬜ |
 | H2 | 07 | Lane: Fase 2 + Fase 3 (7) | paralel | 04 | ⬜ |
 | H2 | 08 | Lane: Fase 4 Tree (5) + Heap/Trie/TreeNode | paralel | 04 | ⬜ |
@@ -146,16 +146,16 @@ Semua view primitif dibuat di sini supaya lane paralel tidak menyentuh komponen 
 ---
 
 ## Sesi 05 — Lane: Fase 0 Fondasi
-Status: ⬜ · Branch: `lane/s05-fase-0`
+Status: ✅ · Branch: `lane/s05-fase-0`
 
-- [ ] `mulai-di-sini.mdx`.
-- [ ] f0-01 Big-O & Membaca Constraint (**viz prioritas**: grafik pertumbuhan + kalkulator estimasi + kuis).
-- [ ] f0-02 Python untuk CP.
-- [ ] f0-03 TypeScript untuk CP.
-- [ ] f0-04 Input/Output HackerRank vs LeetCode.
-- [ ] f0-05 Rekursi & Call Stack.
-- [ ] f0-06 Matematika Dasar.
-- [ ] Toolkit: `fast_io` (py/ts), `mulmod` (ts).
+- [x] `mulai-di-sini.mdx`.
+- [x] f0-01 Big-O & Membaca Constraint (**viz prioritas**: grafik pertumbuhan + kalkulator estimasi + kuis).
+- [x] f0-02 Python untuk CP.
+- [x] f0-03 TypeScript untuk CP.
+- [x] f0-04 Input/Output HackerRank vs LeetCode.
+- [x] f0-05 Rekursi & Call Stack.
+- [x] f0-06 Matematika Dasar.
+- [x] Toolkit: `fast_io` (py/ts), `mulmod` (ts).
 
 ## Sesi 06 — Lane: Fase 1 Linear
 Status: ⬜ · Branch: `lane/s06-fase-1`

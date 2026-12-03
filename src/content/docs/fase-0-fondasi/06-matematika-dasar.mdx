@@ -1,0 +1,249 @@
+---
+title: Matematika Dasar untuk Coding
+description: Modulo, pembagian bulat, gcd/lcm, deret, logaritma, dan jebakan angka yang sering muncul di soal algoritma.
+sidebar:
+  order: 6
+lesson:
+  id: f0-06
+  phase: 0
+  level: dasar
+  minutes: 60
+  prereq: [f0-01, f0-03]
+  tags: [matematika, modulo, gcd]
+signals:
+  - 'jawaban diminta "modulo 10⁹ + 7"'
+  - 'soal menyebut kelipatan persekutuan, pembagi, atau "paling sedikit kali"'
+  - 'pembagian dengan pembulatan ke atas (jumlah halaman, jumlah kotak)'
+  - 'nilai sampai 10¹⁸ dan n tidak muncul: kemungkinan ada rumus'
+problems:
+  - title: Find Greatest Common Divisor of Array
+    platform: leetcode
+    url: https://leetcode.com/problems/find-greatest-common-divisor-of-array/
+    difficulty: easy
+    note: 'gcd hanya antara elemen terkecil dan terbesar'
+    verified: false
+  - title: Palindrome Number
+    platform: leetcode
+    url: https://leetcode.com/problems/palindrome-number/
+    difficulty: easy
+    note: 'coba tanpa mengubah angka menjadi string'
+    verified: false
+  - title: Kangaroo
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/kangaroo/problem
+    difficulty: easy
+    note: 'kapan dua posisi yang bergerak sama? perhatikan sisa pembagian'
+    verified: false
+  - title: Between Two Sets
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/between-two-sets/problem
+    difficulty: easy
+    note: 'lcm dari satu himpunan dan gcd dari himpunan lain'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Matematika di competitive programming bukan teori yang rumit. Ia sekumpulan alat kecil yang membuat angka
+besar menjadi terkendali dan memangkas loop menjadi rumus. Lesson ini mengumpulkan yang paling sering dipakai.
+
+**Gagasan inti:** banyak jawaban bisa dihitung dari *sisa* (modulo), *pembagi bersama* (gcd), atau *rumus
+deret*, tanpa mensimulasikan satu per satu. Dan di TypeScript, kamu juga perlu tahu kapan angka berhenti
+akurat.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini tidak punya visualizer. Angka-angka kecil di tabel bagian 4 bisa kamu cek dengan tangan.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- "cetak jawaban modulo 10⁹ + 7": jawaban asli terlalu besar untuk disimpan
+- "kelipatan persekutuan terkecil", "pembagi terbesar", "kapan dua siklus bertemu lagi": lcm dan gcd
+- "jumlah 1 sampai n" dengan n sampai 10⁹ atau lebih: deret aritmetika, bukan loop
+- "berapa kali dibagi dua sampai 1": logaritma basis 2
+- "paling sedikit kotak untuk menampung n barang": pembagian dibulatkan ke atas
+
+<Fragment slot="no">
+
+- membagi dengan `/` di TypeScript lalu menganggap hasilnya bilangan bulat. Hasilnya pecahan
+- modulo dengan pembagi 0, atau modulo yang bukan prima padahal kamu memakai invers lewat Fermat
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Modulo dan sifatnya
+
+`a mod m` adalah sisa pembagian. Sifat yang membuat angka besar tetap kecil:
+
+- `(a + b) mod m = ((a mod m) + (b mod m)) mod m`
+- `(a − b) mod m = ((a mod m) − (b mod m) + m) mod m`
+- `(a × b) mod m = ((a mod m) × (b mod m)) mod m`
+- **Pembagian tidak bisa** langsung. `(a / b) mod m` dihitung sebagai `a × b⁻¹ mod m`, dengan `b⁻¹` invers
+  modulo, yang ada hanya kalau `gcd(b, m) = 1`.
+
+Kenapa `10⁹ + 7`? Ia bilangan **prima**, dan lebih kecil dari 2³¹, sehingga hasil kali dua angka di bawahnya
+(kurang dari sekitar 10¹⁸) muat di integer 64-bit bertanda pada C++ (maksimum sekitar 9,2 × 10¹⁸). Di TypeScript hasil kali itu melewati 2⁵³, jadi pakai
+`mulmod` dari lesson f0-03.
+
+Perilaku modulo untuk angka negatif berbeda antar bahasa:
+
+| Ekspresi | Python | TypeScript |
+| --- | --- | --- |
+| `-3 % 5` | `2` (tanda mengikuti pembagi) | `-3` (tanda mengikuti yang dibagi) |
+| `-7 // 2` / `Math.floor(-7 / 2)` | `-4` (floor) | `-4` |
+| `Math.trunc(-7 / 2)` | | `-3` (trunc, ke arah nol) |
+
+<CodeTabs src="f0/math_basics/mod_ops" />
+
+- `mod_inverse` memakai extended Euclid, jadi bekerja untuk modulo apa pun asalkan `gcd(a, m) = 1`.
+  Untuk modulo prima kamu juga bisa memakai `pow(a, m − 2, m)` (Teorema Kecil Fermat).
+- Python `pow(a, -1, m)` (3.8+) melakukan hal yang sama, dan dipakai sebagai pembanding di tes snippet.
+- Di TS, semua nilai perantara pada extended Euclid ≤ m, sehingga aman tanpa `BigInt`. Perkalian
+  `a × b mod m` tetap butuh `mulmod`.
+
+### Pembagian bulat dan pembulatan ke atas
+
+`ceil(a / b)` untuk bilangan bulat: di Python `-(-a // b)`. Di TypeScript, `Math.ceil(a / b)` bisa meleset
+untuk angka besar karena `a / b` berupa pecahan floating point, jadi pakai versi bilangan bulat berikut.
+
+<CodeTabs src="f0/math_basics/ceil_div" />
+
+Contoh: 7 barang, tiap kotak 2 barang → `ceil_div(7, 2) = 4` kotak.
+
+### gcd dan lcm
+
+**Algoritma Euclid**: `gcd(a, b) = gcd(b, a mod b)`, berhenti saat `b = 0`. Tiap dua langkah, nilai paling
+sedikit setengah, jadi O(log min(a, b)).
+
+`lcm(a, b) = a / gcd(a, b) × b`. **Bagi dulu, baru kali**, supaya perantaranya tidak membesar tanpa perlu.
+`gcd × lcm = a × b`.
+
+<CodeTabs src="f0/math_basics/gcd_lcm" />
+
+Python punya `math.gcd` dan `math.lcm` (3.9+), tapi di soal HackerRank dengan versi lama atau di TypeScript
+kamu butuh versi sendiri.
+
+### Deret
+
+- **Aritmetika**: `1 + 2 + … + n = n(n + 1) / 2`. Suku ke-k: `a + (k − 1)d`.
+  Jumlah k suku pertama: `k(2a + (k − 1)d) / 2`.
+- **Geometri**: `a + ar + … + ar^(k−1) = a(r^k − 1) / (r − 1)` untuk `r ≠ 1`.
+- Pembagian di rumus-rumus ini aman dilakukan di bilangan bulat bila kamu mengalikan dulu lalu membagi,
+  karena `n(n + 1)` selalu genap. Di TS, `n(n + 1)` untuk n = 10⁹ sekitar 10¹⁸, yang **melewati 2⁵³**: pakai `BigInt`.
+
+### Logaritma basis 2
+
+`log₂ n` adalah berapa kali n bisa dibagi dua sampai 1. Itu sebabnya binary search O(log n): dari 10⁹
+elemen, paling banyak sekitar 30 langkah. Beberapa nilai yang berguna: `2¹⁰ = 1.024 ≈ 10³`, `2²⁰ ≈ 10⁶`,
+`2³⁰ ≈ 10⁹`.
+
+Di kode: Python `n.bit_length()` memberi `⌊log₂ n⌋ + 1` untuk `n ≥ 1`, tepat dan tanpa pecahan.
+`Math.log2` di JavaScript mengembalikan pecahan floating point. Untuk angka tepat di bawah pangkat dua yang besar (mis. `2 ** 50 - 1`), hasilnya bisa dibulatkan ke 50, sehingga `Math.floor` memberi jawaban salah. Untuk batas yang ketat, hitung dengan loop pembagi dua (lihat `count_halvings` di f0-01).
+
+### Paritas
+
+Genap atau ganjil: Python `n % 2` selalu 0 atau 1. Di JavaScript, `-3 % 2` adalah `-1`, jadi tes ganjil
+yang aman adalah `n % 2 !== 0`. Operator bitwise `n & 1` bekerja untuk angka dalam rentang 32-bit saja.
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'gcd / lcm (Euclid)',
+      waktu: 'O(log min(a, b))',
+      memori: 'O(1)',
+      kenapa: 'sisa pembagian menyusut paling sedikit setengah tiap dua langkah',
+    },
+    {
+      kasus: 'mod_inverse (extended Euclid)',
+      waktu: 'O(log m)',
+      memori: 'O(1)',
+      kenapa: 'proses yang sama dengan gcd, ditambah dua koefisien',
+    },
+    {
+      kasus: 'Pangkat modulo (modPow / pow(a, e, m))',
+      waktu: 'O(log e)',
+      memori: 'O(1)',
+      kenapa: 'pangkat dibagi dua tiap langkah',
+    },
+    {
+      kasus: 'Jumlah 1..n dengan rumus',
+      waktu: 'O(1)',
+      memori: 'O(1)',
+      kenapa: 'tanpa loop',
+    },
+    {
+      kasus: 'Jumlah 1..n dengan loop',
+      waktu: 'O(n)',
+      memori: 'O(1)',
+      kenapa: 'untuk n = 10⁹ itu terlalu lambat; rumus wajib',
+    },
+  ]}
+/>
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. **`%` pada negatif di TypeScript.** `-3 % 5 === -3`. Normalkan dengan `((a % m) + m) % m` (`mod` di snippet).
+2. **`Math.ceil(a / b)` untuk angka besar.** Pembagian floating point bisa meleset. Gunakan pembagian bulat (`ceil_div`).
+3. **Lupa modulo di setiap langkah.** Kalau hanya mengambil modulo di akhir, angka perantara sudah meluap atau jadi sangat besar sebelum itu.
+4. **Hasil negatif setelah pengurangan modulo.** Tambahkan `m` sebelum mengambil modulo lagi.
+5. **Kuadrat atau perkalian modulo di TypeScript tanpa `mulmod`.** Hasil kali sekitar 10¹⁸ tidak akurat di `number`.
+6. **Memakai invers Fermat (`pow(a, m − 2, m)`) pada modulo yang bukan prima.** Ia hanya benar untuk modulo prima. Extended Euclid bekerja untuk modulo apa pun asal `gcd = 1`.
+7. **`lcm` yang dikali dulu baru dibagi.** `a * b` bisa meluap padahal `lcm` sendiri muat.
+8. **`gcd(0, 0)` dan `lcm` dengan 0.** `gcd(0, x) = x`, `gcd(0, 0) = 0`, `lcm(0, x) = 0`. Pastikan snippetmu menangani ini sebelum dipakai pada array yang bisa berisi nol.
+9. **Memakai `Math.log2` untuk menebak jumlah bit** pada angka sangat besar. Hitung dengan pembagian atau `bit_length`.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Between Two Sets
+
+Diberi dua array `a` dan `b`. Hitung berapa bilangan bulat `x` sehingga setiap elemen `a` habis membagi `x`,
+dan `x` habis membagi setiap elemen `b`.
+
+1. **Brute force.** Coba setiap `x` dari 1 sampai `min(b)`, cek semua elemen. Dengan nilai sampai 100 itu
+   cepat, tapi bila nilai membesar jadi O(nilai × n).
+2. **Bottleneck.** Pengecekan "`x` dibagi semua `a`" sebenarnya hanya soal **lcm(a)**: `x` harus kelipatan
+   lcm tersebut. "`x` membagi semua `b`" hanya soal **gcd(b)**: `x` harus pembagi gcd itu.
+3. **Optimal.** Hitung `L = lcm(a)` dan `G = gcd(b)`. Jawabannya adalah banyak kelipatan `L` yang
+   membagi `G`. Itu pencacahan sederhana: untuk `x = L, 2L, 3L, …` selama `x ≤ G`, hitung yang membagi `G`.
+
+Hanya dua nilai (`L` dan `G`) yang perlu kamu simpan. Perhatikan bahwa kita mengganti pengecekan terhadap
+*seluruh array* menjadi *satu angka ringkasan*. Trik yang sama dipakai di prefix sum dan hashing nanti.
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />
