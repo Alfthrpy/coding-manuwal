@@ -164,11 +164,12 @@ Status: 🟡 · Branch: `lane/s06-fase-1`
 - [x] f1-02 Hashing.
 - [x] f1-04 Sliding Window (**viz prioritas**).
 - [x] f1-05 Prefix Sum & Difference Array.
-- [ ] f1-06 Stack.
+- [x] f1-06 Stack.
 - [x] f1-07 Monotonic Stack (**viz prioritas**).
-- [ ] f1-08 Queue, Deque & Monotonic Deque.
+- [x] f1-08 Queue, Deque & Monotonic Deque.
 - [ ] f1-09 Linked List.
-- [ ] Toolkit: `deque` (ts), `list_node` (py/ts).
+- [x] Toolkit: `deque` (ts).
+- [ ] Toolkit: `list_node` (py/ts).
 
 ## Sesi 07 — Lane: Fase 2 + Fase 3
 Status: ⬜ · Branch: `lane/s07-fase-2-3`
