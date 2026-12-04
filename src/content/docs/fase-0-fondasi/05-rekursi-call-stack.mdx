@@ -1,0 +1,265 @@
+---
+title: Rekursi & Call Stack
+description: Fungsi yang memanggil dirinya sendiri, bagaimana komputer mengingat pemanggilnya, dan kapan harus beralih ke stack eksplisit atau memoization.
+sidebar:
+  order: 5
+lesson:
+  id: f0-05
+  phase: 0
+  level: dasar
+  minutes: 75
+  prereq: [f0-01]
+  tags: [rekursi, call-stack, memoization]
+signals:
+  - 'masalah besar bisa dipecah menjadi masalah yang sama bentuknya tapi lebih kecil'
+  - 'struktur datanya rekursif sendiri: pohon, linked list, graph'
+  - 'soal meminta semua kemungkinan (subset, permutasi, kombinasi): backtracking'
+  - 'rekursimu memanggil subproblem yang sama berulang kali: kandidat memoization'
+problems:
+  - title: Fibonacci Number
+    platform: leetcode
+    url: https://leetcode.com/problems/fibonacci-number/
+    difficulty: easy
+    note: 'tulis tiga versi: rekursi murni, memoization, iteratif'
+    verified: false
+  - title: Reverse Linked List
+    platform: leetcode
+    url: https://leetcode.com/problems/reverse-linked-list/
+    difficulty: easy
+    note: 'coba versi rekursif: apa base case-nya?'
+    verified: false
+  - title: Recursive Digit Sum
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/recursive-digit-sum/problem
+    difficulty: medium
+    note: 'jumlah digit dari string yang diulang k kali; jangan membuat string raksasa'
+    verified: false
+  - title: Pow(x, n)
+    platform: leetcode
+    url: https://leetcode.com/problems/powx-n/
+    difficulty: medium
+    note: 'bagi pangkat menjadi dua; perhatikan n negatif'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+import CallStackViz from '../../../components/viz/CallStackViz.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Kamu ingin menghitung `5!`. Kamu tidak tahu jawabannya, tapi kamu tahu `5! = 5 × 4!`. Kamu tidak tahu
+`4!`, tapi `4! = 4 × 3!`. Begitu seterusnya sampai `1! = 1`, yang kamu tahu langsung. Lalu kamu
+naik lagi: `2! = 2`, `3! = 6`, `4! = 24`, `5! = 120`.
+
+Itulah rekursi: **menyelesaikan masalah dengan menyelesaikan versi yang lebih kecil dari masalah yang sama.**
+
+Setiap fungsi rekursif membutuhkan dua bagian:
+
+- **Base case**: ukuran yang cukup kecil sehingga jawabannya langsung diketahui (`n ≤ 1` → 1). Tanpa base case,
+  fungsi memanggil dirinya selamanya.
+- **Recursive case**: mengecilkan masalah dan memanggil diri sendiri, lalu menggabungkan hasilnya.
+
+<CodeTabs src="f0/recursion/factorial" />
+
+**Call stack.** Saat `fact(5)` memanggil `fact(4)`, komputer harus mengingat "setelah `fact(4)` selesai,
+lanjutkan menghitung `5 × hasil` di `fact(5)`". Catatan itu disimpan di **call stack**, tumpukan pemanggilan
+yang aktif. Pemanggilan terbaru ada di atas, dan ia selesai lebih dulu (last in, first out).
+
+**Invariant:** di setiap saat, isi stack adalah rantai pemanggilan dari masalah asli sampai subproblem yang
+sedang dikerjakan. Tiap elemen menyimpan variabel lokal dan titik lanjutnya.
+
+**Tiga pertanyaan** untuk setiap rekursi yang kamu tulis:
+
+1. Apa base case-nya, dan apakah setiap jalur pasti mencapainya? (Masalah harus *mengecil* tiap langkah.)
+2. Kalau aku percaya pemanggilan rekursif memberi jawaban yang benar untuk masalah yang lebih kecil,
+   bagaimana aku menyusun jawaban masalah ini darinya?
+3. Berapa kali dan sedalam apa fungsi ini akan dipanggil?
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Jalankan `fact(4)` langkah demi langkah. Di kolom stack, pemanggilan baru masuk dari atas dan keluar
+dari atas.
+
+<CallStackViz client:visible />
+
+Yang perlu diperhatikan:
+
+- **Fase turun**: stack bertambah satu tiap langkah sampai `fact(1)`. Belum ada perkalian yang terjadi,
+  semua pemanggilan *menunggu*.
+- **Base case** adalah titik balik. Setelah `fact(1)` mengembalikan 1, stack mulai mengurai.
+- **Fase naik**: tiap pemanggilan menerima hasil dari bawahnya, mengalikannya dengan `n`, lalu keluar.
+- Kedalaman stack maksimum = `n`. Itu juga *memori tambahan* rekursi ini: **O(n)**, meskipun kodenya tidak
+  membuat array apa pun.
+- Tekan **Detail**, aktifkan "Tebak dulu", dan coba prediksi apa yang terjadi setelah base case.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- definisi soal sendiri rekursif ("pohon yang anak-anaknya juga pohon", "jumlah digit dari jumlah digit")
+- input berupa pohon, linked list, atau graph (traversal alami berbentuk rekursi)
+- diminta menghitung atau mendaftar **semua** kemungkinan: subset, permutasi, kombinasi (backtracking, Fase 3)
+- memecah masalah jadi dua separuh yang independen (divide and conquer, Fase 2)
+- rekursimu menghitung ulang subproblem yang sama (memoization, DP di Fase 7)
+
+<Fragment slot="no">
+
+- rekursi dengan kedalaman 10⁵ atau lebih: ubah ke iteratif atau stack eksplisit (bagian 4)
+- masalah yang cukup diselesaikan dengan satu loop. Rekursi tanpa alasan hanya menambah risiko stack overflow
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Menghitung kompleksitas dari pohon rekursi
+
+Gambar tiap pemanggilan sebagai simpul, dan pemanggilan di dalamnya sebagai anak. Total waktu =
+(jumlah simpul) × (kerja per simpul di luar rekursi).
+
+- `fact(n)`: satu anak per simpul, kedalaman n. n simpul × O(1) = **O(n)** waktu dan **O(n)** memori stack.
+- `fib(n)` tanpa memo: dua anak per simpul, kedalaman n. Jumlah simpul tumbuh seperti 1,6ⁿ. Batas atasnya
+  2ⁿ, jadi **O(2ⁿ)**.
+- Membagi dua lalu memanggil satu separuh saja (mis. binary search atau pangkat cepat): kedalaman log n,
+  **O(log n)**.
+- Membagi dua lalu memanggil *kedua* separuh, dengan kerja O(n) per tingkat (merge sort): log n tingkat ×
+  O(n) = **O(n log n)**.
+
+### Memoization
+
+`fib(n)` memanggil `fib(n-1)` dan `fib(n-2)`, dan keduanya memanggil `fib(n-2)` dan `fib(n-3)`.
+Subproblem yang sama dihitung berulang kali. **Memoization** menyimpan hasil per argumen sehingga tiap
+nilai dihitung sekali.
+
+<CodeTabs src="f0/recursion/fib_memo" />
+
+Banyaknya pemanggilan `fib(n)` (dihitung dengan simulasi, sama dengan kode di atas):
+
+| n | tanpa memo | dengan memo |
+| --- | --- | --- |
+| 5 | 15 | 9 |
+| 10 | 177 | 19 |
+| 20 | 21.891 | 39 |
+| 30 | 2.692.537 | 59 |
+| 40 | 331.160.281 | 79 |
+
+Dengan memo, jumlah pemanggilan tumbuh seperti 2n − 1 (linear). Tanpa memo, `fib(40)` sudah di luar
+jangkauan Python dalam satu detik. Ingat prinsip dasarnya: **memoization membuat tiap subproblem unik
+dihitung satu kali.** Itu pintu masuk ke dynamic programming.
+
+- Python: `@cache` dari `functools` (3.9+). Pada versi lebih lama, `@lru_cache(maxsize=None)`.
+- TypeScript: `Map` sebagai memo, diteruskan sebagai parameter atau dibuat di luar fungsi.
+- Di TS hasil `fib` memakai `bigint` karena `fib(79)` sudah melewati 2⁵³.
+
+### Dari rekursi ke iteratif dengan stack eksplisit
+
+Python membatasi rekursi sekitar 1.000 tingkat, Node sekitar 10⁴. Untuk graph atau pohon yang sangat dalam
+(rantai 10⁵ simpul), ubah rekursi menjadi loop dengan stack buatan sendiri. Stack ini hidup di *heap*,
+jadi ukurannya hanya dibatasi memori.
+
+<CodeTabs src="f0/recursion/dfs_iterative" />
+
+- Stack menyimpan simpul yang menunggu dikunjungi. Loop mengambil dari puncak, sama seperti pemanggilan
+  rekursif yang selesai paling akhir ada di puncak call stack.
+- Tetangga dimasukkan **dalam urutan terbalik** supaya tetangga pertama berada di puncak dan diproses lebih
+  dulu. Hasilnya urutan kunjungan yang sama dengan versi rekursif.
+- `visited` dicek saat **keluar** dari stack, bukan hanya saat masuk, karena satu simpul bisa dimasukkan
+  beberapa kali oleh pemanggil berbeda sebelum sempat dikunjungi.
+- Tes untuk snippet ini memakai rantai 100.000 simpul, yang akan membuat versi rekursif gagal di Python
+  maupun Node.
+
+Untuk rekursi dengan "pekerjaan setelah pemanggilan" (mis. postorder, atau hitung `5 × hasil`), stack
+eksplisit perlu menyimpan *status* (sudah diproses anaknya atau belum). Pola itu dibahas di Fase 4.
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'factorial(n)',
+      waktu: 'O(n)',
+      memori: 'O(n)',
+      kenapa: 'n pemanggilan, kedalaman n di call stack',
+    },
+    {
+      kasus: 'fib(n) tanpa memo',
+      waktu: 'O(2ⁿ)',
+      memori: 'O(n)',
+      kenapa: 'pohon pemanggilan bercabang dua; kedalaman n menentukan memori stack',
+    },
+    {
+      kasus: 'fib(n) dengan memo',
+      waktu: 'O(n)',
+      memori: 'O(n)',
+      kenapa: 'tiap n dihitung sekali; tabel memo dan stack masing-masing O(n)',
+    },
+    {
+      kasus: 'dfs_iterative',
+      waktu: 'O(V + E)',
+      memori: 'O(V + E) pada kasus terburuk',
+      kenapa: 'tiap sisi bisa mendorong satu entri ke stack; tiap simpul diproses sekali',
+    },
+  ]}
+/>
+
+Semua angka waktu di atas adalah worst case.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. **Base case hilang atau tidak tercapai.** `fact(-3)` tanpa pengecekan `n <= 1` akan berputar sampai stack habis. Tulis `<=`, bukan `==`.
+2. **Masalah tidak mengecil.** Memanggil `f(n)` dari dalam `f(n)`, atau mengubah argumen ke arah yang salah, menghasilkan rekursi tak berujung.
+3. **Menghitung ulang subproblem** tanpa menyadarinya. Gejalanya: waktu naik dua kali lipat setiap `n` bertambah satu. Tambahkan memo.
+4. **Batas rekursi.** Python `RecursionError` di sekitar 1.000 tingkat, Node `RangeError` di sekitar 10⁴. Untuk graph besar, ubah ke iteratif.
+5. **Memo berbasis argumen yang bisa diubah** (list). `@cache` memerlukan argumen yang *hashable*. Ubah list menjadi tuple atau gunakan indeks.
+6. **TypeScript: hasil melewati 2⁵³** (faktorial, Fibonacci besar) dan diam-diam tidak akurat. Pakai `bigint` atau modulo.
+7. **Memo yang dibagi antar test case** padahal fungsinya bergantung pada input test case itu. Reset memo untuk tiap kasus.
+8. **Mengira rekursi selalu lebih lambat dari loop.** Waktunya sebanding, hanya memori stack dan batas kedalaman yang berbeda.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Fibonacci
+
+Hitung `fib(n)`, dengan `fib(0) = 0`, `fib(1) = 1`, dan `fib(n) = fib(n−1) + fib(n−2)`.
+
+1. **Brute force.** Terjemahkan rumusnya langsung ke rekursi. Benar, tapi O(2ⁿ). `fib(40)` butuh
+   331 juta pemanggilan.
+2. **Bottleneck.** Gambar pohon pemanggilannya untuk `n = 5`: `fib(3)` muncul dua kali, `fib(2)` tiga kali,
+   `fib(1)` lima kali. Pekerjaan yang sama dikerjakan berulang. Hanya ada `n + 1` nilai unik yang
+   perlu dihitung.
+3. **Optimal.** Simpan hasil tiap `n` yang sudah dihitung (memoization): O(n) waktu. Karena `fib(n)` hanya
+   butuh dua nilai terakhir, kamu bahkan bisa menggantinya dengan loop yang menyimpan dua variabel:
+   O(n) waktu, **O(1)** memori, dan tidak ada risiko batas rekursi.
+
+Pola ini, dari rekursi brute force, ke memo, ke iteratif, akan kamu ulang di hampir semua soal dynamic
+programming.
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />

@@ -1,0 +1,243 @@
+---
+title: Big-O & Membaca Constraint
+description: Memperkirakan seberapa cepat sebuah algoritma, dan memilih algoritma dari batas input di soal.
+sidebar:
+  order: 1
+lesson:
+  id: f0-01
+  phase: 0
+  level: dasar
+  minutes: 60
+  prereq: []
+  tags: [big-o, kompleksitas, constraint]
+signals:
+  - 'soal menyebut batas seperti n ≤ 10⁵ dan batas waktu 1–2 detik'
+  - 'solusi pertamamu memakai dua atau tiga loop bersarang'
+  - 'kamu ragu apakah ide solusimu akan kena Time Limit Exceeded'
+problems: []
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import LessonDone from '../../../components/LessonDone.tsx';
+import BigOViz from '../../../components/viz/BigOViz.tsx';
+import BigOQuiz from '../../../components/viz/BigOQuiz.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Kamu menulis solusi yang benar untuk contoh di soal, tapi saat dikirim hasilnya **Time Limit Exceeded**.
+Biasanya bukan karena komputernya lambat, tapi karena jumlah langkah algoritmamu tumbuh terlalu cepat
+saat input membesar.
+
+Big-O adalah cara singkat menyebut *seberapa cepat jumlah langkah tumbuh* ketika ukuran input `n`
+membesar. Kita tidak menghitung detik, karena detik tergantung komputer. Kita menghitung langkah, lalu
+melihat bentuk pertumbuhannya.
+
+Analogi: mencari nama di buku telepon. Membaca dari halaman pertama sampai ketemu itu **O(n)**. Membuka
+di tengah, lalu membuang separuh buku yang pasti salah, lalu mengulang itu **O(log n)**. Membandingkan
+setiap orang dengan setiap orang lain untuk mencari pasangan sama itu **O(n²)**.
+
+**Gagasan inti:** sebelum menulis kode, tebak kompleksitasnya, lalu bandingkan dengan batas input di soal.
+Kalau tebakannya melewati sekitar 10⁸ langkah, cari ide lain dulu.
+
+**Aturan menyederhanakan:** buang konstanta dan suku yang lebih kecil.
+`3n² + 5n + 20` menjadi O(n²), karena untuk `n` besar suku `n²` mendominasi semuanya.
+
+Tiga notasi yang sering muncul:
+
+- **O(f)**: batas atas. "Tidak lebih lambat dari f".
+- **Ω(f)**: batas bawah. "Tidak lebih cepat dari f".
+- **Θ(f)**: keduanya sekaligus, jadi pertumbuhannya tepat f.
+
+Di dunia kompetisi dan wawancara, orang menulis O tetapi biasanya yang dimaksud adalah batas yang
+*ketat* untuk kasus terburuk. Kita mengikuti kebiasaan itu.
+
+**Best, average, worst.** Satu algoritma bisa punya waktu berbeda untuk input berbeda. Mencari angka di
+array tak terurut: best case 1 langkah (ada di depan), worst case n langkah (tidak ada). Judge menguji
+dengan input terburuk, jadi **worst case** yang kamu hitung.
+
+**Amortized.** Menambah elemen ke dynamic array (`list.append` di Python, `push` di JavaScript) hampir
+selalu 1 langkah, tapi sesekali array penuh dan harus disalin ke tempat yang lebih besar, yaitu O(n)
+untuk satu kali itu. Karena salinan yang mahal itu sangat jarang (kapasitas biasanya digandakan), rata-rata
+per operasi tetap konstan. Ini disebut **O(1) amortized**.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Bagian atas menunjukkan bentuk kurva. Bagian bawah mengubah `n` menjadi estimasi waktu, persis seperti
+yang kamu lakukan di kepala saat membaca soal.
+
+<BigOViz client:visible />
+
+Yang perlu diperhatikan:
+
+- Geser rentang `n` pada grafik. **O(2ⁿ)** keluar dari grafik saat `n` baru belasan, sementara
+  O(n log n) hampir tidak terlihat bedanya dengan O(n).
+- Pada kalkulator, geser `n` ke 100.000 dengan Python. O(n log n) aman, **O(n²) sudah ratusan detik**.
+- Ganti ke TypeScript: semua kolom membaik sekitar 10 kali lipat, tapi tidak mengubah *kelas* masalahnya.
+  Algoritma O(n²) untuk n = 10⁶ tetap mustahil di bahasa apa pun.
+- Kolom **n maksimum** adalah jawaban untuk pertanyaan sebaliknya: dengan batas waktu ini, `n` sebesar apa
+  yang masih muat?
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- batas `n` besar (10⁵ ke atas): kamu butuh O(n) atau O(n log n)
+- batas `n` sangat kecil (≤ 20): soal mengizinkan mencoba semua kemungkinan
+- batas nilai sampai 10⁹ atau 10¹⁸ tanpa batas `n` yang jelas: biasanya jawabannya rumus atau O(log n)
+
+<Fragment slot="no">
+
+- kamu menghitung kompleksitas dari *jumlah baris kode*. Yang dihitung adalah berapa kali baris itu
+  dieksekusi, bukan berapa banyak barisnya
+- kamu membandingkan dua algoritma hanya dari waktu jalan di laptopmu. Bandingkan pertumbuhannya
+
+</Fragment>
+</Signals>
+
+**Tabel constraint → target.** Anggap kira-kira 10⁷ operasi sederhana per detik di Python dan 10⁸ di
+TypeScript/JavaScript (Node). Itu angka kasar untuk perencanaan, bukan janji.
+
+| Batas `n` | Kompleksitas yang biasanya muat | Contoh algoritma |
+| --- | --- | --- |
+| n ≤ 10 | O(n!) | coba semua permutasi |
+| n ≤ 20 | O(2ⁿ · n) | coba semua subset (bitmask), backtracking |
+| n ≤ 100 | O(n³) sampai O(n⁴) | tiga atau empat loop bersarang, DP sederhana |
+| n ≤ 500 | O(n³) | Floyd-Warshall (cenderung berat di Python) |
+| n ≤ 5.000 | O(n²) | DP dua dimensi, semua pasangan |
+| n ≤ 10⁵ sampai 10⁶ | O(n log n) atau O(n) | sort, heap, two pointers, binary search, prefix sum |
+| n sampai 10⁹ | O(√n) atau O(log n) | cek bilangan prima sampai akar, binary search pada jawaban |
+| n sampai 10¹⁸ | O(log n) atau O(1) | rumus, pangkat cepat, gcd |
+
+Cara memakainya: baca batas, lihat barisnya, dan itu *batas atas* kompleksitas yang boleh kamu pakai.
+Solusi yang lebih cepat dari target tentu boleh. Banyak soal Hard memang "menakutkan" hanya karena
+targetnya O(n log n) sementara ide pertama kita O(n²).
+
+{/* 4 */}
+
+## 4. Template
+
+Tiga bentuk loop yang paling sering kamu temui, masing-masing dengan kompleksitasnya.
+
+<CodeTabs src="f0/big_o/loops" />
+
+Cara menghitung dari kode:
+
+- **Loop tunggal sampai n** → O(n).
+- **Loop di dalam loop**, keduanya sampai n → O(n²). Pada `count_equal_pairs`, loop dalam mulai dari
+  `i + 1`, jadi jumlah pasangan n(n−1)/2. Konstanta ½ dibuang, hasilnya tetap O(n²).
+- **Variabel dibagi dua (atau dikali dua) tiap putaran** → O(log n). `count_halvings(1000)` hanya 9 langkah.
+- **Loop berurutan** (bukan bersarang) dijumlahkan, lalu ambil yang terbesar: O(n) lalu O(n²) menjadi O(n²).
+- **Loop dalam dengan batas konstan** (misalnya 26 huruf) tidak menambah pangkat: O(26n) = O(n).
+- **Rekursi**: hitung jumlah pemanggilan total dikali kerja per pemanggilan. Lihat f0-05.
+
+**Kompleksitas memori** dihitung dengan cara yang sama, tapi untuk ruang yang *tambahan* kamu pakai (di
+luar input): variabel tunggal O(1), array sepanjang n O(n), dan tumpukan rekursi sedalam d juga O(d).
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+Beberapa operasi umum sebagai titik acuan. Semua angka adalah worst case kecuali tertulis lain.
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Akses array per indeks',
+      waktu: 'O(1)',
+      memori: 'O(1)',
+      kenapa: 'lompat langsung ke alamat memori',
+    },
+    {
+      kasus: 'Append ke dynamic array',
+      waktu: 'O(1) amortized',
+      memori: 'O(1)',
+      kenapa: 'penyalinan mahal sesekali, dibagi rata ke banyak operasi',
+    },
+    {
+      kasus: 'Cari di array tak terurut',
+      waktu: 'O(n)',
+      memori: 'O(1)',
+      kenapa: 'kasus terburuk menyentuh semua elemen',
+    },
+    {
+      kasus: 'Binary search di array terurut',
+      waktu: 'O(log n)',
+      memori: 'O(1)',
+      kenapa: 'tiap langkah membuang separuh kandidat',
+    },
+    {
+      kasus: 'Sort berbasis perbandingan',
+      waktu: 'O(n log n)',
+      memori: 'tergantung implementasi',
+      kenapa: 'batas bawah teoretis untuk sort yang hanya membandingkan elemen',
+    },
+    {
+      kasus: 'Semua pasangan (i, j)',
+      waktu: 'O(n²)',
+      memori: 'O(1)',
+      kenapa: 'n(n−1)/2 pasangan',
+    },
+    {
+      kasus: 'Semua subset dari n elemen',
+      waktu: 'O(2ⁿ)',
+      memori: 'O(n) per subset',
+      kenapa: 'tiap elemen dipilih atau tidak',
+    },
+  ]}
+/>
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. **Menghitung kompleksitas dari satu loop saja.** Panggilan fungsi di dalam loop punya biayanya sendiri. `for x in nums: if x in other_list` adalah O(n · m), bukan O(n), karena `in` pada list itu O(m).
+2. **Mengira `s += c` di dalam loop itu gratis.** String bisa dibuat ulang tiap kali, berpotensi O(n²). Kumpulkan ke list lalu `join` (detail di f0-02 dan f0-03).
+3. **Membuang konstanta padahal konstantanya besar.** O(n) dengan konstanta 1.000 bisa kalah dari O(n log n) untuk n yang tidak terlalu besar. Big-O menjawab "bagaimana tumbuhnya", bukan "mana yang pasti lebih cepat untuk n = 50".
+4. **Lupa memori.** Array 10⁸ elemen tidak muat di batas memori umum (sekitar 256 MB). Estimasi memori sama pentingnya dengan waktu.
+5. **Mengandalkan rata-rata padahal soal menguji kasus terburuk.** Hash map rata-rata O(1), tetapi input yang sengaja dibuat bisa memperburuknya. Pertimbangkan ini terutama di kontes dengan sesi "hack".
+6. **Salah membaca `n`.** Kalau soal memberi matriks n × m, ukuran inputnya n · m, bukan n.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: "ada dua angka sama?"
+
+Diberi array `nums` dengan n ≤ 10⁵. Apakah ada dua elemen yang bernilai sama?
+
+1. **Brute force.** Cek semua pasangan `(i, j)`. Itu persis `count_equal_pairs` di atas: O(n²). Untuk n = 10⁵
+   ada sekitar 5 × 10⁹ pasangan. Di tabel, itu ratusan detik di Python.
+2. **Bottleneck.** Kita berulang kali bertanya "apakah angka ini pernah muncul sebelumnya?". Menjawabnya dengan
+   loop adalah O(n) per pertanyaan.
+3. **Ide lebih baik.** Simpan angka yang sudah dilihat di set. Pertanyaan itu jadi O(1) rata-rata, total **O(n)**
+   waktu dan **O(n)** memori. Alternatif: urutkan dulu, lalu cek tetangga, **O(n log n)** waktu dengan memori
+   tambahan kecil.
+
+Perhatikan bahwa kita **menukar memori dengan waktu**. Itu pola yang akan terus muncul di seluruh kursus
+ini, terutama di hashing (f1-02) dan DP (Fase 7).
+
+Dari tabel constraint: n = 10⁵ mengizinkan O(n) maupun O(n log n), jadi dua-duanya aman.
+
+{/* 8 */}
+
+## 8. Latihan
+
+Bagian ini berupa kuis kecil, tanpa soal dari luar. Jawab dulu dengan menebak sebelum membaca penjelasan.
+
+<BigOQuiz client:visible />
+
+Setelah itu, setiap kali membuka soal di lesson berikutnya, biasakan melakukan dua hal sebelum menulis kode:
+**baca batas `n`**, lalu **tulis target kompleksitasnya** di komentar.
+
+<LessonDone id={frontmatter.lesson.id} client:load />

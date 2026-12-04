@@ -1,0 +1,319 @@
+---
+title: Linked List
+description: 'Node dan pointer: dummy node, fast/slow pointer, membalik dan menggabungkan list, dan LRU Cache.'
+sidebar:
+  order: 9
+lesson:
+  id: f1-09
+  phase: 1
+  level: menengah
+  minutes: 80
+  prereq: [f1-01, f1-02, f1-03]
+  tags: [linked-list, pointer, fast-slow, lru-cache]
+signals:
+  - 'soal memberi node dengan `next` (dan kadang `prev`), bukan array'
+  - 'perlu menemukan tengah list, mendeteksi siklus, atau node ke-k dari belakang'
+  - 'insert/hapus sering di tengah dan harus O(1), atau urutan pemakaian harus dijaga (LRU)'
+problems:
+  - title: Reverse Linked List
+    platform: leetcode
+    url: https://leetcode.com/problems/reverse-linked-list/
+    difficulty: easy
+    note: 'kerjakan iteratif dan rekursif'
+    verified: false
+  - title: Merge Two Sorted Lists
+    platform: leetcode
+    url: https://leetcode.com/problems/merge-two-sorted-lists/
+    difficulty: easy
+    note: 'pakai dummy node'
+    verified: false
+  - title: Linked List Cycle
+    platform: leetcode
+    url: https://leetcode.com/problems/linked-list-cycle/
+    difficulty: easy
+    note: 'dua pointer dengan kecepatan berbeda'
+    verified: false
+  - title: Linked List Cycle II
+    platform: leetcode
+    url: https://leetcode.com/problems/linked-list-cycle-ii/
+    difficulty: medium
+    note: 'cari awal siklus; kenapa reset ke head berhasil?'
+    verified: false
+  - title: Remove Nth Node From End of List
+    platform: leetcode
+    url: https://leetcode.com/problems/remove-nth-node-from-end-of-list/
+    difficulty: medium
+    note: 'dua pointer dengan jarak tetap n; dummy node membantu bila yang dihapus adalah head'
+    verified: false
+  - title: Reorder List
+    platform: leetcode
+    url: https://leetcode.com/problems/reorder-list/
+    difficulty: medium
+    note: 'gabungan: cari tengah, balik paruh kedua, selang-seling'
+    verified: false
+  - title: LRU Cache
+    platform: leetcode
+    url: https://leetcode.com/problems/lru-cache/
+    difficulty: medium
+    note: 'hash map + doubly linked list; dua node bayangan memudahkan'
+    verified: false
+  - title: Reverse Nodes in k-Group
+    platform: leetcode
+    url: https://leetcode.com/problems/reverse-nodes-in-k-group/
+    difficulty: hard
+    note: 'balik per k node; sambungkan kembali ke grup sebelum dan sesudahnya'
+    verified: false
+  - title: Find Merge Point of Two Lists
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/find-the-merge-point-of-two-joined-linked-lists/problem
+    difficulty: easy
+    note: 'dua pointer; saat salah satu habis, pindah ke head list lainnya'
+    verified: false
+  - title: Inserting a Node Into a Sorted Doubly Linked List
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/insert-a-node-into-a-sorted-doubly-linked-list/problem
+    difficulty: easy
+    note: 'perbarui next dan prev di kedua sisi node baru'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Array menyimpan elemen berdampingan di memori. Menyisipkan di tengah berarti menggeser semua yang sesudahnya: O(n).
+
+**Linked list** menyimpan tiap elemen sebagai **node** terpisah: sebuah nilai dan satu **pointer** `next` ke
+node berikutnya. Menyisipkan di tengah cukup mengganti dua pointer: O(1), asalkan kamu sudah memegang node
+sebelum titik penyisipan. Harganya: tidak ada akses langsung ke indeks ke-`i`. Untuk sampai ke sana, kamu harus
+berjalan dari `head` satu per satu: O(n).
+
+| Operasi | Array | Linked list |
+| --- | --- | --- |
+| akses indeks ke-`i` | O(1) | O(n) |
+| sisip/hapus di depan | O(n) | O(1) |
+| sisip/hapus di tengah (sudah pegang node-nya) | O(n) | O(1) |
+| cari nilai | O(n) | O(n) |
+
+Dua varian:
+
+- **Singly linked list**: tiap node hanya punya `next`. Hanya bisa maju.
+- **Doubly linked list**: tiap node punya `next` dan `prev`. Bisa maju dan mundur, dan menghapus node yang sudah dipegang tidak butuh node sebelumnya.
+
+Soal linked list hampir selalu **soal manipulasi pointer**. Tiga alat yang menyelesaikan sebagian besar soal:
+
+1. **Dummy node** (node bayangan) di depan list, supaya `head` tidak butuh kasus khusus.
+2. **Dua pointer**: *fast/slow* (kecepatan berbeda) atau dua pointer dengan jarak tetap.
+3. **Simpan dulu, putus kemudian**: sebelum mengubah `node.next`, simpan nilai lamanya.
+
+**Gagasan inti:** gambar dulu dengan panah, lalu ubah pointer satu per satu dengan urutan yang tidak
+membuat kamu kehilangan bagian list.
+
+**Invariant** pada membalik list: `prev` adalah head dari bagian yang **sudah terbalik**, `curr` adalah head
+dari bagian yang **belum diproses**. Setiap iterasi memindahkan satu node dari yang belum diproses ke yang sudah terbalik.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini memakai tabel langkah. Membalik `1 → 2 → 3 → null` secara iteratif:
+
+| Langkah | `prev` | `curr` | `nxt` | Aksi | Bagian terbalik | Bagian belum diproses |
+| --- | --- | --- | --- | --- | --- | --- |
+| awal | `null` | 1 | | | kosong | `1 → 2 → 3` |
+| 1 | 1 | 2 | 2 | simpan `nxt`, `1.next = null`, geser | `1 → null` | `2 → 3` |
+| 2 | 2 | 3 | 3 | simpan `nxt`, `2.next = 1`, geser | `2 → 1 → null` | `3` |
+| 3 | 3 | `null` | `null` | simpan `nxt`, `3.next = 2`, geser | `3 → 2 → 1 → null` | kosong |
+
+Loop berhenti saat `curr` adalah `null`, dan `prev` (node 3) adalah head baru.
+
+Floyd (kura-kura dan kelinci) mendeteksi siklus: `slow` maju 1 langkah, `fast` maju 2 langkah. Kalau tidak ada
+siklus, `fast` mencapai ujung (`null`). Kalau ada siklus, `fast` memutar dan akhirnya **menyusul** `slow` di dalam siklus,
+seperti pelari yang lebih cepat mengejar pelari yang lebih lambat di lintasan melingkar.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- input berupa **node dengan `next`** (kadang `prev`), bukan array
+- perlu **tengah list**, **siklus**, atau **node ke-k dari belakang**
+- **sisip dan hapus di tengah** harus O(1), atau **urutan pemakaian** harus dijaga (LRU)
+
+<Fragment slot="no">
+
+- perlu akses acak berdasarkan indeks: array
+- yang dicari nilai tertentu dan urutan tidak penting: hash set atau hash map (f1-02)
+- list dipakai hanya sebagai antrean atau tumpukan: pakai deque (f1-08) atau array biasa
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+Semua snippet di lesson ini mendefinisikan `ListNode` sendiri (format LeetCode), supaya bisa langsung disalin.
+Untuk menguji lokal, halaman **Toolkit** punya `ListNode` plus `build_list` dan `list_to_array` untuk membuat dan membaca list dari array.
+
+### Membalik list
+
+<CodeTabs src="f1/linked_list/reverse_list" />
+
+Baris kunci:
+
+- `nxt = curr.next` **sebelum** `curr.next = prev`. Kalau urutannya dibalik, sisa list hilang.
+- Saat loop selesai, `curr` adalah `null`, jadi head baru adalah `prev`.
+- Versi rekursif mengandalkan kepercayaan: setelah `reverse(head.next)`, sisa list sudah terbalik, dan `head.next` sekarang adalah **ekor** dari sisa itu. Tinggal menyambung `head.next.next = head` dan memutus `head.next = None`. Biayanya memori O(n) untuk call stack.
+
+### Menggabungkan dua list terurut: dummy node
+
+<CodeTabs src="f1/linked_list/merge_two_lists" />
+
+Baris kunci:
+
+- `dummy` menghilangkan pertanyaan "mana head hasil?". Jawabannya selalu `dummy.next`.
+- Di akhir, `tail.next = a or b`: salah satu list sudah habis, sisa yang lain sudah terurut dan langsung disambung. Tidak perlu loop lagi.
+- Untuk nilai yang sama, ambil dari list pertama dulu supaya hasilnya **stabil**.
+
+### Mendeteksi dan menemukan awal siklus: Floyd
+
+<CodeTabs src="f1/linked_list/detect_cycle_start" />
+
+Baris kunci:
+
+- `while fast and fast.next`: `fast` melompat dua node, jadi dua-duanya harus dicek sebelum melompat.
+- Setelah bertemu, **reset satu pointer ke `head`**, lalu jalankan keduanya **sama cepat** (satu langkah). Mereka bertemu tepat di awal siklus.
+
+**Kenapa itu benar?** Misalkan jarak `head` ke awal siklus adalah `a`, dan jarak dari awal siklus ke titik pertemuan adalah `b`.
+Panjang siklus `L`. Saat bertemu, `slow` sudah berjalan `a + b`, dan `fast` dua kali lipatnya: `2(a + b)`.
+Selisihnya, `a + b`, adalah kelipatan putaran penuh: `a + b = kL`. Maka `a = kL - b`. Artinya, berjalan `a` langkah dari titik pertemuan
+membawa kamu ke awal siklus (setelah menyelesaikan putaran), dan berjalan `a` langkah dari `head` juga sampai di awal siklus.
+
+<details>
+<summary>Pola dua pointer lain: tengah list dan node ke-k dari belakang</summary>
+
+**Tengah list.** `slow` maju satu, `fast` maju dua. Saat `fast` mencapai ujung, `slow` ada di tengah. Untuk panjang genap,
+`while fast and fast.next` memberi tengah **kedua** (mis. `1→2→3→4` memberi `3`). Dasar untuk Reorder List dan Palindrome Linked List.
+
+**Node ke-k dari belakang.** Majukan `fast` sebanyak `k` langkah, lalu jalankan `fast` dan `slow` bersama. Saat `fast` habis, `slow`
+berada tepat `k` node dari belakang. Untuk menghapusnya, mulai `slow` dari **dummy** supaya kamu berhenti di node *sebelum* yang akan dihapus,
+dan kasus "hapus head" tidak butuh `if` khusus.
+
+</details>
+
+<details>
+<summary>LRU Cache: hash map + doubly linked list</summary>
+
+LRU (*least recently used*) membuang item yang paling lama tidak dipakai. Dua kebutuhan: cari item berdasarkan kunci
+dalam O(1) (**hash map**), dan memindahkan item ke "paling baru" serta membuang "paling lama" dalam O(1) (**doubly linked list**).
+Map menunjuk ke node, list menyimpan urutan pemakaian.
+
+<CodeTabs src="f1/linked_list/lru_cache" />
+
+Baris kunci:
+
+- Satu node bayangan `head` yang sirkular: `head.next` adalah yang paling baru dan `head.prev` adalah yang paling lama. Tidak ada kasus list kosong atau satu elemen.
+- `get` dan `put` pada kunci yang ada **sama-sama** memindahkan node ke depan.
+- Saat membuang yang paling lama, hapus juga dari map. Itu sebabnya node menyimpan `key`.
+- Di Python, `collections.OrderedDict` dengan `move_to_end` melakukan hal yang sama dalam beberapa baris. Wawancara sering meminta versi tanpanya.
+
+</details>
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Balik list',
+      waktu: 'O(n)',
+      memori: 'O(1) iteratif, O(n) rekursif',
+      kenapa: 'tiap node dikunjungi sekali; rekursi memakai call stack sedalam n',
+    },
+    {
+      kasus: 'Merge dua list terurut',
+      waktu: 'O(n + m)',
+      memori: 'O(1)',
+      kenapa: 'node yang ada disambung ulang, tidak ada node baru kecuali dummy',
+    },
+    {
+      kasus: 'Deteksi awal siklus (Floyd)',
+      waktu: 'O(n)',
+      memori: 'O(1)',
+      kenapa: 'fast bertemu slow dalam O(n) langkah, lalu fase kedua paling banyak n langkah',
+    },
+    {
+      kasus: 'LRU Cache: get dan put',
+      waktu: 'O(1)',
+      memori: 'O(kapasitas)',
+      kenapa: 'hash map O(1) rata-rata ke node, lalu unlink dan push O(1) pada doubly linked list',
+    },
+  ]}
+/>
+
+LRU memakai hash map, jadi O(1) di sini adalah rata-rata. Tiga kasus lainnya worst-case.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. Mengubah `curr.next` sebelum menyimpan `nxt`. Sisa list hilang dan loop berhenti terlalu cepat.
+2. Mengembalikan `head` lama setelah membalik. Head baru adalah `prev`.
+3. Tidak memakai dummy node untuk operasi yang bisa mengubah head (hapus node pertama, merge). Kamu berakhir dengan banyak `if head is None`.
+4. `while fast.next` tanpa memeriksa `fast` terlebih dulu. Pada list panjang genap atau kosong, `fast` bisa `None` dan memicu `AttributeError` atau `TypeError`.
+5. Siklus tidak sengaja terbentuk: menyambung node tanpa memutus pointer lamanya. Setelah merge atau reverse, pastikan ekor menunjuk `None`.
+6. Menyalin node baru padahal soal minta in-place. Hasil benar tapi memori O(n) bukan O(1).
+7. Rekursi pada list yang sangat panjang. Python membatasi kedalaman sekitar 1000, jadi pakai versi iteratif untuk n besar.
+8. TypeScript: `curr.next` bertipe `ListNode | null` di mode strict. Periksa `!== null` atau beri tipe eksplisit pada variabel penampung `nxt`.
+9. Pada doubly linked list, lupa memperbarui **kedua** arah (`next` dan `prev`) di kedua sisi sambungan.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Linked List Cycle II
+
+Diberikan `head` sebuah linked list, kembalikan node tempat siklus dimulai, atau `null` bila tidak ada siklus.
+Misalnya `0 → 1 → 2 → 3` dan `3` menunjuk balik ke `1`: jawabannya node `1`.
+
+1. **Brute force.** Telusuri list sambil menyimpan setiap node yang dikunjungi di hash set. Node pertama yang ditemui untuk kedua kalinya adalah awal siklus. O(n) waktu, tapi **O(n) memori**.
+2. **Bottleneck.** Memori. Kita ingin menemukan siklus tanpa mengingat node-node yang sudah dilewati.
+3. **Optimal.** Floyd: `slow` dan `fast` dengan kecepatan 1 dan 2. Kalau bertemu, ada siklus. Reset `slow` ke `head` dan jalankan keduanya sama cepat sampai bertemu lagi: itu awal siklus. O(n) waktu, O(1) memori.
+
+Telusuri untuk `0 → 1 → 2 → 3 → (kembali ke 1)`:
+
+| Langkah | `slow` | `fast` | Catatan |
+| --- | --- | --- | --- |
+| awal | 0 | 0 | |
+| 1 | 1 | 2 | |
+| 2 | 2 | 1 | `fast` melompat 2 → 3 → 1 |
+| 3 | 3 | 3 | bertemu di node 3 |
+| reset | 0 | 3 | `slow` kembali ke head |
+| 4 | 1 | 1 | bertemu di node 1: **awal siklus** |
+
+Cocok dengan rumus: `a = 1` (head ke awal siklus) dan dari titik pertemuan (node 3) ke awal siklus juga satu langkah (3 → 1).
+
+Kode lengkapnya adalah template Floyd di bagian 4. Untuk LeetCode, bungkus ke `class Solution` dengan method
+`detectCycle(self, head)`.
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />

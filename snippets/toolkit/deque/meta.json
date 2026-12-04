@@ -1,0 +1,7 @@
+{
+  "name": "Deque (ring buffer)",
+  "description": "Antrean dua ujung untuk TypeScript. Array.shift() itu O(n); deque ini O(1) amortized di kedua ujung. Di Python pakai collections.deque.",
+  "complexity": "pushFront/pushBack/popFront/popBack ≈ O(1) amortized",
+  "lesson": "f1-08",
+  "files": { "ts": "deque.ts" }
+}

@@ -1,0 +1,309 @@
+---
+title: Stack
+description: 'Struktur LIFO untuk mencocokkan pasangan, mengevaluasi ekspresi, dan menggantikan rekursi.'
+sidebar:
+  order: 6
+lesson:
+  id: f1-06
+  phase: 1
+  level: dasar
+  minutes: 60
+  prereq: [f1-01]
+  tags: [stack, parentheses, expression, min-stack]
+signals:
+  - 'ada pasangan pembuka dan penutup yang harus cocok (kurung, tag, kutip)'
+  - 'yang terakhir masuk harus diselesaikan lebih dulu (ekspresi bersarang, undo)'
+  - 'diminta mengubah rekursi menjadi iterasi, atau mengevaluasi ekspresi postfix/infix'
+problems:
+  - title: Valid Parentheses
+    platform: leetcode
+    url: https://leetcode.com/problems/valid-parentheses/
+    difficulty: easy
+    note: 'push pembuka, saat penutup datang cek top'
+    verified: false
+  - title: Min Stack
+    platform: leetcode
+    url: https://leetcode.com/problems/min-stack/
+    difficulty: medium
+    note: 'semua operasi harus O(1), termasuk mengambil minimum'
+    verified: false
+  - title: Evaluate Reverse Polish Notation
+    platform: leetcode
+    url: https://leetcode.com/problems/evaluate-reverse-polish-notation/
+    difficulty: medium
+    note: 'hati-hati urutan operan dan pembagian ke arah nol'
+    verified: false
+  - title: Decode String
+    platform: leetcode
+    url: https://leetcode.com/problems/decode-string/
+    difficulty: medium
+    note: 'simpan (string sebelumnya, pengulang) saat bertemu ['
+    verified: false
+  - title: Basic Calculator
+    platform: leetcode
+    url: https://leetcode.com/problems/basic-calculator/
+    difficulty: hard
+    note: 'stack menyimpan hasil dan tanda di luar kurung'
+    verified: false
+  - title: Balanced Brackets
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/balanced-brackets/problem
+    difficulty: medium
+    note: 'sama dengan Valid Parentheses, format input HackerRank'
+    verified: false
+  - title: Simple Text Editor
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/simple-text-editor/problem
+    difficulty: medium
+    note: 'stack untuk undo: simpan keadaan sebelumnya'
+    verified: false
+  - title: Maximum Element
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/maximum-element/problem
+    difficulty: easy
+    note: 'min-stack versi maksimum'
+    verified: false
+  - title: Equal Stacks
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/equal-stacks/problem
+    difficulty: easy
+    note: 'buang dari tumpukan yang tertinggi sampai ketiganya sama'
+    verified: false
+  - title: Game of Two Stacks
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/game-of-two-stacks/problem
+    difficulty: medium
+    note: 'ambil dari satu stack dulu, lalu coba tukar ke stack lain dengan two pointers'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Soal: apakah string `"{[()]}"` punya kurung yang cocok? Bagaimana dengan `"{[(])}"`?
+
+Perhatikan aturannya: kurung yang **terakhir dibuka harus yang pertama ditutup**. Itu bukan kebetulan, itu
+sifat **LIFO** (*last in, first out*): yang terakhir masuk, yang pertama keluar.
+
+Bayangkan setumpuk piring. Kamu hanya bisa menaruh dan mengambil piring dari **atas**. Itulah **stack**.
+Tiga operasi utamanya, semuanya O(1):
+
+- `push`: taruh di atas
+- `pop`: ambil yang paling atas
+- `peek` (atau `top`): lihat yang paling atas tanpa mengambil
+
+Di Python, pakai `list`: `append` untuk push, `pop()` untuk pop, `stack[-1]` untuk peek. Di TypeScript, pakai
+`Array`: `push`, `pop`, `stack[stack.length - 1]`. Tidak perlu kelas khusus.
+
+**Gagasan inti:** stack mengingat **hal-hal yang belum selesai**, dalam urutan terbalik dari kapan
+mereka dimulai. Kurung pembuka yang belum ditutup, angka yang belum dioperasikan, level kurung yang belum
+selesai: semuanya cocok disimpan di stack.
+
+**Invariant** pada validasi kurung: isi stack selalu berupa kurung pembuka yang belum ditutup, dalam urutan
+kemunculannya. Saat kurung penutup datang, ia **harus** cocok dengan yang paling atas, karena yang paling
+atas adalah pembuka terdekat yang belum ditutup. Kalau tidak cocok, tidak ada cara lain yang mungkin benar.
+
+Stack juga ada di balik rekursi: **call stack** (lihat f0-05) adalah stack dari fungsi-fungsi yang sedang berjalan.
+Karena itu stack eksplisit bisa menggantikan rekursi, berguna saat kedalaman rekursi terlalu besar.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini memakai tabel langkah. Validasi `"{[()]}"` dan `"{[(])}"`:
+
+| Karakter | Aksi | Isi stack (bawah → atas) | Hasil |
+| --- | --- | --- | --- |
+| `{` | push | `{` | |
+| `[` | push | `{ [` | |
+| `(` | push | `{ [ (` | |
+| `)` | cocok dengan top `(`, pop | `{ [` | |
+| `]` | cocok dengan top `[`, pop | `{` | |
+| `}` | cocok dengan top `{`, pop | kosong | **valid** |
+
+Sekarang `"{[(])}"`:
+
+| Karakter | Aksi | Isi stack (bawah → atas) | Hasil |
+| --- | --- | --- | --- |
+| `{`, `[`, `(` | push semuanya | `{ [ (` | |
+| `]` | top adalah `(`, bukan `[` | | **tidak valid** |
+
+Kurung `]` mencoba menutup `[`, tapi masih ada `(` yang belum ditutup di antaranya. Itu pelanggaran urutan bersarang.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- ada **pasangan pembuka dan penutup** yang harus cocok (kurung, tag HTML, string bersarang seperti `3[a2[c]]`)
+- yang **terakhir masuk harus diselesaikan lebih dulu**: ekspresi bersarang, undo, riwayat
+- diminta mengubah **rekursi menjadi iterasi**, atau menghitung ekspresi **postfix** atau infix
+
+<Fragment slot="no">
+
+- untuk tiap elemen perlu tetangga terdekat yang lebih besar atau lebih kecil: stack biasa kurang, pakai monotonic stack (f1-07)
+- yang keluar harus yang **pertama masuk** (antrean): pakai queue (f1-08)
+- perlu akses elemen di tengah berdasarkan indeks: array biasa
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Validasi kurung
+
+<CodeTabs src="f1/stack/valid_parentheses" />
+
+Baris kunci:
+
+- Pembuka di-push. Penutup memop top dan memeriksa **jenisnya** cocok, bukan hanya ada atau tidak.
+- Cek `not stack` sebelum pop: penutup tanpa pembuka (`")("`) harus langsung tidak valid.
+- `return not stack` di akhir: string `"(("` tidak punya penutup yang salah, tapi masih menyisakan pembuka.
+
+### Min Stack: minimum dalam O(1)
+
+Stack biasa tidak bisa memberi tahu nilai minimum tanpa memindai isinya. Triknya: tiap elemen membawa
+**minimum sampai dirinya**.
+
+<CodeTabs src="f1/stack/min_stack" />
+
+Kenapa benar? Minimum dari seluruh stack = minimum dari elemen paling atas **dan** semua di bawahnya, dan nilai itu sudah dicatat di elemen paling atas.
+Saat elemen di-pop, catatan di elemen di bawahnya masih berlaku, jadi tidak ada yang perlu diperbaiki.
+
+### Evaluasi ekspresi postfix (RPN)
+
+Di notasi postfix, operator ditulis **setelah** operannya: `2 1 + 3 *` berarti `(2 + 1) * 3`. Tidak butuh kurung,
+dan evaluasinya mudah dengan stack.
+
+<CodeTabs src="f1/stack/eval_rpn" />
+
+Baris kunci:
+
+- Operan **kanan** keluar lebih dulu (`b = pop()`, lalu `a = pop()`). Untuk `-` dan `/` urutan ini menentukan hasil.
+- Pembagian soal ini dipotong ke arah **nol** (`-7 / 2 = -3`). Python `//` membulatkan ke bawah (`-4`), jadi pembagian dilakukan pada nilai absolut lalu tanda dipasang ulang.
+
+### Kalkulator dengan kurung
+
+Ekspresi infix biasa seperti `1 - (2 + 3)`. Stack menyimpan **hasil dan tanda di luar kurung** saat masuk kurung,
+lalu menggabungkannya kembali saat kurung ditutup.
+
+<CodeTabs src="f1/stack/basic_calculator" />
+
+Baris kunci:
+
+- `sign` adalah tanda angka berikutnya (`+1` atau `-1`). Kurung yang didahului `-` membalik seluruh isi kurung, karena tanda itu ikut disimpan lalu dikalikan saat `)`.
+- Saat `(`, level baru dimulai dari `result = 0, sign = 1`, dan level luar disimpan di stack.
+- Angka dikumpulkan digit demi digit di `num` dan baru ditambahkan saat bertemu operator, `)`, atau akhir string.
+
+<details>
+<summary>Stack sebagai pengganti rekursi, dan stack untuk undo</summary>
+
+**Pengganti rekursi.** DFS rekursif menyimpan "simpul yang sedang dikerjakan" di call stack. Versi iteratif
+menyimpannya di stack buatanmu: push simpul awal, lalu selama stack tidak kosong, pop satu simpul, proses, dan push
+tetangganya. Ini menghindari batas kedalaman rekursi (di Python bawaannya sekitar 1000 level) dan dipakai di Fase 5.
+
+**Undo.** Setiap operasi yang bisa dibatalkan menyimpan cara membalikkannya (atau keadaan sebelumnya) di stack.
+Undo = pop lalu terapkan. Ini pola di soal "Simple Text Editor".
+
+**Decode String** (`3[a2[c]]`): tiap `[` mendorong pasangan (string yang sudah terbentuk, pengulang) ke stack dan mulai
+level baru. Tiap `]` memop pasangan itu dan menggabungkannya. Strukturnya sama dengan kalkulator kurung di atas.
+
+</details>
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'push / pop / peek',
+      waktu: 'O(1)',
+      memori: 'O(1) per operasi',
+      kenapa: 'hanya menyentuh ujung array; push bisa memicu pembesaran, tapi amortized O(1)',
+    },
+    {
+      kasus: 'Validasi kurung',
+      waktu: 'O(n)',
+      memori: 'O(n)',
+      kenapa: 'satu lintasan; stack bisa berisi semua karakter bila semuanya pembuka',
+    },
+    {
+      kasus: 'Min Stack',
+      waktu: 'O(1) tiap operasi',
+      memori: 'O(n)',
+      kenapa: 'tiap elemen menyimpan satu bilangan tambahan (minimumnya)',
+    },
+    {
+      kasus: 'Evaluasi RPN / kalkulator',
+      waktu: 'O(n)',
+      memori: 'O(n)',
+      kenapa: 'tiap token diproses sekali; stack paling dalam sebesar jumlah operan atau tingkat kurung',
+    },
+  ]}
+/>
+
+Semua angka di atas adalah worst-case, kecuali `push` yang amortized karena array dinamis.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. Pop dari stack kosong. Python melempar `IndexError`, TypeScript diam-diam mengembalikan `undefined`. Periksa `stack` tidak kosong sebelum `pop` dan `stack[-1]`.
+2. Hanya memeriksa **jumlah** kurung. `"([)]"` punya jumlah seimbang tapi urutannya salah, jadi harus dicek jenis dan urutan.
+3. Lupa memeriksa stack kosong di akhir. `"(("` tidak punya penutup yang salah, tapi tetap tidak valid.
+4. Urutan operan terbalik pada RPN: `a - b` harus memakai `a` yang di-pop kedua. `["1", "2", "-"]` hasilnya `-1`, bukan `1`.
+5. Pembagian bilangan negatif. Python `//` dan JavaScript berbeda dari "potong ke arah nol". Pakai nilai absolut di Python, `Math.trunc` di TypeScript.
+6. TypeScript: `Math.trunc(-1 / 5)` menghasilkan `-0`, yang tampil sebagai `-0` dan gagal pada perbandingan `Object.is`. Tambahkan `+ 0`.
+7. Minus unary pada kalkulator, seperti `-(2 + 3)` atau `(-2)`. Dengan `result = 0` dan `sign = 1` di awal tiap level, kasus ini ditangani tanpa kode khusus.
+8. Memakai `list.pop(0)` atau `shift()` untuk stack. Itu mengambil dari **depan** dan O(n). Ambil dari belakang: `pop()`.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Evaluate Reverse Polish Notation
+
+Hitung ekspresi postfix `["4", "13", "5", "/", "+"]`. Ini sama dengan `4 + (13 / 5)`, dan hasilnya 6 (karena `13 / 5` dipotong menjadi 2).
+
+1. **Brute force.** Ubah ke bentuk infix dengan kurung lengkap, lalu hitung secara rekursif. Bisa, tapi kamu harus membangun pohon ekspresi dulu: kode panjang dan rawan salah.
+2. **Bottleneck.** Pada postfix, operator selalu ditulis setelah dua operannya, dan operan itu sudah dihitung. Jadi tidak perlu tahu struktur pohon: cukup ingat nilai-nilai yang menunggu operator.
+3. **Optimal.** Stack: angka di-push, operator memop dua nilai teratas dan memush hasilnya. O(n).
+
+Telusuri:
+
+| Token | Aksi | Isi stack (bawah → atas) |
+| --- | --- | --- |
+| `4` | push | `4` |
+| `13` | push | `4 13` |
+| `5` | push | `4 13 5` |
+| `/` | pop `b = 5`, pop `a = 13`, push `13 / 5 = 2` | `4 2` |
+| `+` | pop `b = 2`, pop `a = 4`, push `4 + 2 = 6` | `6` |
+
+Di akhir, stack berisi tepat satu angka: `6`. Kalau tidak, ekspresinya salah bentuk.
+
+Kode lengkapnya adalah template RPN di bagian 4. Untuk LeetCode, bungkus ke `class Solution` dengan method
+`evalRPN(self, tokens)`.
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />
