@@ -42,6 +42,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import LexSortViz from '../../../components/viz/LexSortViz.tsx';
 
 {/* 1 */}
 
@@ -71,11 +72,21 @@ Konsekuensinya:
 Keuntungan: tidak ada overflow yang "membungkus" diam-diam seperti di C++, dan kecepatan Node (V8)
 sekitar 10⁸ operasi sederhana per detik, kira-kira 10 kali Python.
 
+### Dari first principles
+
+JavaScript hanya punya satu tipe angka biasa: **float 64-bit IEEE-754** dengan mantisa 53 bit. Semua keanehan TypeScript di CP turun dari fakta itu.
+
+- Bilangan bulat hanya eksak sampai 2⁵³ − 1 = 9.007.199.254.740.991. Hasil kali dua bilangan 10⁹ bernilai sekitar 10¹⁸, jauh di atasnya, dan **dibulatkan diam-diam tanpa error**. Karena itu perkalian modulo besar butuh `BigInt` atau pemecahan perkalian.
+- Operator bit (`|`, `>>`, `<<`) mengubah operan menjadi **int32** dulu: `1 << 31` hasilnya negatif.
+- `arr.sort()` tanpa pembanding mengubah elemen menjadi string lalu membandingkan kode UTF-16, karena array JS boleh berisi tipe campuran dan satu-satunya urutan yang selalu terdefinisi untuk semuanya adalah urutan teks. Visualisasi di bawah memperlihatkan hasilnya pada angka.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini tidak punya visualizer. Bagian 4 berisi template yang bisa langsung disalin.
+`arr.sort()` tanpa pembanding mengurutkan **sebagai teks**. Lihat sendiri: batang di bawah tingginya nilai angka asli. Jalankan mode `arr.sort()` dan perhatikan di akhir batangnya tidak naik, lalu ganti ke `(a, b) => a - b`.
+
+<LexSortViz client:visible />
 
 {/* 3 */}
 

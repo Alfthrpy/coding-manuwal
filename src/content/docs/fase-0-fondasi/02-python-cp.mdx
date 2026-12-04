@@ -42,6 +42,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import ShiftCostViz from '../../../components/viz/ShiftCostViz.tsx';
 
 {/* 1 */}
 
@@ -65,11 +66,23 @@ Beberapa sifat bahasa yang membuat hidup lebih mudah:
   `pow(a, -1, m)` memberi invers modulo (Python 3.8+).
 - Python membulatkan `//` ke bawah (floor), juga untuk negatif: `-7 // 2 == -4`. Detail di f0-06.
 
+### Dari first principles
+
+Python adalah interpreter: setiap baris bytecode melewati loop evaluasi, sehingga satu operasi Python puluhan kali lebih lambat dari satu instruksi mesin. Anggaran kita menyusut menjadi kira-kira 10⁷ operasi sederhana per detik. Dua keputusan praktis turun langsung dari fakta ini.
+
+**Pertama, sebisa mungkin delegasikan kerja ke kode C milik interpreter.** `sorted`, `sum`, `''.join`, slicing, dan `collections.deque` menjalankan loop di C, jadi jauh lebih murah daripada loop yang kamu tulis sendiri.
+
+**Kedua, pilih struktur data menurut biaya memori yang sebenarnya.** `list` adalah array kontigu. Menghapus elemen depan berarti menggeser semua elemen sisa satu slot ke kiri, jadi `pop(0)` itu O(n); `deque` tidak menggeser data sama sekali. Visualisasi di bawah menghitung perpindahan itu satu per satu.
+
+Rekursi juga punya akar mekanis: tiap pemanggilan menumpuk satu frame di call stack. Batas kedalaman 1000 bawaan Python melindungi interpreter dari kehabisan stack; itu bukan aturan algoritma, jadi boleh dinaikkan dengan hati-hati.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini tidak punya visualizer. Peta kompleksitas operasi di bagian 5 adalah alat bantu utamanya.
+Jebakan performa Python yang paling sering memakan korban: `list.pop(0)`. Pilih tiga operasi di bawah, tekan ▶, dan perhatikan **jumlah elemen yang benar-benar berpindah**. Itu biaya sebenarnya, bukan teori. Nyalakan "Tebak dulu" di Detail untuk menebak sebelum melihat.
+
+<ShiftCostViz client:visible />
 
 {/* 3 */}
 

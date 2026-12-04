@@ -65,6 +65,14 @@ selalu 1 langkah, tapi sesekali array penuh dan harus disalin ke tempat yang leb
 untuk satu kali itu. Karena salinan yang mahal itu sangat jarang (kapasitas biasanya digandakan), rata-rata
 per operasi tetap konstan. Ini disebut **O(1) amortized**.
 
+### Dari first principles
+
+Mulai dari mesin, bukan dari rumus. Satu instruksi sederhana (tambah, bandingkan, baca elemen yang sudah ada di cache) kira-kira 1 ns, jadi satu detik muat sekitar 10⁸ sampai 10⁹ operasi. Untuk batas waktu 1 sampai 2 detik, **anggaran aman kita sekitar 10⁸ operasi dasar**.
+
+Sebuah algoritma adalah jumlah operasi dasar sebagai fungsi ukuran input *n*. Big-O hanya menyimpan **laju pertumbuhan** fungsi itu, karena yang menentukan "kena TLE atau tidak" saat *n* besar adalah bentuk kurvanya, bukan konstanta: *n* log₂ *n* dengan konstanta 100 tetap menang atas *n*² begitu *n* cukup besar.
+
+Sekarang constraint soal bisa dibaca terbalik. Untuk *n* = 10⁵: *n*² = 10¹⁰, yaitu 100 kali anggaran, mustahil. *n* log₂ *n* ≈ 1,7 · 10⁶, muat dengan lega. Jadi **batas *n* menentukan kompleksitas maksimum, dan kompleksitas maksimum menentukan keluarga teknik yang layak**. Itulah kenapa lesson ini ada di awal.
+
 {/* 2 */}
 
 ## 2. Visualisasi

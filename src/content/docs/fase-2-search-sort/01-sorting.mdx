@@ -60,6 +60,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import SortingViz from '../../../components/viz/SortingViz.tsx';
 
 {/* 1 */}
 
@@ -127,15 +128,26 @@ sort bertingkat (urutkan berdasarkan kriteria kedua dulu, lalu kriteria pertama)
 Sort bawaan: Python memakai **Timsort** (stabil, O(n log n), cepat untuk data yang sebagian sudah
 terurut). JavaScript/TypeScript: `Array.prototype.sort` stabil sejak ES2019 dan di V8 juga memakai Timsort.
 
+### Dari first principles
+
+Berapa perbandingan minimum untuk mengurutkan *n* elemen hanya dengan perbandingan? Ada *n*! urutan yang mungkin, dan tiap perbandingan menjawab satu pertanyaan ya/tidak, yaitu paling banyak 1 bit informasi. Maka dibutuhkan minimal log₂(*n*!) ≈ *n* log₂ *n* − 1,44*n* perbandingan: **batas bawah Ω(*n* log *n*) untuk semua sort berbasis perbandingan**.
+
+Insertion sort menukar tetangga, dan satu tukar tetangga hanya menghapus **satu inversi**. Input bisa punya hingga *n*(*n*−1)/2 inversi, jadi biayanya O(*n*²) pada kasus buruk. Merge sort mencapai batas bawah karena penggabungan memanfaatkan fakta bahwa dua bagian sudah terurut: cukup membandingkan dua kepala, dan satu perbandingan menempatkan satu elemen keluaran.
+
+Counting sort "melanggar" batas itu karena tidak membandingkan sama sekali: ia memakai nilai elemen sebagai indeks array. Syaratnya, rentang nilai kecil.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini memakai diagram dan tabel penelusuran, bukan visualizer interaktif. Penggabungan dua daftar
-terurut adalah inti merge sort dan hitung inversi; tabel langkah demi langkahnya ada di
-[Contoh dibedah](#7-contoh-dibedah-hitung-inversi).
+Tekan ▶ pada tiap algoritma dan perhatikan **angka perbandingan** di bawah batang. Itu biaya nyata, bukan
+perkiraan. Coba preset **Terbalik** dan **Sudah terurut** untuk melihat kapan insertion sort dan quick sort
+berubah dari cepat menjadi lambat. Nyalakan "Tebak dulu" di Detail untuk menebak keputusan tiap perbandingan.
 
-Bentuk pohon pemecahan merge sort untuk `[5, 2, 3, 1]`:
+<SortingViz client:visible />
+
+Bentuk pohon pemecahan merge sort untuk `[5, 2, 3, 1]` (versi statis dari yang kamu lihat di atas):
+
 
 ```text
             [5, 2, 3, 1]

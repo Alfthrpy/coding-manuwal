@@ -60,6 +60,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import NQueensViz from '../../../components/viz/NQueensViz.tsx';
 
 {/* 1 */}
 
@@ -113,11 +114,25 @@ Mencari **banyak kata** di satu grid dengan Word Search berulang terlalu lambat.
 
 Hasilnya: satu penelusuran grid melayani semua kata sekaligus, dan trie memangkas awalan mustahil.
 
+### Dari first principles
+
+**Pruning** berarti membuktikan lebih awal bahwa seluruh subpohon tidak berisi solusi. Satu pengecekan O(1) pada simpul di kedalaman *d* membuang semua daun di bawahnya, yaitu sekitar *b*^(*n*−*d*) kandidat. Semakin dangkal pemangkasan terjadi, semakin besar penghematannya.
+
+Dua konsekuensi: **urutan keputusan penting** (periksa batasan yang paling ketat lebih dulu), dan **state yang murah dicek** memberi faktor besar (set kolom dan diagonal, atau bitmask, bukan memindai papan).
+
+Pada N-Queens, satu ratu per baris sudah menghapus pelanggaran baris; tinggal kolom dan dua diagonal. Penempatan buta untuk *n* = 8 ada 8⁸ = 16.777.216; dengan pruning, seluruh 92 solusi ditemukan hanya dengan sekitar 2.000 panggilan. Visualisasi di bawah menghitung selisihnya untuk papan kecil.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini memakai diagram dan tabel penelusuran, bukan visualizer interaktif. Satu dari dua solusi
+Satu ratu per baris. Perhatikan sel `✕` (konflik, cabang dipangkas) dan saat ratu dilepas (backtrack). Bandingkan penghitung *percobaan* dengan *tanpa pruning* di bawah papan.
+
+<NQueensViz client:visible />
+
+*Versi tabel, untuk ditelusuri dengan tangan:*
+
+Satu dari dua solusi
 N-Queens untuk n = 4 (`Q` = ratu, `.` = kosong):
 
 ```text

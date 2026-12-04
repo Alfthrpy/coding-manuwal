@@ -48,6 +48,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import EuclidViz from '../../../components/viz/EuclidViz.tsx';
 
 {/* 1 */}
 
@@ -60,11 +61,19 @@ besar menjadi terkendali dan memangkas loop menjadi rumus. Lesson ini mengumpulk
 deret*, tanpa mensimulasikan satu per satu. Dan di TypeScript, kamu juga perlu tahu kapan angka berhenti
 akurat.
 
+### Dari first principles
+
+Integer di mesin punya lebar tetap (32 atau 64 bit), jadi aritmetika sebenarnya aritmetika modulo 2ʷ. Soal CP meminta hasil modulo 10⁹ + 7 supaya muat di lebar itu. Sifat (*a* + *b*) mod *m* = ((*a* mod *m*) + (*b* mod *m*)) mod *m* berlaku untuk +, −, ×, karena modulo memetakan bilangan bulat ke "jam" berukuran *m* dengan operasi yang tetap konsisten. **Pembagian tidak termasuk**: ia butuh invers modular.
+
+Untuk gcd: setiap pembagi persekutuan *a* dan *b* juga membagi *a* mod *b*, karena *a* mod *b* = *a* − *k* · *b*, dan sebaliknya. Jadi himpunan pembagi persekutuan (*a*, *b*) sama persis dengan (*b*, *a* mod *b*): soal mengecil tanpa kehilangan jawaban. Sisanya turun setidaknya setengah setiap dua langkah, sehingga langkahnya O(log min(*a*, *b*)).
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini tidak punya visualizer. Angka-angka kecil di tabel bagian 4 bisa kamu cek dengan tangan.
+Algoritma Euclid mengecilkan soal tanpa mengubah jawabannya. Tekan ▶ dan perhatikan bahwa `b` selalu berganti jadi sisa bagi yang lebih kecil. Coba preset "Fibonacci (terburuk)" untuk melihat kasus langkah terbanyak.
+
+<EuclidViz client:visible />
 
 {/* 3 */}
 

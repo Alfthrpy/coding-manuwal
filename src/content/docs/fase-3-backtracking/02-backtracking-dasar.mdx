@@ -138,6 +138,14 @@ Backtracking eksponensial. Aturan kasarnya:
 
 Kalau constraint soal n sampai 10⁵, ini bukan backtracking. Lihat apakah ada greedy atau DP.
 
+### Dari first principles
+
+Banyak soal meminta "semua susunan yang memenuhi syarat". Himpunan kandidat bisa dimodelkan sebagai **pohon keputusan**: tiap tingkat satu keputusan, tiap daun satu susunan lengkap.
+
+Backtracking adalah DFS pada pohon itu dengan **satu keadaan bersama** yang diubah (*choose*) lalu dikembalikan (*unchoose*). Mengembalikan keadaan lebih murah daripada menyalinnya di setiap simpul.
+
+Jumlah daun menjadi **batas bawah biaya** bila yang diminta semua susunan: subsets 2ⁿ, permutasi *n*!. Tidak ada trik yang mengalahkan batas itu; backtracking hanya layak untuk *n* kecil (kira-kira *n* ≤ 20 untuk 2ⁿ, *n* ≤ 10 untuk *n*!). Pruning di lesson berikutnya tidak mengubah kasus terburuk, tetapi membuang cabang yang terbukti sia-sia.
+
 {/* 2 */}
 
 ## 2. Visualisasi

@@ -65,6 +65,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import PrefixSumViz from '../../../components/viz/PrefixSumViz.tsx';
 
 {/* 1 */}
 
@@ -94,11 +95,27 @@ Ada dua perluasan penting:
 1. **Prefix sum + hash map** untuk menghitung subarray dengan jumlah tertentu, termasuk saat angka negatif (sliding window tidak bisa).
 2. **Difference array**, kebalikan prefix sum, untuk **update rentang** dalam O(1) per update.
 
+### Dari first principles
+
+Pada array statis dengan banyak query jumlah rentang, menjumlah ulang tiap rentang mengulang pekerjaan yang sama. Aljabar menyelesaikannya: dengan *S*(*k*) = jumlah *k* elemen pertama,
+
+**sum(*l*..*r*) = *S*(*r*+1) − *S*(*l*)**
+
+Hitung *S* sekali (O(*n*)); tiap query tinggal satu pengurangan, O(1). Intinya: pengurangan adalah **invers** dari penjumlahan, sehingga "jumlah suatu rentang" bisa dinyatakan sebagai selisih dua "jumlah awalan".
+
+Syaratnya operasi harus punya invers. Berlaku untuk jumlah dan XOR; **tidak** berlaku untuk maks atau min (tidak ada cara "mengurangi" maksimum), yang butuh struktur lain di Fase 8. Pada 2D, prinsipnya sama, hanya dua dimensi: inklusi–eksklusi pada empat sudut.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini memakai tabel langkah. Prefix dari `nums = [-2, 0, 3, -5, 2, -1]`:
+Tiga bentuk: **1D** (bangun `P`, lalu satu pengurangan per query), **2D** (empat sudut dengan tanda + - - +), dan **Subarray Sum = K** (prefix + hash map). Pada 2D, tekan ▶ sampai query dan perhatikan sel mana saja yang dibaca.
+
+<PrefixSumViz client:visible />
+
+*Versi tabel, untuk ditelusuri dengan tangan:*
+
+Prefix dari `nums = [-2, 0, 3, -5, 2, -1]`:
 
 | indeks `i` | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
 | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -60,6 +60,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import ComparatorViz from '../../../components/viz/ComparatorViz.tsx';
 
 {/* 1 */}
 
@@ -122,11 +123,25 @@ campuran untuk string (`reverse=True` hanya bisa membalik seluruhnya).
 **Gagasan inti:** mengurutkan memaksa data "mengatakan" urutannya, jadi banyak kemungkinan yang
 tadinya harus dicek satu per satu bisa dibuang sekaligus.
 
+### Dari first principles
+
+Sort hanya butuh satu hal: **tatanan total** di antara elemen, yaitu antisimetri, transitif, dan setiap pasangan bisa dibandingkan. Pembanding apa pun yang memenuhi syarat itu sah. Bila tidak transitif (a < b, b < c, tetapi c < a), hasil sort tidak terdefinisi.
+
+Pada Largest Number kita ingin urutan yang memaksimalkan hasil gabungan string. Menukar dua tetangga *x*, *y* hanya mengubah *x*+*y* menjadi *y*+*x*, jadi urutan optimal harus optimal untuk setiap pasangan bertetangga. Aturan "*x*+*y* > *y*+*x*" ternyata transitif, sehingga optimum lokal pasangan menjadi optimum global.
+
+Pada coordinate compression, yang dipakai hanya **urutan relatif**, bukan nilainya. Jadi nilai boleh diganti peringkatnya tanpa mengubah jawaban, dan rentangnya menyusut dari 10⁹ menjadi paling banyak *n*.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini memakai tabel, bukan visualizer interaktif. Contoh: `freq` dan hasil key tuple untuk
+Dua contoh. **Largest Number**: sort memakai aturan antar-PASANGAN `a+b > b+a`; perhatikan hasilnya berbeda dari urut menurun biasa. **Coordinate compression**: nilai raksasa menjadi peringkat kecil dengan urutan relatif yang sama.
+
+<ComparatorViz client:visible />
+
+*Versi tabel, untuk ditelusuri dengan tangan:*
+
+Contoh: `freq` dan hasil key tuple untuk
 `[2, 3, 1, 3, 2]` pada aturan "frekuensi naik, seri nilai turun":
 
 | Nilai | Frekuensi | Key `(freq, -nilai)` |

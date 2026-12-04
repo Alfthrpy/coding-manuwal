@@ -71,6 +71,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import HashingViz from '../../../components/viz/HashingViz.tsx';
 
 {/* 1 */}
 
@@ -107,11 +108,25 @@ pencarian di dalam loop tidak perlu loop lagi.
 **Invariant** pada complement lookup: sebelum memproses indeks `j`, map berisi semua elemen di `[0, j)`.
 Jadi kalau pasangan `nums[j]` ada di sana, pasti ketemu, dan tidak mungkin elemen yang sama dipakai dua kali.
 
+### Dari first principles
+
+Tujuan: menjawab "apakah *x* ada?" tanpa memeriksa semuanya. Array sudah punya trik: ia menjawab "apa isi indeks *i*?" dalam O(1) karena alamatnya dihitung. Maka ubah **kunci apa pun menjadi indeks**: fungsi hash *h*(kunci) ∈ [0, *m*).
+
+Ruang kunci jauh lebih besar dari *m*, jadi dua kunci berbeda pasti ada yang bertabrakan (prinsip lubang merpati). Tabrakan ditampung: di rantai pada bucket yang sama (visualisasi di bawah), atau dengan mencari slot kosong berikutnya. Jika *h* menyebar rata dan jumlah elemen dijaga sebanding dengan *m* (tabel membesar saat terlalu penuh), **panjang rantai rata-rata O(1)**.
+
+Perhatikan kata "rata-rata": O(1) pada hash table adalah *expected*, bukan jaminan terburuk. Kunci yang sengaja dibuat bertabrakan menurunkannya menjadi O(*n*).
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini memakai tabel langkah. Telusuri Two Sum pada `[3, 2, 4]` dengan target 6:
+Dua pandangan. **Hash table dari nol**: fungsi hash mengubah kunci jadi nomor bucket, jadi mencari cukup meloncat ke satu bucket; coba preset *Anagram* untuk memaksa tabrakan. **Two Sum dengan map**: lihat map terisi selagi array dipindai.
+
+<HashingViz client:visible />
+
+*Versi tabel, untuk ditelusuri dengan tangan:*
+
+Telusuri Two Sum pada `[3, 2, 4]` dengan target 6:
 
 | `j` | `x` | dicari (`target - x`) | isi map sebelum | hasil |
 | --- | --- | --- | --- | --- |

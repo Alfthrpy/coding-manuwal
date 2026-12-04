@@ -95,3 +95,28 @@ export type GraphEdge = {
   mark?: 'cek' | 'path';
 };
 export type GraphData = { nodes: GraphNode[]; edges: GraphEdge[]; ariaLabel?: string };
+
+// ---- Data view tambahan (batang dan linked list) ----
+
+export type Bar = { v: number; status?: Status };
+export type BarsData = {
+  bars: Bar[];
+  /** nama penanda -> indeks batang (ditulis di bawah batang) */
+  pointers?: Record<string, number>;
+  /** rentang yang sedang dikerjakan [dari, sampai] inklusif, digambar sebagai pita di bawah */
+  range?: [number, number] | null;
+  /** buffer sementara (mis. hasil merge) ditampilkan sebagai baris kecil di bawah */
+  aux?: (number | null)[];
+  auxLabel?: string;
+};
+
+export type ListNodeData = { v: string | number; status?: Status };
+export type ListData = {
+  nodes: ListNodeData[];
+  /** next[i] = indeks node tujuan panah dari node i; null/n = menuju null */
+  next: (number | null)[];
+  /** nama pointer -> indeks node; null = menunjuk ke null (kotak ∅ di kanan) */
+  pointers: Record<string, number | null>;
+  /** node yang tak terhubung lagi dari head (mis. sudah dipindah ke list hasil) digambar redup */
+  ariaLabel?: string;
+};

@@ -82,6 +82,14 @@ sedang dikerjakan. Tiap elemen menyimpan variabel lokal dan titik lanjutnya.
    bagaimana aku menyusun jawaban masalah ini darinya?
 3. Berapa kali dan sedalam apa fungsi ini akan dipanggil?
 
+### Dari first principles
+
+Komputer tidak mengenal rekursi; yang ada hanya memori dan instruksi. Pemanggilan fungsi diwujudkan dengan **call stack**: tiap pemanggilan mendorong sebuah *frame* (parameter, variabel lokal, alamat kembali) dan `return` membuangnya. Rekursi hanyalah fungsi yang memanggil dirinya sendiri, jadi frame-frame bertumpuk sedalam rantai pemanggilan.
+
+Dua akibat yang bisa dihitung. **Memori** = kedalaman maksimum rekursi (dan itu sebabnya ada batas kedalaman). **Waktu** = jumlah pemanggilan = jumlah simpul pada pohon rekursi, dikali kerja per simpul.
+
+Fibonacci naif punya sekitar φⁿ simpul karena subproblem yang sama dihitung berulang. Memoization memotong pohon itu: tiap subproblem unik dihitung sekali, sehingga waktu = (jumlah *state* berbeda) × (kerja per *state*). Rumus ini dipakai ulang di seluruh Fase 7 (DP).
+
 {/* 2 */}
 
 ## 2. Visualisasi

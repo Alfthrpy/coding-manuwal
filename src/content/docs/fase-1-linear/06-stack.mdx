@@ -83,6 +83,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import StackViz from '../../../components/viz/StackViz.tsx';
 
 {/* 1 */}
 
@@ -114,11 +115,25 @@ atas adalah pembuka terdekat yang belum ditutup. Kalau tidak cocok, tidak ada ca
 Stack juga ada di balik rekursi: **call stack** (lihat f0-05) adalah stack dari fungsi-fungsi yang sedang berjalan.
 Karena itu stack eksplisit bisa menggantikan rekursi, berguna saat kedalaman rekursi terlalu besar.
 
+### Dari first principles
+
+Sebagian masalah punya struktur bersarang: **hal yang terakhir dibuka harus diselesaikan pertama**. Itu persis sifat LIFO. Mesin sudah melakukannya lewat call stack; stack eksplisit hanya berarti kita mengelola sendiri "daftar pekerjaan yang tertunda".
+
+Invariant yang berguna: isi stack = pekerjaan yang sudah dimulai tetapi belum selesai, dari yang tertua (dasar) sampai yang termuda (puncak). Hanya puncak yang boleh terlibat berikutnya, karena hanya itu yang paling baru dibuka. Itulah alasan kurung penutup cukup dicocokkan dengan puncak.
+
+*Min stack* memperlihatkan trik umum: simpan di tiap level sebuah **ringkasan "dari dasar sampai level ini"**. Saat sebuah level dibuang, ringkasan level di bawahnya sudah benar, tanpa menghitung ulang.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini memakai tabel langkah. Validasi `"{[()]}"` dan `"{[(])}"`:
+Tiga kasus stack. Perhatikan **top** pada tiap langkah, dan dalam mode *Validasi kurung* coba preset "Salah urutan" untuk melihat tepat di mana ketidakcocokan terdeteksi.
+
+<StackViz client:visible />
+
+*Versi tabel, untuk ditelusuri dengan tangan:*
+
+Validasi `"{[()]}"` dan `"{[(])}"`:
 
 | Karakter | Aksi | Isi stack (bawah → atas) | Hasil |
 | --- | --- | --- | --- |
