@@ -1,6 +1,71 @@
 ---
 title: Mulai di sini
-description: Cara belajar di DSA Dojo.
+description: Cara belajar di DSA Dojo, urutan lesson, aturan saat buntu, dan cara memakai situs ini.
 ---
 
-Halaman ini akan berisi urutan belajar, aturan 30–45 menit buntu, dan cara memakai situs. (Sesi 05)
+DSA Dojo membawamu dari dasar sampai bisa mengerjakan soal Hard di LeetCode dan HackerRank. Semua kode
+tersedia dalam **Python** dan **TypeScript**, dan setiap template di situs ini sudah punya test.
+
+## Urutan belajar
+
+Ikuti fase berurutan. Tiap fase memakai alat dari fase sebelumnya.
+
+1. **Fase 0, Fondasi.** Big-O, bahasa yang kamu pakai, input/output, rekursi, matematika dasar.
+   Mulai dari [Big-O & Membaca Constraint](/fase-0-fondasi/01-big-o-constraint/).
+2. **Fase 1, Struktur linear.** Array, hashing, two pointers, sliding window, stack, queue, linked list.
+3. **Fase 2 dan seterusnya.** Searching dan sorting, backtracking, tree, graph, greedy, dynamic
+   programming, topik lanjutan, lalu strategi menghadapi soal Hard.
+
+Pilih **satu bahasa** untuk belajar (Python atau TypeScript) dan tetap di situ sampai Fase 3. Tab bahasa
+di tiap lesson tersinkron: pilihanmu di satu lesson berlaku di lesson lain. Membaca versi bahasa
+satunya tetap berguna untuk soal yang meminta bahasa tertentu.
+
+## Cara mengerjakan satu lesson
+
+Tiap lesson punya urutan yang sama:
+
+1. **Intuisi.** Baca pelan. Pahami *invariant*, yaitu kondisi yang selalu benar selama algoritma berjalan.
+2. **Visualisasi.** Jalankan langkah demi langkah. Aktifkan **Tebak dulu** di panel Detail untuk menebak
+   langkah berikutnya sebelum dilihat.
+3. **Sinyal di soal.** Pelajari ciri-ciri soal yang cocok, dan juga ciri yang *bukan*.
+4. **Template.** Ketik ulang sendiri, jangan hanya menyalin. Jalankan dengan beberapa input.
+5. **Jebakan.** Daftar kesalahan yang sering terjadi. Cek daftar ini setiap kali solusimu salah.
+6. **Contoh dibedah.** Dari brute force ke solusi optimal, langkah demi langkah.
+7. **Latihan.** Kerjakan soal dari yang termudah. Centang soal yang sudah kamu selesaikan sendiri.
+
+Kalau soal masih salah di sebuah test, jalankan template dengan input kecil dan telusuri dengan tangan
+sebelum menambah kode.
+
+## Aturan 30–45 menit
+
+Saat buntu, jangan menatap soal selama berjam-jam. Pakai batas waktu:
+
+- **0–15 menit:** pahami soal. Tulis ulang dengan kata-katamu, coba contoh kecil dengan tangan, dan baca batas `n`.
+- **15–30 menit:** tulis solusi brute force dulu, lalu cari bottleneck-nya. Cocokkan dengan **Sinyal di soal**
+  dari lesson yang relevan.
+- **30–45 menit:** kalau masih buntu, buka petunjuk atau pembahasan. **Jangan berhenti di situ.**
+
+Setelah melihat pembahasan, tutup, lalu **tulis ulang solusinya sendiri tanpa melihat**. Besok, kerjakan
+lagi soal yang sama. Memahami penjelasan orang lain tidak sama dengan bisa menulisnya sendiri.
+
+## Mengulang supaya tidak lupa
+
+Ingatan pola menurun kalau tidak dipakai. Cara sederhana:
+
+- Kerjakan ulang soal yang kamu butuhkan petunjuk untuknya setelah **1 hari**, **1 minggu**, lalu **1 bulan**.
+- Tiap akhir pekan, ambil satu soal dari lesson lama, dan kerjakan tanpa melihat template.
+- Tulis satu kalimat per soal: *sinyal apa yang seharusnya kamu sadari*. Itu yang paling sering
+  terlupa, bukan kodenya.
+
+## Memakai situs ini
+
+- **Progres** (lesson selesai, soal yang dicentang) tersimpan di **browser kamu sendiri** (localStorage).
+  Tidak ada akun dan tidak ada data yang dikirim ke server. Konsekuensinya, progres tidak ikut pindah
+  ke perangkat lain, dan hilang kalau kamu menghapus data situs.
+- **Template kode** di situs sudah self-contained: bisa langsung ditempel ke HackerRank atau LeetCode.
+  Kata `export` di snippet TypeScript sudah disembunyikan supaya siap salin.
+- **Toolkit** mengumpulkan struktur data siap pakai di satu halaman.
+- **Soal latihan** mengarah ke LeetCode dan HackerRank. Kami hanya menaut, tidak menyalin teks soalnya.
+  Kalau sebuah tautan mati, nama soalnya cukup untuk mencarinya sendiri.
+
+Siap? Buka [Fase 0](/fase-0-fondasi/) dan mulai dari lesson pertama.

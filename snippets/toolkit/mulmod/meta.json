@@ -1,0 +1,7 @@
+{
+  "name": "mulmod & modPow (aman BigInt)",
+  "description": "Perkalian modulo di TypeScript tanpa kehilangan presisi, plus pangkat modulo. Python tidak perlu: pakai pow(a, b, m).",
+  "complexity": "mulmod O(1); modPow O(log e)",
+  "lesson": "f0-03",
+  "files": { "ts": "mulmod.ts" }
+}

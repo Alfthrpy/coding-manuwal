@@ -1,0 +1,7 @@
+{
+  "name": "Fast I/O",
+  "description": "Baca seluruh input sekali, proses, lalu tulis output sekali. Pola dasar untuk soal gaya HackerRank.",
+  "complexity": "O(ukuran input)",
+  "lesson": "f0-02",
+  "files": { "py": "fast_io.py", "ts": "fast_io.ts" }
+}

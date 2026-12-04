@@ -1,0 +1,219 @@
+---
+title: 'Input/Output: HackerRank vs LeetCode'
+description: Dua gaya platform yang berbeda, dan cara membaca input atau mengubah contoh soal menjadi struktur data untuk debugging.
+sidebar:
+  order: 4
+lesson:
+  id: f0-04
+  phase: 0
+  level: dasar
+  minutes: 45
+  prereq: [f0-02, f0-03]
+  tags: [io, hackerrank, leetcode]
+signals:
+  - 'soal gaya HackerRank: ada format input (baris pertama n, lalu n angka) dan kamu harus mencetak hasil'
+  - 'soal gaya LeetCode: tanda tangan fungsi sudah ada dan kamu harus mengembalikan nilai'
+  - 'input berupa grid, banyak test case, atau banyak query'
+problems:
+  - title: Diagonal Difference
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/diagonal-difference/problem
+    difficulty: easy
+    note: 'membaca matriks persegi'
+    verified: false
+  - title: Staircase
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/staircase/problem
+    difficulty: easy
+    note: 'output berpola; gabungkan baris lalu cetak sekali'
+    verified: false
+  - title: Time Conversion
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/time-conversion/problem
+    difficulty: easy
+    note: 'parsing string; hati-hati jam 12'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Algoritmamu sama saja, tapi cara platform menyuapkan input dan mengambil jawaban berbeda.
+
+- **LeetCode**: kamu mengisi **badan fungsi** (atau method di `class Solution`). Argumen sudah berupa
+  struktur data siap pakai (array, string, `ListNode`, `TreeNode`). Hasil dikembalikan dengan `return`.
+  Kamu tidak membaca stdin dan tidak mencetak jawaban.
+- **HackerRank**: kamu menerima input lewat **stdin** (atau kerangka yang disediakan) dan menulis hasil ke
+  **stdout**. Format input dijelaskan di deskripsi soal.
+
+**Gagasan inti:** pisahkan *membaca dan mencetak* dari *logika algoritma*. Tulis logika sebagai fungsi murni
+(data masuk, jawaban keluar). Lalu bungkus dengan pembaca untuk HackerRank atau biarkan telanjang untuk
+LeetCode. Fungsi murni juga mudah diuji.
+
+Dua kebiasaan yang menyelamatkan waktu:
+
+1. **Baca semua input sekaligus**, lalu pecah jadi token. Tidak perlu memikirkan baris per baris.
+2. **Kumpulkan output**, gabungkan sekali (`"\n".join(...)` atau `out.join('\n')`), cetak sekali.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini tidak punya visualizer. Setiap template di bagian 4 berisi contoh format input di komentarnya.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- "baris pertama berisi bilangan bulat n, baris berikutnya berisi n bilangan": pakai pembaca token
+- "baris pertama berisi R dan C, lalu R baris": pakai pembaca grid
+- "q query, tiap query berisi tipe dan dua argumen": pakai pembaca query
+- contoh LeetCode seperti `[1,null,2,3]`: itu format level-order untuk pohon, dan kamu perlu mengubahnya kalau mau debugging lokal
+
+<Fragment slot="no">
+
+- LeetCode yang memintamu `return`: jangan `print` hasilnya, dan jangan membaca stdin
+- HackerRank yang sudah memberi fungsi untuk diisi: ikuti tanda tangannya, jangan mengubah pembaca bawaannya tanpa alasan
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Pembaca token
+
+Satu fungsi `next_token()` menggantikan semua pola baca baris per baris.
+
+<CodeTabs src="f0/io/read_all_tokens" />
+
+Contoh pemakaian di HackerRank (Python): `next_token = make_reader(sys.stdin.read())`, lalu
+`n = int(next_token())`, lalu `nums = [int(next_token()) for _ in range(n)]`.
+
+### Grid
+
+Format yang umum: `R C`, lalu `R` baris berisi `C` angka. Untuk grid *karakter* (labirin `#` dan `.`),
+baris biasanya tanpa spasi, sehingga satu baris = satu string.
+
+<CodeTabs src="f0/io/read_grid" />
+
+### Banyak query
+
+<CodeTabs src="f0/io/read_queries" />
+
+### Format pohon LeetCode untuk debugging lokal
+
+Contoh seperti `root = [1,null,2,3]` adalah pohon dalam urutan level, `null` berarti anak kosong.
+Di LeetCode kamu sudah menerima `TreeNode` jadi. Untuk mencoba solusi di komputermu sendiri, kamu perlu
+membangunnya sendiri:
+
+<CodeTabs src="f0/io/parse_leetcode_tree" />
+
+- Antrean berisi simpul yang anaknya belum diisi. Tiap simpul mengambil dua item berikutnya sebagai anak
+  kiri dan kanan.
+- `tree_to_list` adalah kebalikannya, supaya hasilmu bisa dicetak dalam format yang sama dengan
+  jawaban LeetCode.
+- Versi TS memakai indeks `head` alih-alih `shift()` (O(n) pada array besar).
+- Untuk linked list, formatnya lebih sederhana: `[1,2,3]` menjadi rantai `ListNode`. Pembantunya akan tersedia di
+  toolkit lewat lesson Linked List (f1-09).
+
+### Output
+
+| Tujuan | Python | TypeScript |
+| --- | --- | --- |
+| Satu angka | `print(x)` | `console.log(x)` |
+| Banyak angka sebaris | `print(*arr)` | `console.log(arr.join(' '))` |
+| Banyak baris | `print("\n".join(map(str, rows)))` | `console.log(rows.join('\n'))` |
+| Banyak output di loop besar | kumpulkan di list `out`, cetak sekali | kumpulkan di array `out`, cetak sekali |
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Pembaca token',
+      waktu: 'O(ukuran input)',
+      memori: 'O(ukuran input)',
+      kenapa: 'input dipecah sekali jadi list token',
+    },
+    {
+      kasus: 'Pembaca grid R × C',
+      waktu: 'O(R · C)',
+      memori: 'O(R · C)',
+      kenapa: 'tiap sel dibaca sekali',
+    },
+    {
+      kasus: 'parse_leetcode_tree',
+      waktu: 'O(n)',
+      memori: 'O(n)',
+      kenapa: 'tiap simpul masuk dan keluar antrean sekali',
+    },
+    {
+      kasus: 'Mencetak per baris dalam loop',
+      waktu: 'O(n) panggilan I/O',
+      memori: 'O(1)',
+      kenapa: 'tiap `print` atau `console.log` memanggil sistem; untuk n besar jauh lebih lambat daripada satu kali join',
+    },
+  ]}
+/>
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. **`print` di soal LeetCode.** Output tidak dipakai sebagai jawaban dan bisa menambah waktu. Gunakan `return`.
+2. **Mengubah argumen input** padahal soal tidak mengizinkan, atau memodifikasi input yang kamu pakai lagi sesudahnya. Salin dulu bila perlu.
+3. **Spasi dan baris kosong di akhir output.** HackerRank biasanya toleran terhadap newline terakhir, tapi spasi di akhir baris bisa dihitung salah di soal tertentu. Gabungkan dengan `join` supaya tidak ada pemisah berlebih.
+4. **Format indeks.** Beberapa soal HackerRank memberi indeks mulai dari 1, sedangkan array dimulai dari 0.
+5. **Input dengan `\r\n`** (Windows). Memecah dengan `split()` tanpa argumen di Python, atau `/\s+/` di JavaScript, menangani keduanya. Memecah dengan `'\n'` meninggalkan `\r` di akhir token.
+6. **Satu test case vs banyak.** Banyak soal HackerRank punya `t` test case di baris pertama. Kalau lupa loop `t` kali, jawabanmu hanya benar untuk satu kasus.
+7. **Menyalin hasil kerja lokal ke LeetCode** lengkap dengan `main`, `print`, atau definisi `TreeNode` buatanmu sendiri. Definisi sudah disediakan di sana, dan menimpanya bisa menyebabkan error.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Staircase
+
+Cetak tangga setinggi `n` dengan simbol `#`, rata kanan. Untuk `n = 4`:
+
+```text
+   #
+  ##
+ ###
+####
+```
+
+1. **Brute force.** Untuk tiap baris `i`, cetak `n - i` spasi lalu `i` tanda `#`, dengan satu `print` per
+   baris. Itu benar, dan untuk n kecil cukup.
+2. **Bottleneck.** Tidak ada pada n kecil. Pada n besar, memanggil `print` berkali-kali adalah bagian
+   paling lambat.
+3. **Optimal.** Bangun semua baris sebagai string di list, `join` dengan `\n`, cetak sekali.
+
+Garis besar tanpa menulis solusi lengkap: baris ke-`i` (dari 1) adalah `' ' * (n - i) + '#' * i`. Kumpulkan
+untuk `i` dari 1 sampai `n`, lalu satu kali `print("\n".join(rows))`.
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />
