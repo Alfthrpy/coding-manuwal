@@ -41,6 +41,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import TokenReaderViz from '../../../components/viz/TokenReaderViz.tsx';
 
 {/* 1 */}
 
@@ -63,11 +64,21 @@ Dua kebiasaan yang menyelamatkan waktu:
 1. **Baca semua input sekaligus**, lalu pecah jadi token. Tidak perlu memikirkan baris per baris.
 2. **Kumpulkan output**, gabungkan sekali (`"\n".join(...)` atau `out.join('\n')`), cetak sekali.
 
+### Dari first principles
+
+Program berhubungan dengan dunia luar lewat aliran byte: stdin masuk, stdout keluar. Setiap pemanggilan baca per baris (`input()`) punya overhead pemanggilan dan pemrosesan, yang terasa saat ada 2 · 10⁵ baris.
+
+Cara paling murah: **baca seluruh aliran sekali, pecah menjadi token, lalu konsumsi token dengan sebuah penunjuk**. Format soal sebenarnya adalah tata bahasa token sederhana ("*n*, lalu *n* angka, lalu *q* query"). Setelah dibaca sebagai aliran token, pemisah baris dan spasi tidak lagi penting; yang penting hanya urutan dan jumlah token yang dikonsumsi di tiap tahap.
+
+Output mengikuti prinsip yang sama: kumpulkan hasil di memori, gabung, tulis sekali. Banyak pemanggilan `print` kecil berarti banyak overhead pemanggilan yang bisa dihindari.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini tidak punya visualizer. Setiap template di bagian 4 berisi contoh format input di komentarnya.
+Input HackerRank hanyalah deretan token. Program membaca semuanya sekali, lalu **menggeser sebuah penunjuk `pos`**. Tekan ▶ untuk melihat penunjuk memakan token; pakai preset "Token kurang" dan "Token berlebih" untuk melihat apa yang terjadi saat format tidak cocok.
+
+<TokenReaderViz client:visible />
 
 {/* 3 */}
 

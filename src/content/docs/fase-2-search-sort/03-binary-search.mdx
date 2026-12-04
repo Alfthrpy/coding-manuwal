@@ -128,6 +128,14 @@ Dari keduanya: posisi sisip `target` adalah `lower_bound`; jumlah kemunculan `ta
 | `target = 4` | 3 | 3 | 0 |
 | `target = 9` | 5 | 5 | 0 |
 
+### Dari first principles
+
+Apa yang sebenarnya dibutuhkan binary search? Bukan "array terurut", melainkan **predikat monoton** *P*(*i*) berbentuk `False … False True … True`.
+
+Satu evaluasi *P*(mid) memberi tahu bagian mana dari ruang pencarian yang pasti tidak memuat batas False/True, sehingga **separuh ruang dibuang**. Setelah *k* evaluasi, ruang tinggal *n*/2ᵏ; berhenti saat ukuran 1, yaitu *k* = ⌈log₂ *n*⌉: 17 langkah untuk *n* = 10⁵, 30 untuk 10⁹.
+
+Invariant yang menjaga kebenaran: jawaban selalu berada di [lo, hi]. `lower_bound`, `upper_bound`, dan "cari titik putar" hanyalah pilihan predikat yang berbeda pada template yang sama.
+
 {/* 2 */}
 
 ## 2. Visualisasi

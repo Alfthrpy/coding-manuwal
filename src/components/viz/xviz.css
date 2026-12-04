@@ -1,0 +1,322 @@
+/* Gaya viz tambahan (batang, linked list, panel pendamping). Hanya token dari src/styles/tokens.css. */
+
+/* ---- Batang ---- */
+.xv-bars {
+  --xv-bar-h: 8.5rem;
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.xv-bars-row {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(1.1rem, 1fr));
+  gap: var(--cell-gap);
+  align-items: end;
+}
+.xv-bar-col {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  transition: opacity var(--dur-2) var(--ease);
+}
+.xv-bar-col[data-dim='true'] {
+  opacity: 0.45;
+}
+.xv-bar-val {
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+  line-height: 1;
+}
+.xv-bar-track {
+  height: var(--xv-bar-h);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+}
+.xv-bar {
+  width: 100%;
+  height: calc(var(--h) * (var(--xv-bar-h) - 1.4rem));
+  min-height: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-1) var(--r-1) 0 0;
+  background: var(--bg-3);
+  transition:
+    height var(--vz-glide, 380ms) var(--ease),
+    background-color var(--dur-2) var(--ease);
+}
+.xv-bar[data-status='kandidat'] {
+  background: var(--h1);
+  border-color: var(--h3);
+}
+.xv-bar[data-status='aktif'] {
+  background: var(--acc-tint);
+  border-color: var(--acc);
+  box-shadow: inset 0 0 0 2px var(--acc);
+}
+.xv-bar[data-status='banding'] {
+  background: var(--cmp-tint);
+  border: 2px dashed var(--cmp);
+}
+.xv-bar[data-status='buang'] {
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--line-strong) 0 1px,
+    transparent 1px 6px
+  );
+  opacity: 0.6;
+}
+.xv-bar[data-status='selesai'] {
+  background: var(--h4);
+  border-color: var(--h4);
+}
+.xv-bar-ptr {
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+  font-weight: 600;
+  color: var(--acc);
+  min-height: 1.1em;
+}
+.xv-aux {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+}
+.xv-aux-label {
+  color: var(--dim);
+}
+.xv-aux-row {
+  display: flex;
+  gap: var(--cell-gap);
+}
+.xv-aux-cell {
+  min-width: 1.6rem;
+  padding: 2px var(--s-1);
+  text-align: center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-1);
+  background: var(--bg-2);
+}
+.xv-aux-cell[data-empty='true'] {
+  color: var(--dim);
+  border-style: dashed;
+}
+
+/* ---- Linked list (SVG) ---- */
+.xv-list-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.xv-list {
+  display: block;
+  width: 100%;
+  min-width: 20rem;
+  height: auto;
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+.xv-link {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  fill: none;
+}
+.xv-arrowhead {
+  fill: var(--ink);
+}
+.xv-node rect {
+  fill: var(--bg-2);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  transition: fill var(--dur-2) var(--ease);
+}
+.xv-node text {
+  fill: var(--ink);
+}
+.xv-null rect {
+  stroke-dasharray: 3 3;
+  fill: none;
+}
+.xv-null text {
+  fill: var(--dim);
+}
+.xv-node[data-status='kandidat'] rect {
+  fill: var(--h1);
+  stroke: var(--h3);
+}
+.xv-node[data-status='kandidat'] text {
+  fill: var(--on-h1);
+}
+.xv-node[data-status='aktif'] rect {
+  fill: var(--acc-tint);
+  stroke: var(--acc);
+  stroke-width: 3;
+}
+.xv-node[data-status='banding'] rect {
+  fill: var(--cmp-tint);
+  stroke: var(--cmp);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 3;
+}
+.xv-node[data-status='buang'] {
+  opacity: 0.5;
+}
+.xv-node[data-status='buang'] rect {
+  stroke-dasharray: 3 3;
+}
+.xv-node[data-status='selesai'] rect {
+  fill: var(--h4);
+  stroke: var(--h4);
+}
+.xv-node[data-status='selesai'] text {
+  fill: var(--on-h4);
+  font-weight: 600;
+}
+.xv-ptr rect {
+  fill: var(--acc);
+}
+.xv-ptr text {
+  fill: var(--on-acc);
+  font-size: 12px;
+  font-weight: 700;
+}
+.xv-ptr line {
+  stroke: var(--acc);
+  stroke-width: 2;
+}
+
+/* ---- Panel pendamping dan kontrol ---- */
+.xv-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.xv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  align-items: flex-start;
+}
+.xv-grow {
+  flex: 1 1 16rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.xv-fixed {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.xv-label {
+  margin: 0;
+  color: var(--dim);
+  font-size: var(--fs-4);
+}
+.xv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+}
+.xv-chip {
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-1);
+  background: var(--bg-2);
+  color: var(--ink);
+}
+.xv-chip[data-hot='true'] {
+  border-color: var(--acc);
+  background: var(--acc-tint);
+  color: var(--ink);
+  font-weight: 600;
+}
+.xv-chip[data-hot='good'] {
+  border-color: var(--h3);
+  background: var(--h1);
+  color: var(--on-h1);
+  font-weight: 600;
+}
+.xv-chip[data-hot='bad'] {
+  border-style: dashed;
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.xv-eq {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--bg-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+  overflow-x: auto;
+}
+.xv-eq strong {
+  color: var(--acc);
+}
+.xv-modes,
+.xv-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.xv-counter {
+  display: inline-flex;
+  gap: var(--s-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+  color: var(--dim);
+}
+.xv-counter b {
+  color: var(--ink);
+}
+
+/* ---- Tabel kecil (hash bucket, tabel langkah) ---- */
+.xv-buckets {
+  display: grid;
+  gap: var(--s-1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-4);
+}
+.xv-bucket {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.xv-bucket-i {
+  width: 2rem;
+  text-align: right;
+  color: var(--dim);
+}
+.xv-bucket-slot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+  min-height: 2rem;
+  min-width: 8rem;
+  padding: 2px var(--s-1);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-1);
+  align-items: center;
+}
+.xv-bucket[data-hot='true'] .xv-bucket-slot {
+  border-color: var(--acc);
+  background: var(--acc-tint);
+}
+@media (max-width: 600px) {
+  .xv-bars {
+    --xv-bar-h: 6.5rem;
+  }
+}

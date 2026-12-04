@@ -83,6 +83,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import LinkedListViz from '../../../components/viz/LinkedListViz.tsx';
 
 {/* 1 */}
 
@@ -119,11 +120,25 @@ membuat kamu kehilangan bagian list.
 **Invariant** pada membalik list: `prev` adalah head dari bagian yang **sudah terbalik**, `curr` adalah head
 dari bagian yang **belum diproses**. Setiap iterasi memindahkan satu node dari yang belum diproses ke yang sudah terbalik.
 
+### Dari first principles
+
+Linked list menukar **akses acak O(1)** dengan **sisip/hapus O(1) di posisi yang sudah kita pegang**. Tiap node berisi nilai dan alamat node berikutnya, jadi elemen tidak perlu berdampingan di memori.
+
+Konsekuensinya: tidak ada indeks; satu-satunya jalan ke sisa list adalah mengikuti `next`. Itu alasan saat membalik list kita harus menyimpan `nxt` **sebelum** menimpa `cur.next`: kalau tidak, sisa list tak terjangkau lagi.
+
+Floyd bisa dibuktikan sederhana. Jika ada siklus sepanjang *c*, jarak antara `fast` dan `slow` di dalam siklus bertambah 1 tiap putaran (2 − 1). Ia melewati semua nilai modulo *c*, jadi pasti bernilai 0 suatu saat: mereka bertemu. Tanpa siklus, `fast` mencapai `null` lebih dulu. Memori tambahan O(1) karena hanya dua penunjuk.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini memakai tabel langkah. Membalik `1 → 2 → 3 → null` secara iteratif:
+Pilih *Balik list* untuk melihat tiga penunjuk (`prev`, `cur`, `nxt`) bekerja dan panah berbalik satu per satu. Pilih *Siklus (Floyd)* untuk melihat dua pelari bertemu; pakai "Tanpa siklus" untuk melihat `fast` jatuh ke `null`.
+
+<LinkedListViz client:visible />
+
+*Versi tabel, untuk ditelusuri dengan tangan:*
+
+Membalik `1 → 2 → 3 → null` secara iteratif:
 
 | Langkah | `prev` | `curr` | `nxt` | Aksi | Bagian terbalik | Bagian belum diproses |
 | --- | --- | --- | --- | --- | --- | --- |

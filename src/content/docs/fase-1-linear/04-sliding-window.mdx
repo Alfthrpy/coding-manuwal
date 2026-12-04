@@ -97,6 +97,14 @@ Kenapa menyusut itu aman? Kalau `[left, right]` tidak valid, maka `[left, right 
 (untuk aturan yang bersifat **monoton**, seperti "tidak ada duplikat" atau "paling banyak k jenis"):
 memperbesar window tidak pernah memperbaiki pelanggaran. Jadi satu-satunya jalan adalah membuang dari kiri.
 
+### Dari first principles
+
+Subarray kontigu [*l*, *r*] ada O(*n*²). Brute force menghitung ulang isi tiap jendela dari nol, padahal jendela yang bertetangga berbagi hampir semua isinya: [*l*, *r*+1] adalah [*l*, *r*] ditambah satu elemen, dan [*l*+1, *r*] adalah [*l*, *r*] dikurangi satu elemen.
+
+Jadi pelihara ringkasan (jumlah, peta frekuensi) **secara inkremental**: tambah saat *r* maju, kurangi saat *l* maju. Agar *l* dan *r* masing-masing hanya pernah maju (total ≤ 2*n* langkah), butuh **sifat monoton**: bila jendela valid, mengecilkannya tetap valid; bila tidak valid, memperbesarnya tetap tidak valid (untuk syarat "paling banyak").
+
+Sifat itu hilang pada soal jumlah dengan angka negatif: memperbesar jendela bisa membuat jumlah turun. Di situ sliding window gagal, dan prefix sum + hash map yang dipakai.
+
 {/* 2 */}
 
 ## 2. Visualisasi

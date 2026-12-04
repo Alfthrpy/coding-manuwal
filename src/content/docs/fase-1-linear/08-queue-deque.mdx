@@ -65,6 +65,8 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import DequeWindowViz from '../../../components/viz/DequeWindowViz.tsx';
+import StackViz from '../../../components/viz/StackViz.tsx';
 
 {/* 1 */}
 
@@ -101,11 +103,27 @@ selalu maksimum window.
 
 **Invariant:** indeks di deque naik dari depan ke belakang, nilainya menurun, semuanya berada di window saat ini.
 
+### Dari first principles
+
+Queue adalah FIFO. Representasi yang efisien memakai array dengan dua penunjuk, *head* dan *tail*: enqueue menaikkan *tail*, dequeue menaikkan *head*, **tanpa menggeser data**. Bandingkan dengan `list.pop(0)` yang menggeser semua elemen. Deque membolehkan keduanya di dua ujung.
+
+Sliding window maximum menunjukkan kekuatan deque. Kandidat maksimum jendela sekarang tidak perlu menyimpan *x* bila ada *y* yang datang **setelahnya** dengan *y* ≥ *x*: *y* bertahan di jendela lebih lama dan lebih besar, jadi *x* **didominasi** dan tak mungkin lagi jadi jawaban. Membuang yang didominasi menjaga deque menurun dari depan ke belakang, sehingga maksimum selalu di depan.
+
+Tiap indeks masuk deque sekali dan keluar paling banyak sekali: O(*n*) amortized.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini memakai tabel langkah. Maksimum window ukuran 3 pada `[1, 3, -1, -3, 5, 3, 6, 7]`
+Dua visualizer. **Sliding window maximum**: deque menyimpan kandidat maksimum dalam urutan menurun; perhatikan elemen yang dibuang dari belakang. **Queue dari dua stack**: perhatikan pemindahan massal dari `inbox` ke `outbox` yang membalik urutan.
+
+<DequeWindowViz client:visible />
+
+<StackViz modes={['twostacks']} client:visible />
+
+*Versi tabel, untuk ditelusuri dengan tangan:*
+
+Maksimum window ukuran 3 pada `[1, 3, -1, -3, 5, 3, 6, 7]`
 (deque menyimpan **indeks**; nilai di dalam kurung):
 
 | `i` | `x` | aksi di deque (depan → belakang) | isi deque | max window |

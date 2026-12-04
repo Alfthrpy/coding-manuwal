@@ -85,6 +85,14 @@ Kenapa aman? Misalkan `nums[left] + nums[right] < target`. Pasangan `nums[left]`
 di `[left + 1, right]` paling besar hasilnya `nums[left] + nums[right]`, yang sudah terlalu kecil.
 Jadi `left` tidak punya pasangan lagi dan boleh dibuang. Kasus terlalu besar simetris untuk `right`.
 
+### Dari first principles
+
+Pertanyaan dasarnya: kapan **satu perbandingan boleh membuang banyak kandidat sekaligus**?
+
+Ambil array terurut dan target *t*. Jika `a[L] + a[R] > t`, maka untuk semua *x* ≥ L berlaku `a[x] + a[R] ≥ a[L] + a[R] > t`. Jadi `a[R]` **tidak mungkin berpasangan dengan siapa pun** di sisa rentang, dan boleh dibuang seluruhnya. Satu perbandingan menghapus satu elemen dari *n* kandidat, bukan satu pasangan dari *n*²/2.
+
+Jumlah langkah paling banyak *n* − 1, jadi O(*n*). Teknik ini sah hanya bila ada **monotonisitas** (di sini: urutan) yang menjamin eliminasi itu aman. Tanpa itu, two pointers hanya terlihat benar.
+
 {/* 2 */}
 
 ## 2. Visualisasi

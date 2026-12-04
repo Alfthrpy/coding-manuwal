@@ -65,6 +65,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import ArrayMatrixViz from '../../../components/viz/ArrayMatrixViz.tsx';
 
 {/* 1 */}
 
@@ -99,11 +100,25 @@ String sebagian besar diperlakukan seperti array karakter. Bedanya, string di Py
 **immutable**: `s[0] = 'x'` tidak bisa. Untuk mengubahnya, ubah dulu jadi list/array karakter, kerjakan,
 lalu gabung lagi.
 
+### Dari first principles
+
+Array adalah **blok memori kontigu berisi elemen berukuran sama**. Alamat elemen ke-*i* = alamat dasar + *i* · ukuran, dihitung dengan satu perkalian dan satu penjumlahan. Itulah sebabnya akses O(1). Harganya: menyisipkan atau menghapus di tengah O(*n*), sebab elemen harus bergeser agar blok tetap kontigu.
+
+Matrix 2D di memori hanyalah array 1D dengan indeks *i* · kolom + *j* (baris demi baris). Maka iterasi per baris berjalan di alamat berurutan (ramah cache), sedangkan iterasi per kolom melompat-lompat.
+
+Teknik *in-place* memanfaatkan memori yang sudah ada dan hanya menukar isinya. Rotasi array lewat tiga kali *reverse* berhasil karena membalik adalah permutasi yang kebalikannya dirinya sendiri; komposisi "balik semua, lalu balik tiap blok" menghasilkan pergeseran siklik. Rotasi matrix 90° = transpose (tukar sumbu) lalu balik tiap baris, dua permutasi sederhana yang digabung.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini memakai diagram statis. Telusuri rotasi `[1, 2, 3, 4, 5, 6, 7]` ke kanan sebanyak `k = 3`:
+Tiga trik in-place, masing-masing satu tombol di atas visualizer. Pada rotasi array, perhatikan bahwa tidak ada array kedua. Pada matrix, perhatikan bahwa transpose saja belum cukup. Pada spiral, perhatikan empat batas yang menyempit.
+
+<ArrayMatrixViz client:visible />
+
+*Versi tabel, untuk ditelusuri dengan tangan:*
+
+Telusuri rotasi `[1, 2, 3, 4, 5, 6, 7]` ke kanan sebanyak `k = 3`:
 
 | Langkah | Isi array | Penjelasan |
 | --- | --- | --- |

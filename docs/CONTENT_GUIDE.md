@@ -46,3 +46,14 @@
 - Maksimal ~20 elemen agar terbaca di mobile. Sediakan preset input + input kustom tervalidasi.
 - Setiap frame punya `message` bahasa Indonesia yang menjelaskan *kenapa* langkah itu terjadi.
 - Penanda tidak hanya warna (pakai label L/R, ikon, atau teks).
+
+## First principles dan visualisasi wajib
+
+- Setiap lesson punya subbagian `### Dari first principles` di akhir Intuisi: mulai dari mesin atau batasan dasar
+  (anggaran operasi, memori kontigu, float 64-bit, batas bawah informasi), turunkan kenapa teknik itu perlu ada,
+  sebutkan syaratnya (monotonisitas, invers, tatanan total) dan kapan ia gagal.
+- Setiap konsep utama di lesson punya visualisasi interaktif (bukan hanya tabel markdown). Satu komponen boleh
+  punya beberapa mode (`ModeSwitch`) bila lesson memuat beberapa konsep. Kerangka: `Player` + view
+  (`ArrayView`, `BarsView`, `StackView`, `GridView`, `TableView`, `TreeView`, `GraphView`, `ListView`) +
+  `PresetForm` untuk input kustom. Logika di `src/viz/algos/*.ts` (fungsi murni, wajib di-test).
+- Tampilkan biaya nyata bila relevan (jumlah perbandingan, elemen berpindah, percobaan), bukan hanya klaim Big-O.

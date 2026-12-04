@@ -54,6 +54,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import DivideConquerViz from '../../../components/viz/DivideConquerViz.tsx';
 
 {/* 1 */}
 
@@ -147,11 +148,25 @@ cukup dibandingkan dengan beberapa tetangga (sekitar 7). Total O(n log n). Soaln
 HackerRank atau LeetCode, tetapi cara berpikirnya sama: pisah, selesaikan, lalu urus "pasangan yang
 menyeberang".
 
+### Dari first principles
+
+Jika soal berukuran *n* dapat dipecah menjadi *a* subsoal independen berukuran *n*/*b*, lalu digabung dengan kerja *f*(*n*), maka T(*n*) = *a* · T(*n*/*b*) + *f*(*n*).
+
+Gambar pohon rekursinya. Level ke-*k* punya *a*ᵏ simpul berukuran *n*/*b*ᵏ. Total kerja per level = *a*ᵏ · *f*(*n*/*b*ᵏ). Bila tiap level berkerja sama banyak (mis. *a* = *b* = 2, *f* = *n*), ada log_b *n* level, jadi O(*n* log *n*). Bila kerja per level menyusut geometris, akar yang mendominasi; bila membesar, daun yang mendominasi. Itulah master theorem tanpa menghafal: **gambar pohon, jumlahkan per level**.
+
+Pangkat cepat: *a* = 1 (satu subsoal), *b* = 2, *f* = O(1), jadi O(log *n*). Maximum subarray: *a* = *b* = 2, *f* = O(*n*) untuk kasus lintas tengah, jadi O(*n* log *n*).
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini memakai tabel penelusuran, bukan visualizer interaktif. Pohon rekursi untuk `fast_pow(2, 13)`:
+Dua contoh. **Maximum Subarray**: pohon rekursi tumbuh ke bawah (bagi), lalu jawaban dirakit ke atas (gabung); perhatikan kasus *lintas tengah*. **Pangkat cepat**: eksponen dibelah dua tiap turun, jadi hanya sekitar log n baris.
+
+<DivideConquerViz client:visible />
+
+*Versi tabel, untuk ditelusuri dengan tangan:*
+
+Pohon rekursi untuk `fast_pow(2, 13)`:
 
 | `n` | Memanggil | Setengah | Hasil `fast_pow(2, n)` |
 | --- | --- | --- | --- |

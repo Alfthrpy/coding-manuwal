@@ -66,6 +66,7 @@ import Signals from '../../../components/Signals.astro';
 import Pitfalls from '../../../components/Pitfalls.astro';
 import ProblemList from '../../../components/ProblemList.tsx';
 import LessonDone from '../../../components/LessonDone.tsx';
+import AnswerSpaceViz from '../../../components/viz/AnswerSpaceViz.tsx';
 
 {/* 1 */}
 
@@ -125,11 +126,25 @@ Bila jawabannya bukan bilangan bulat (akar kuadrat, waktu bertemu, panjang tali)
 `hi - lo < eps`: dengan `eps` terlalu kecil, selisih tak pernah mencapainya karena pembulatan float.
 Pakai **jumlah iterasi tetap**, misalnya 100. Rentang menyusut 2⁻¹⁰⁰ kali, melebihi presisi double.
 
+### Dari first principles
+
+Banyak soal optimasi berbunyi "minimalkan *X* sehingga layak". Mencari *X* langsung sulit, tetapi **menguji "apakah *X* cukup?"** sering mudah (serakah, O(*n*)).
+
+Jika *X* cukup maka *X* + 1 juga cukup, karena kelonggaran yang lebih besar tidak merugikan. Itu predikat monoton, dan binary search bisa dijalankan pada **ruang jawaban**, bukan pada array.
+
+Biaya totalnya: (log ukuran ruang jawaban) × (biaya satu uji). Langkah mental utamanya adalah mengubah **soal optimasi menjadi soal keputusan**: dari "berapa nilai terbaik?" menjadi "apakah nilai ini cukup?", yang jawabannya hanya ya atau tidak.
+
 {/* 2 */}
 
 ## 2. Visualisasi
 
-Lesson ini memakai tabel dan pelacakan langkah, bukan visualizer interaktif. Untuk menikmati
+Yang dibelah dua di sini bukan array, melainkan **ruang jawaban** (deretan sel teratas). Tiap putaran menguji satu kandidat `mid` dengan pembagian serakah (deretan sel kedua), lalu membuang setengah ruang. Aktifkan "Tebak dulu" untuk menebak apakah `mid` layak.
+
+<AnswerSpaceViz client:visible />
+
+*Versi tabel, untuk ditelusuri dengan tangan:*
+
+Untuk menikmati
 bentuk `False ... True`, lihat tabel Koko dengan piles `[3, 6, 7, 11]` dan `h = 8`:
 
 | Kecepatan | Jam yang dibutuhkan | Jam ≤ 8? |

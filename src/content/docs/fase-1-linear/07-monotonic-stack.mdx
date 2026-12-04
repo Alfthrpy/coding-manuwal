@@ -104,6 +104,16 @@ dan nilainya terurut menurun dari bawah ke atas. Semua indeks yang di-pop sudah 
 Kenapa **O(n)** walau ada `while` di dalam `for`? Setiap indeks di-push tepat satu kali dan di-pop paling
 banyak satu kali. Total pop tidak melebihi n, jadi total kerja O(n), bukan O(n²).
 
+### Dari first principles
+
+Untuk tiap elemen kita ingin elemen lebih besar pertama di sebelah kanannya. Brute force memindai ke kanan dari tiap *i*: O(*n*²).
+
+Balik sudut pandang. Pindai dari kiri ke kanan dan simpan elemen yang **masih menunggu** jawabannya. Saat *x* datang, semua elemen menunggu yang lebih kecil dari *x* terjawab sekaligus oleh *x*; yang lebih besar atau sama tetap menunggu.
+
+Agar yang terjawab selalu ada di puncak, isi stack harus tertata: nilai menunggu tidak naik dari dasar ke puncak. Alasannya, bila *x* tidak mengalahkan puncak, ia pasti tidak mengalahkan elemen di bawah puncak (yang lebih besar atau sama dengan puncak), jadi pemeriksaan boleh berhenti. Itulah "monotonik".
+
+Tiap elemen di-*push* sekali dan di-*pop* paling banyak sekali, sehingga totalnya O(*n*) walaupun ada `while` di dalam `for`.
+
 {/* 2 */}
 
 ## 2. Visualisasi
