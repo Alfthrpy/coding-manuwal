@@ -1,0 +1,311 @@
+---
+title: Binary Search on Answer
+description: Mencari nilai jawaban terbaik dengan binary search pada ruang jawaban, memakai fungsi feasible(x) yang monoton.
+sidebar:
+  order: 4
+lesson:
+  id: f2-04
+  phase: 2
+  level: menengah
+  minutes: 90
+  prereq: [f2-03]
+  tags: [binary-search, binary-search-on-answer, feasible, greedy, bilangan-real]
+signals:
+  - 'diminta meminimalkan nilai maksimum, atau memaksimalkan nilai minimum'
+  - 'diminta nilai terkecil/terbesar yang masih memenuhi suatu syarat (kecepatan, kapasitas, hari, jarak)'
+  - 'mengecek "apakah nilai x cukup?" jauh lebih mudah daripada mencari x terbaik langsung'
+  - 'jawaban berada di rentang bilangan besar (sampai 10^9 atau 10^18) dan bisa ditebak'
+problems:
+  - title: Koko Eating Bananas
+    platform: leetcode
+    url: https://leetcode.com/problems/koko-eating-bananas/
+    difficulty: medium
+    note: 'tebak kecepatan; jam = jumlah ceil(pile / kecepatan); minimalkan kecepatan'
+    verified: false
+  - title: Capacity To Ship Packages Within D Days
+    platform: leetcode
+    url: https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/
+    difficulty: medium
+    note: 'tebak kapasitas; urutan paket tidak boleh diubah; batas bawah = paket terberat'
+    verified: false
+  - title: Minimum Number of Days to Make m Bouquets
+    platform: leetcode
+    url: https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/
+    difficulty: medium
+    note: 'tebak hari; hitung berapa buket dari bunga yang sudah mekar; bila total bunga kurang, jawabannya -1'
+    verified: false
+  - title: Split Array Largest Sum
+    platform: leetcode
+    url: https://leetcode.com/problems/split-array-largest-sum/
+    difficulty: hard
+    note: 'template min_max_split; alternatifnya DP, tetapi binary search lebih sederhana'
+    verified: false
+  - title: Median of Two Sorted Arrays
+    platform: leetcode
+    url: https://leetcode.com/problems/median-of-two-sorted-arrays/
+    difficulty: hard
+    note: 'binary search pada posisi pemotongan array yang lebih pendek, bukan pada nilai'
+    verified: false
+  - title: Minimum Time Required
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/minimum-time-required/problem
+    difficulty: medium
+    note: 'tebak waktu T; mesin ke-i membuat T // hari[i] barang; cukup bila total >= target'
+    verified: false
+  - title: Making Candies
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/making-candies/problem
+    difficulty: hard
+    note: 'tebak jumlah pass; atau simulasikan strategi; hati-hati nilai yang sangat besar'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Di lesson sebelumnya kita mencari nilai di dalam array terurut. Sekarang idenya diperluas: array-nya
+tidak perlu ada. Yang terurut adalah **kemungkinan jawaban**.
+
+Contoh: Koko makan pisang. Ada beberapa tumpukan pisang, penjaga kembali dalam `h` jam, dan Koko
+ingin kecepatan makan (pisang per jam) **sekecil mungkin** agar semua habis tepat waktu. Mencari
+kecepatan terbaik langsung sulit. Tetapi menjawab "apakah kecepatan 4 cukup?" mudah: hitung total
+jam yang dibutuhkan, bandingkan dengan `h`.
+
+Dan ada pola yang menyelamatkan: kalau kecepatan 4 cukup, kecepatan 5, 6, 7, ... pasti cukup juga.
+Kalau kecepatan 3 tidak cukup, kecepatan 2 dan 1 pasti tidak cukup juga. Jadi jawabannya berbentuk:
+
+```text
+kecepatan: 1      2      3      4     5     6     7
+cukup?     False  False  False  True  True  True  True
+```
+
+Itu persis bentuk `False False False True True True` dari lesson sebelumnya, jadi kita bisa memakai
+**template yang sama**, hanya saja yang dicari bukan indeks array, melainkan nilai jawaban.
+
+### Resep
+
+1. **Tentukan ruang jawaban `[lo, hi]`.** `lo` = nilai terkecil yang masih masuk akal. `hi` = nilai yang
+   pasti cukup.
+2. **Tulis `feasible(x)`:** "apakah jawaban `x` memenuhi syarat soal?". Biasanya satu lintasan greedy O(n).
+3. **Pastikan monoton:** kalau `x` feasible, maka `x + 1` juga (untuk soal minimalkan).
+4. **Cari `x` terkecil yang feasible** dengan `first_true(lo, hi + 1, feasible)`.
+
+**Invariant:** semua nilai `< lo` pasti tidak feasible, dan semua nilai `> hi` pasti feasible.
+Jawabannya selalu berada di `[lo, hi]`.
+
+### Meminimalkan yang maksimum
+
+Kalimat seperti "bagi array jadi k bagian agar jumlah bagian **terbesar** sesedikit mungkin" adalah ciri
+khas pola ini. Tebak batas atas `cap` untuk jumlah tiap bagian; tanya "bisakah dibagi jadi paling banyak
+k bagian bila tiap bagian paling banyak `cap`?". Makin besar `cap`, makin mudah, jadi monoton.
+
+### Memaksimalkan yang minimum
+
+Arah sebaliknya, misalnya "tempatkan k kandang agar jarak **terdekat** antar kandang sebesar mungkin".
+Sekarang feasible makin sulit saat nilai naik: `True True True False False`. Trik yang paling aman
+adalah tetap memakai `first_true`, dengan predikat dibalik:
+
+```text
+x terbesar yang feasible  =  (x pertama yang TIDAK feasible) - 1
+```
+
+Dengan begitu kamu tidak perlu membuat template kedua dengan `lo = mid` yang rawan loop tak berujung.
+
+### Bilangan real
+
+Bila jawabannya bukan bilangan bulat (akar kuadrat, waktu bertemu, panjang tali), jangan loop sampai
+`hi - lo < eps`: dengan `eps` terlalu kecil, selisih tak pernah mencapainya karena pembulatan float.
+Pakai **jumlah iterasi tetap**, misalnya 100. Rentang menyusut 2⁻¹⁰⁰ kali, melebihi presisi double.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini memakai tabel dan pelacakan langkah, bukan visualizer interaktif. Untuk menikmati
+bentuk `False ... True`, lihat tabel Koko dengan piles `[3, 6, 7, 11]` dan `h = 8`:
+
+| Kecepatan | Jam yang dibutuhkan | Jam ≤ 8? |
+| --- | --- | --- |
+| 1 | 27 | False |
+| 2 | 15 | False |
+| 3 | 10 | False |
+| 4 | 8 | **True** |
+| 5 | 8 | True |
+| 6 | 6 | True |
+| 7 | 5 | True |
+
+Binary search pada ruang `[1, 11]` (11 = tumpukan terbesar, pasti cukup) hanya mencoba 4 nilai,
+tanpa pernah membangun tabel di atas secara utuh:
+
+| `lo` | `hi` | `mid` | Jam | Cukup? | Aksi |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 11 | 6 | 6 | ya | `hi = 6` |
+| 1 | 6 | 3 | 10 | tidak | `lo = 4` |
+| 4 | 6 | 5 | 8 | ya | `hi = 5` |
+| 4 | 5 | 4 | 8 | ya | `hi = 4` |
+
+Saat `lo == hi == 4`, jawabannya 4.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- kata kunci **meminimalkan nilai maksimum** atau **memaksimalkan nilai minimum**
+- "nilai terkecil/terbesar yang masih cukup": kecepatan, kapasitas, hari, jarak, waktu
+- mengecek satu nilai tebakan jauh lebih mudah daripada mencari nilai terbaiknya
+- jawaban di rentang besar (10⁹, 10¹⁸) yang tidak mungkin dicoba satu per satu
+
+<Fragment slot="no">
+
+- kamu mencari **indeks atau nilai di dalam array terurut**: itu binary search biasa (lesson sebelumnya)
+- `feasible` tidak monoton (ada nilai kecil yang feasible tetapi nilai di atasnya tidak): binary search salah
+- tiap pengecekan `feasible` sudah O(n²) atau lebih: total jadi terlalu lambat, cari cara lain
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+Semuanya adalah `first_true` dengan `feasible` yang berbeda-beda. Lihat lesson f2-03 untuk template dasarnya.
+
+### Minimalkan yang maksimum: Split Array Largest Sum
+
+Bagi `nums` (bilangan >= 0) jadi paling banyak `k` bagian kontigu; minimalkan jumlah bagian terbesar.
+
+<CodeTabs src="f2/binary_search_on_answer/min_max_split" />
+
+Baris kunci:
+
+- `lo = max(nums)`: kalau `cap` lebih kecil dari satu elemen, elemen itu tidak muat di bagian mana pun.
+  Mulai dari bawah batas ini membuat greedy salah menghitung.
+- `hi = sum(nums)`: satu bagian berisi semuanya, pasti cukup.
+- Di `feasible`, `current + x > cap` berarti bagian sekarang penuh; mulai bagian baru dengan `x`.
+  Greedy ini optimal karena memperpanjang bagian selama muat tidak pernah merugikan.
+
+### Minimalkan kecepatan: Koko Eating Bananas
+
+<CodeTabs src="f2/binary_search_on_answer/koko_eating" />
+
+Baris kunci:
+
+- `ceil(p / speed)` dengan bilangan bulat di Python: `-(-p // speed)`. Jangan memakai pembagian
+  float untuk nilai besar karena bisa kehilangan presisi.
+- `hi = max(piles)`: dengan kecepatan sebesar tumpukan terbesar, tiap tumpukan habis dalam 1 jam, dan
+  soal menjamin `len(piles) <= h`.
+
+### Bilangan real
+
+<CodeTabs src="f2/binary_search_on_answer/real_binary_search" />
+
+Contoh pemakaian: akar kuadrat 2 adalah `real_binary_search(0, 2, lambda x: x * x >= 2)`. Predikat harus
+True di `hi`. Hasilnya mendekati nilai sebenarnya dengan galat sekitar 10⁻¹⁵, jadi bandingkan dengan toleransi,
+bukan dengan `==`.
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Binary search on answer (umum)',
+      waktu: 'O(log(hi - lo) × biaya feasible)',
+      memori: 'O(1) tambahan',
+      kenapa: 'rentang jawaban dibelah dua tiap iterasi; tiap iterasi satu panggilan feasible',
+    },
+    {
+      kasus: 'Split Array Largest Sum',
+      waktu: 'O(n log(sum))',
+      memori: 'O(1)',
+      kenapa: 'log(sum) iterasi, tiap iterasi satu lintasan O(n)',
+    },
+    {
+      kasus: 'Koko Eating Bananas',
+      waktu: 'O(n log(max))',
+      memori: 'O(1)',
+      kenapa: 'log(max pile) iterasi, tiap iterasi hitung jam O(n)',
+    },
+    {
+      kasus: 'Binary search bilangan real',
+      waktu: 'O(iterasi × biaya feasible)',
+      memori: 'O(1)',
+      kenapa: 'iterasi tetap (misalnya 100), tidak bergantung pada nilai input',
+    },
+  ]}
+/>
+
+Untuk jawaban sampai 10⁹, `log₂` hanya sekitar 30 iterasi; untuk 10¹⁸ sekitar 60. Biaya sebenarnya ada di
+`feasible`.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. **Batas `lo` terlalu kecil.** Pada Split Array, `lo` harus `max(nums)`. Kalau `lo` lebih kecil, `feasible` bisa memberi jawaban salah untuk `cap` yang tak mungkin.
+2. **Batas `hi` terlalu kecil.** Pastikan `feasible(hi)` memang True. Kalau tidak, hasil binary search tak berarti.
+3. **`feasible` tidak monoton.** Uji dengan beberapa nilai kecil secara manual: kalau `x` feasible, apakah `x + 1` juga?
+4. **Soal memaksimalkan:** jangan menulis `lo = mid` dengan `mid` dibulatkan ke bawah, itu loop tak berujung saat `hi = lo + 1`. Balik predikatnya dan pakai `first_true`.
+5. **Pembagian float untuk ceil** pada bilangan besar. Pakai pembagian bilangan bulat.
+6. **Bilangan real: `while hi - lo > eps`** bisa tak berhenti bila `eps` lebih kecil dari presisi float di nilai itu. Pakai iterasi tetap.
+7. **`feasible` yang O(n log n)** atau lebih: dikali 30 iterasi, mudah kena TLE. Cari cara cek yang O(n).
+8. **Kasus tak mungkin:** beberapa soal (Minimum Number of Days to Make m Bouquets) meminta `-1` bila tidak ada jawaban. Cek dulu di luar binary search.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Split Array Largest Sum
+
+Bagi `[7, 2, 5, 10, 8]` jadi paling banyak 2 bagian kontigu; minimalkan jumlah bagian terbesar. Jawabannya 18
+(`[7, 2, 5]` dan `[10, 8]`).
+
+1. **Brute force.** Coba semua cara memotong: C(n - 1, k - 1) kemungkinan. Untuk n = 1000, mustahil.
+2. **Bottleneck.** Mencari pemotongan terbaik langsung sulit. Tetapi membalik pertanyaan mudah: bila tiap
+   bagian paling banyak `cap`, berapa bagian yang dibutuhkan? Greedy: isi bagian sampai tidak muat, lalu mulai bagian baru.
+3. **Optimal.** Jawaban ada di `[max(nums), sum(nums)] = [10, 32]`. Makin besar `cap`, makin sedikit bagian,
+   jadi `feasible` monoton. Binary search pada `cap`.
+
+Telusuri (`feasible(cap)` berarti bagian yang dibutuhkan `<= 2`):
+
+| `lo` | `hi` | `mid` | Bagian yang dibutuhkan | Feasible? | Aksi |
+| --- | --- | --- | --- | --- | --- |
+| 10 | 32 | 21 | `[7,2,5]`, `[10,8]` = 2 | ya | `hi = 21` |
+| 10 | 21 | 15 | `[7,2,5]`, `[10]`, `[8]` = 3 | tidak | `lo = 16` |
+| 16 | 21 | 18 | `[7,2,5]`, `[10,8]` = 2 | ya | `hi = 18` |
+| 16 | 18 | 17 | `[7,2,5]`, `[10]`, `[8]` = 3 | tidak | `lo = 18` |
+
+Saat `lo == hi == 18`, jawabannya 18.
+
+<details>
+<summary>Lihat kode Split Array Largest Sum</summary>
+
+<CodeTabs src="f2/binary_search_on_answer/min_max_split" />
+
+Untuk LeetCode, bungkus ke `class Solution` dengan method `splitArray(nums, k)` yang memanggil fungsi ini.
+
+</details>
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Untuk tiap soal, tulis dulu rentang `[lo, hi]` dan satu kalimat
+`feasible(x)`, baru kodenya. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />

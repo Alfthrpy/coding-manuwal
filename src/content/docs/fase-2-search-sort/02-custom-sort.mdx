@@ -1,0 +1,308 @@
+---
+title: Custom Sort & Sorting sebagai Teknik
+description: Mengurutkan dengan aturan sendiri (key dan comparator), dan memakai sorting sebagai langkah pertama untuk greedy, two pointers, dan coordinate compression.
+sidebar:
+  order: 2
+lesson:
+  id: f2-02
+  phase: 2
+  level: dasar
+  minutes: 75
+  prereq: [f2-01]
+  tags: [sorting, comparator, custom-sort, coordinate-compression, greedy]
+signals:
+  - 'urutan yang diminta bukan urutan biasa: beberapa kriteria, atau aturan "a di depan b bila ..."'
+  - 'soal bilang "susun ulang" atau "urutkan berdasarkan frekuensi / panjang / jarak"'
+  - 'nilai asli sangat besar tetapi yang penting hanya urutan relatifnya'
+  - 'soal terasa sulit untuk urutan sembarang, dan mudah kalau datanya terurut'
+problems:
+  - title: Sort Array by Increasing Frequency
+    platform: leetcode
+    url: https://leetcode.com/problems/sort-array-by-increasing-frequency/
+    difficulty: easy
+    note: 'dua kriteria: frekuensi naik, lalu nilai turun'
+    verified: false
+  - title: Largest Number
+    platform: leetcode
+    url: https://leetcode.com/problems/largest-number/
+    difficulty: medium
+    note: 'comparator berbasis a + b dan b + a; hati-hati hasil semua nol'
+    verified: false
+  - title: Sort Characters By Frequency
+    platform: leetcode
+    url: https://leetcode.com/problems/sort-characters-by-frequency/
+    difficulty: medium
+    note: 'hitung frekuensi, lalu urutkan karakter berdasarkan frekuensi turun'
+    verified: false
+  - title: 'Sorting: Comparator'
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/ctci-comparator-sorting/problem
+    difficulty: medium
+    note: 'skor turun, seri diurutkan nama naik; di Python pakai key, bukan cmp'
+    verified: false
+  - title: Big Sorting
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/big-sorting/problem
+    difficulty: easy
+    note: 'angka sebagai string sangat panjang: bandingkan panjang dulu, baru isi'
+    verified: false
+  - title: Minimum Loss
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/minimum-loss/problem
+    difficulty: medium
+    note: 'urutkan harga sambil menyimpan indeks asli, lalu bandingkan tetangga'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Lesson sebelumnya membahas _cara_ mengurutkan. Sekarang dua hal yang lebih sering muncul di soal:
+
+1. **Mengurutkan dengan aturan sendiri.** Urutan "kecil ke besar" tidak selalu yang diminta. Kadang
+   "frekuensi naik, kalau sama nilai turun", atau "string `a` di depan `b` kalau `ab` lebih besar dari `ba`".
+2. **Mengurutkan sebagai langkah pertama.** Banyak soal yang terlihat sulit menjadi mudah begitu data
+   terurut, karena kamu bisa memakai two pointers, binary search, atau keputusan greedy.
+
+### Dua cara menyatakan aturan
+
+**Key function:** untuk setiap elemen, hitung satu nilai (biasanya tuple) yang akan dibandingkan.
+
+```python
+sorted(words, key=lambda w: (len(w), w))  # panjang naik, lalu abjad
+```
+
+Tuple dibandingkan elemen pertama dulu; hanya bila seri baru elemen kedua. Cara ini cepat, karena
+key dihitung sekali per elemen. Untuk membalik arah pada **angka**, cukup beri tanda minus: `(freq, -value)`.
+
+**Comparator:** fungsi yang menerima dua elemen `a`, `b` dan menjawab siapa yang harus di depan.
+Negatif berarti `a` lebih dulu, positif berarti `b` lebih dulu, nol berarti seri.
+
+```ts
+nums.sort((a, b) => freq.get(a)! - freq.get(b)! || b - a); // frekuensi naik, seri: nilai turun
+```
+
+Operator `||` memakai kriteria kedua hanya saat kriteria pertama menghasilkan 0. Di Python 3 tidak ada
+argumen `cmp=`; kalau comparator memang tak bisa diubah jadi key, bungkus dengan `functools.cmp_to_key`.
+
+### Comparator harus konsisten
+
+Sort mengandaikan comparator adalah **urutan yang masuk akal**:
+
+- `cmp(a, a) = 0`
+- kalau `a` sebelum `b`, maka `b` tidak boleh sebelum `a`
+- transitif: `a` sebelum `b` dan `b` sebelum `c` berarti `a` sebelum `c`
+
+Comparator yang melanggar ini tidak menghasilkan error, hanya urutan yang acak atau berubah-ubah
+antar mesin. Contoh klasik yang aman: `a + b > b + a` untuk soal Largest Number. Ia memenuhi tiga syarat di atas,
+karena membandingkan dua angka yang sama-sama dibentuk dari penggabungan string.
+
+### Stabilitas memudahkan sort bertingkat
+
+Karena sort bawaan stabil, kamu bisa mengurutkan **dua kali**: kriteria paling tidak penting dulu,
+lalu kriteria paling penting. Hasilnya sama dengan key tuple, tetapi lebih fleksibel bila arahnya
+campuran untuk string (`reverse=True` hanya bisa membalik seluruhnya).
+
+### Sorting sebagai teknik
+
+- **Sort + greedy:** urutkan menurut sesuatu (waktu selesai, rasio), lalu ambil satu per satu (Fase 6).
+- **Sort + two pointers:** pair sum, 3Sum, merge interval (Fase 1 dan 6).
+- **Sort + binary search:** cari batas atau jumlah elemen dalam rentang.
+- **Coordinate compression:** ganti nilai besar dengan peringkatnya (0, 1, 2, ...). Berguna untuk
+  Fenwick tree, array hitung, atau tabel bila nilai asli sampai 10⁹ tetapi hanya ada 10⁵ elemen.
+
+**Gagasan inti:** mengurutkan memaksa data "mengatakan" urutannya, jadi banyak kemungkinan yang
+tadinya harus dicek satu per satu bisa dibuang sekaligus.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini memakai tabel, bukan visualizer interaktif. Contoh: `freq` dan hasil key tuple untuk
+`[2, 3, 1, 3, 2]` pada aturan "frekuensi naik, seri nilai turun":
+
+| Nilai | Frekuensi | Key `(freq, -nilai)` |
+| ----- | --------- | -------------------- |
+| 1     | 1         | `(1, -1)`            |
+| 2     | 2         | `(2, -2)`            |
+| 3     | 2         | `(2, -3)`            |
+
+Urutan key menaik: `(1, -1)`, lalu `(2, -3)`, lalu `(2, -2)`, jadi nilai berurutan **1, 3, 3, 2, 2**.
+Perhatikan 3 mendahului 2 karena `-3 < -2`: itulah cara minus membalik urutan nilai.
+
+Coordinate compression untuk `[100, 5, 5, 1000]`:
+
+| Nilai unik terurut | 5 | 100 | 1000 |
+| ------------------ | - | --- | ---- |
+| Peringkat          | 0 | 1   | 2    |
+
+Hasil: `[1, 0, 0, 2]`. Urutan relatif (mana lebih kecil, mana sama) tetap, hanya angkanya mengecil.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- urutan yang diminta **bukan urutan biasa**: banyak kriteria, atau aturan "a di depan b bila ..."
+- kata kunci "susun ulang", "urutkan berdasarkan frekuensi / panjang / jarak"
+- nilai sangat besar tetapi **hanya urutan relatif** yang penting: coordinate compression
+- soal sulit untuk urutan sembarang tetapi tampak mudah kalau terurut
+
+<Fragment slot="no">
+
+- urutan asli harus dipertahankan dan kamu butuh indeksnya: simpan indeks asli bersama nilai (pasangan), jangan urutkan nilai saja
+- hanya butuh elemen terkecil ke-k atau top-k: heap atau quickselect lebih tepat daripada sort penuh
+- nilai kecil dan jumlahnya banyak (rentang sampai 10⁶): counting sort di lesson sebelumnya lebih cepat
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Comparator: Largest Number
+
+Susun bilangan non-negatif agar gabungannya jadi angka terbesar.
+
+<CodeTabs src="f2/custom_sort/largest_number_comparator" />
+
+Baris kunci:
+
+- Aturan "a di depan b bila `a + b > b + a`" membandingkan dua **string** hasil penggabungan, bukan
+  angka aslinya. Karena panjangnya sama, urutan leksikografis sama dengan urutan numerik.
+- Setelah digabung, hasil yang diawali `0` berarti **semua elemennya nol** (bagian terbesar ada di depan).
+  Kembalikan `"0"`, bukan `"000"`.
+- Python memakai `cmp_to_key`. TypeScript langsung memakai comparator.
+
+### Key tuple: banyak kriteria
+
+Urutkan berdasarkan frekuensi naik; frekuensi sama berarti nilai turun.
+
+<CodeTabs src="f2/custom_sort/sort_multi_key" />
+
+Baris kunci:
+
+- Python: tuple `(freq[x], -x)`. Kriteria pertama menang, kriteria kedua hanya untuk seri. Minus hanya
+  bekerja untuk **angka**. Untuk string turun, gunakan sort dua kali atau `cmp_to_key`.
+- TypeScript: `selisih1 || selisih2`. Nol berarti seri, dan `||` meneruskan ke kriteria berikutnya.
+
+### Coordinate compression
+
+Ganti nilai dengan peringkatnya di antara nilai unik terurut.
+
+<CodeTabs src="f2/custom_sort/coordinate_compress" />
+
+Baris kunci:
+
+- `set(...)` membuang duplikat sebelum diurutkan, jadi nilai sama mendapat peringkat sama.
+- TypeScript: `.sort((a, b) => a - b)` wajib; tanpanya nilai diurutkan sebagai string.
+- Simpan hasilnya bila nanti butuh mengembalikan nilai asli: `uniqueSorted[peringkat]`.
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Sort dengan key / comparator',
+      waktu: 'O(n log n · c)',
+      memori: 'O(n)',
+      kenapa: 'c = biaya satu perbandingan (tuple, string); sort bawaan butuh array bantu',
+    },
+    {
+      kasus: 'Largest Number',
+      waktu: 'O(n log n · L)',
+      memori: 'O(n · L)',
+      kenapa: 'L = jumlah digit; tiap perbandingan menggabungkan dan membandingkan string pendek',
+    },
+    {
+      kasus: 'Urut frekuensi (multi key)',
+      waktu: 'O(n log n)',
+      memori: 'O(n)',
+      kenapa: 'hitung frekuensi O(n), lalu sort O(n log n)',
+    },
+    {
+      kasus: 'Coordinate compression',
+      waktu: 'O(n log n)',
+      memori: 'O(n)',
+      kenapa: 'sort nilai unik, lalu satu lookup tabel per elemen',
+    },
+  ]}
+/>
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. TypeScript: `sort()` tanpa comparator mengurutkan sebagai string (`[10, 9, 100]` menjadi `[10, 100, 9]`). Selalu beri comparator numerik.
+2. Comparator `a - b` untuk angka biasa aman di JavaScript, tetapi jika ada `Infinity` atau `NaN`, selisihnya bisa `NaN` dan urutan jadi rusak. Gunakan `a < b ? -1 : a > b ? 1 : 0` bila nilainya bisa seperti itu.
+3. Comparator tidak konsisten (misalnya selalu mengembalikan `1` saat seri) tidak error, tetapi urutannya tak bisa dipercaya.
+4. Python 3 tidak punya `cmp=`. Gunakan `key=` bila bisa, `cmp_to_key` bila tidak.
+5. `reverse=True` di Python tetap stabil: elemen sama **tidak** dibalik urutannya. Jangan mengira ia setara dengan mengurutkan lalu `reverse()`.
+6. Trik minus `(freq, -x)` hanya untuk angka. Untuk string, tidak ada "minus"; urutkan dua kali atau pakai comparator.
+7. Largest Number: lupa kasus semua nol menghasilkan `"000"` alih-alih `"0"`.
+8. Big Sorting: jangan ubah string ribuan digit jadi angka. Bandingkan panjangnya dulu, baru isi leksikografis.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Largest Number
+
+Diberi bilangan non-negatif, susun jadi satu angka terbesar. Contoh: `[3, 30, 34, 5, 9]` menjadi `"9534330"`.
+
+1. **Brute force.** Coba semua n! urutan, ambil yang terbesar. Untuk n = 100 mustahil.
+2. **Bottleneck.** Mengurutkan angka dari besar ke kecil gagal: `30` lebih besar dari `3`, tetapi
+   `"330"` lebih besar dari `"303"`, jadi `3` harus di depan `30`. Yang menentukan bukan besar angkanya,
+   melainkan hasil gabungannya.
+3. **Optimal.** Untuk dua angka `a` dan `b`, mana yang di depan ditentukan oleh `a + b` versus `b + a`
+   (sebagai string). Aturan ini konsisten, jadi bisa dipakai sebagai comparator. Urutkan semua dengan
+   aturan itu lalu gabungkan.
+
+Mengapa benar? Anggap dalam susunan terbaik ada dua angka bertetangga `a` lalu `b` dengan `b + a > a + b`.
+Menukar keduanya membuat bagian itu lebih besar tanpa mengubah bagian lain, jadi susunan awal tidak
+terbaik: kontradiksi. Maka dalam susunan terbaik, setiap tetangga memenuhi `a + b >= b + a`.
+
+Telusuri `[3, 30, 34, 5, 9]` sebagai string:
+
+| Pasangan | `a + b` | `b + a` | Siapa di depan |
+| --- | --- | --- | --- |
+| `3`, `30` | `330` | `303` | `3` |
+| `34`, `3` | `343` | `334` | `34` |
+| `5`, `34` | `534` | `345` | `5` |
+| `9`, `5` | `95` | `59` | `9` |
+
+Urutan akhir: `9`, `5`, `34`, `3`, `30`. Digabung: `"9534330"`.
+
+<details>
+<summary>Lihat kode Largest Number</summary>
+
+<CodeTabs src="f2/custom_sort/largest_number_comparator" />
+
+Untuk LeetCode, bungkus ke `class Solution` dengan method yang memanggil fungsi ini. Soalnya menerima
+`List[int]` dan mengembalikan `str`, sama dengan fungsi di atas.
+
+</details>
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />

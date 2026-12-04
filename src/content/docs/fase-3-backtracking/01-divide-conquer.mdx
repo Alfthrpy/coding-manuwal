@@ -1,0 +1,310 @@
+---
+title: Divide & Conquer
+description: Pola bagi-taklukkan-gabung, cara menghitung kompleksitasnya dengan master theorem versi praktis, fast exponentiation, dan maximum subarray versi D&C.
+sidebar:
+  order: 1
+lesson:
+  id: f3-01
+  phase: 3
+  level: menengah
+  minutes: 75
+  prereq: [f0-05, f2-01]
+  tags: [divide-and-conquer, rekursi, fast-pow, master-theorem, maximum-subarray]
+signals:
+  - 'masalah bisa dibelah jadi bagian yang sama bentuknya, dan jawabannya bisa digabung dari jawaban bagian'
+  - 'pangkat sangat besar (n sampai 10^9 atau lebih) dan diminta x^n atau x^n mod m'
+  - 'butuh informasi dari dua bagian yang digabung (misalnya total, prefix terbaik, suffix terbaik)'
+  - 'soal meminta "semua cara" memberi kurung atau membagi ekspresi pada setiap operator'
+problems:
+  - title: Pow(x, n)
+    platform: leetcode
+    url: https://leetcode.com/problems/powx-n/
+    difficulty: medium
+    note: 'eksponen negatif dan n = -2^31; hitung setengahnya satu kali'
+    verified: false
+  - title: Majority Element
+    platform: leetcode
+    url: https://leetcode.com/problems/majority-element/
+    difficulty: easy
+    note: 'versi D&C: mayoritas gabungan pasti mayoritas di salah satu sisi; ada juga solusi O(1) memori'
+    verified: false
+  - title: Maximum Subarray
+    platform: leetcode
+    url: https://leetcode.com/problems/maximum-subarray/
+    difficulty: medium
+    note: 'kerjakan dua cara: Kadane dan D&C, lalu bandingkan'
+    verified: false
+  - title: Different Ways to Add Parentheses
+    platform: leetcode
+    url: https://leetcode.com/problems/different-ways-to-add-parentheses/
+    difficulty: medium
+    note: 'pecah di setiap operator; gabungkan semua pasangan hasil kiri dan kanan; pakai memo'
+    verified: false
+  - title: The Power Sum
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/the-power-sum/problem
+    difficulty: medium
+    note: 'tiap bilangan dipakai atau tidak: dua cabang rekursi dengan pruning saat jumlah melebihi X'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Bayangkan menghitung total nilai sebuah tumpukan 1.024 kartu. Kamu bisa menjumlahkannya satu per satu,
+atau membagi tumpukan jadi dua, meminta dua temanmu menghitung masing-masing separuh, lalu
+menjumlahkan dua hasil. Temanmu melakukan hal yang sama kepada temannya, sampai tumpukannya satu kartu.
+
+Itu **divide and conquer** (bagi dan taklukkan), tiga langkah yang diulang:
+
+1. **Bagi:** pecah masalah jadi bagian-bagian yang lebih kecil dan bentuknya sama.
+2. **Taklukkan:** selesaikan tiap bagian secara rekursif. Bagian paling kecil (base case) dijawab langsung.
+3. **Gabung:** susun jawaban bagian menjadi jawaban masalah awal.
+
+Kamu sudah bertemu pola ini: merge sort (bagi dua, urutkan, gabung dua daftar terurut) dan binary
+search (bagi dua, buang satu sisi). Lesson ini membahas pola umumnya, lalu dua contoh yang sering
+muncul: pangkat cepat dan subarray terbesar.
+
+**Invariant:** jawaban untuk potongan `[lo, hi)` hanya bergantung pada potongan itu sendiri, bukan pada
+apa yang ada di luarnya. Karena itu tiap potongan bisa diselesaikan terpisah.
+
+### Cara menghitung kompleksitas: master theorem versi praktis
+
+Banyak algoritma D&C mengikuti rumus: **T(n) = a · T(n / b) + O(nᵈ)**, yaitu `a` sub-masalah masing-masing
+berukuran `n / b`, ditambah biaya bagi dan gabung O(nᵈ). Bandingkan `a` dengan `bᵈ`:
+
+| Kondisi | Hasil | Artinya |
+| --- | --- | --- |
+| `a < bᵈ` | O(nᵈ) | biaya gabung di atas mendominasi |
+| `a = bᵈ` | O(nᵈ log n) | tiap tingkat sama beratnya, ada log n tingkat |
+| `a > bᵈ` | O(n^(log_b a)) | jumlah sub-masalah di bawah mendominasi |
+
+Contoh:
+
+| Algoritma | a | b | d | Hasil |
+| --- | --- | --- | --- | --- |
+| Merge sort | 2 | 2 | 1 | O(n log n) |
+| Binary search | 1 | 2 | 0 | O(log n) |
+| Fast power | 1 | 2 | 0 | O(log n) |
+| Max subarray D&C (gabung O(1)) | 2 | 2 | 0 | O(n) |
+
+Aturan praktis tanpa rumus: gambar pohon rekursinya. Hitung berapa simpul per tingkat, berapa
+pekerjaan per simpul, dan berapa tingkat. Jumlahkan.
+
+### Fast exponentiation
+
+Menghitung `x^n` dengan n perkalian terlalu lambat untuk n = 10⁹. Perhatikan:
+
+- `x^n = (x^(n/2))²` bila n genap
+- `x^n = (x^(n/2))² · x` bila n ganjil (pembagian ke bawah)
+- `x^0 = 1`
+
+Setiap langkah membelah n jadi separuh, jadi hanya sekitar log₂ n perkalian. Pangkat 1.000.000.000
+selesai dalam sekitar 30 langkah.
+
+**Satu jebakan fatal:** hitung `x^(n/2)` **sekali** lalu kuadratkan. Kalau kamu menulis
+`fast_pow(x, n/2) * fast_pow(x, n/2)`, ada dua sub-masalah ukuran n/2 (a = 2), dan hasilnya kembali
+O(n).
+
+### Maximum subarray, versi D&C
+
+Cari jumlah subarray kontigu terbesar. Algoritma Kadane menyelesaikannya O(n) dengan satu lintasan, dan
+itu yang dipakai di praktik. Versi D&C berguna untuk **melatih cara menggabung** dan sebagai dasar
+struktur seperti segment tree.
+
+Belah array jadi dua. Subarray terbaik berada di salah satu dari tiga tempat: sepenuhnya di kiri,
+sepenuhnya di kanan, atau **menyeberangi tengah**. Yang ketiga adalah `suffix terbaik kiri + prefix
+terbaik kanan`. Karena itu setiap potongan mengembalikan empat angka:
+
+| Angka | Arti |
+| --- | --- |
+| `total` | jumlah seluruh potongan |
+| `prefix` | jumlah terbesar subarray yang dimulai di awal potongan |
+| `suffix` | jumlah terbesar subarray yang berakhir di akhir potongan |
+| `best` | jumlah terbesar subarray mana pun di potongan |
+
+Menggabung kiri `L` dan kanan `R`:
+
+- `total = L.total + R.total`
+- `prefix = max(L.prefix, L.total + R.prefix)`
+- `suffix = max(R.suffix, R.total + L.suffix)`
+- `best = max(L.best, R.best, L.suffix + R.prefix)`
+
+### Closest pair (konsep)
+
+Mencari dua titik terdekat dari n titik di bidang: brute force O(n²). Dengan D&C: urutkan berdasarkan x,
+belah dua, cari pasangan terdekat di tiap sisi (jarak `d`), lalu periksa pasangan yang **menyeberangi garis
+tengah**. Kuncinya: hanya titik dalam pita selebar `d` di sekitar garis tengah yang perlu dicek, dan tiap titik
+cukup dibandingkan dengan beberapa tetangga (sekitar 7). Total O(n log n). Soalnya jarang muncul di
+HackerRank atau LeetCode, tetapi cara berpikirnya sama: pisah, selesaikan, lalu urus "pasangan yang
+menyeberang".
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini memakai tabel penelusuran, bukan visualizer interaktif. Pohon rekursi untuk `fast_pow(2, 13)`:
+
+| `n` | Memanggil | Setengah | Hasil `fast_pow(2, n)` |
+| --- | --- | --- | --- |
+| 13 | `fast_pow(2, 6)` | 64 | `64 · 64 · 2 = 8192` |
+| 6 | `fast_pow(2, 3)` | 8 | `8 · 8 = 64` |
+| 3 | `fast_pow(2, 1)` | 2 | `2 · 2 · 2 = 8` |
+| 1 | `fast_pow(2, 0)` | 1 | `1 · 1 · 2 = 2` |
+| 0 | (base case) | n/a | `1` |
+
+Hanya 5 tingkat untuk n = 13. Rekursi turun dari atas, hasil dirakit dari bawah ke atas.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- masalah bisa dibelah jadi bagian **sejenis**, dan jawabannya bisa **digabung** dari jawaban bagian
+- **pangkat** sangat besar (n sampai 10⁹ atau lebih), atau diminta `x^n mod m`
+- butuh **beberapa informasi** per potongan yang digabung (total, prefix, suffix, terbaik)
+- memberi kurung atau membagi ekspresi pada **setiap operator** dan mengumpulkan semua hasil
+
+<Fragment slot="no">
+
+- sub-masalah **saling tumpang tindih** (misalnya Fibonacci rekursif): itu pertanda dynamic programming, bukan D&C murni
+- kamu cukup satu lintasan linear (Kadane, prefix sum): jangan memaksa D&C, versi iteratif lebih sederhana dan lebih cepat
+- bagian tidak independen, mengubah satu bagian memengaruhi yang lain: D&C tidak cocok
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Pangkat cepat
+
+`x^n` dengan O(log n) perkalian, mendukung n negatif.
+
+<CodeTabs src="f3/divide_conquer/fast_pow" />
+
+Baris kunci:
+
+- `n < 0`: hitung untuk `-n` lalu ambil kebalikannya. Python tidak masalah untuk `n = -2³¹`; di bahasa
+  dengan integer 32-bit, `-n` meluap, jadi perlu dipindah ke 64-bit.
+- `half = fast_pow(x, n // 2)` dihitung **sekali**, lalu dipakai dua kali.
+- Pangkat modular memakai kerangka yang sama, dengan `% m` setelah tiap perkalian. Di TypeScript,
+  hati-hati: perkalian dua angka di atas 2³¹ bisa melewati 2⁵³ dan kehilangan presisi (lihat `modPow` di Toolkit).
+
+### Maximum subarray (D&C)
+
+<CodeTabs src="f3/divide_conquer/max_subarray_dc" />
+
+Baris kunci:
+
+- Base case satu elemen mengembalikan `(x, x, x, x)`: total, prefix, suffix, dan terbaik semuanya `x`.
+  Prefix dan suffix **tidak boleh kosong**, supaya array yang isinya negatif semua tetap menghasilkan
+  elemen terbesar, bukan 0.
+- `l_suf + r_pre` adalah kandidat yang menyeberangi tengah.
+- Array kosong dikembalikan 0 oleh template ini, tetapi soal LeetCode menjamin minimal satu elemen.
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Fast power',
+      waktu: 'O(log n)',
+      memori: 'O(log n) stack rekursi',
+      kenapa: 'n dibelah dua tiap panggilan, satu sub-masalah',
+    },
+    {
+      kasus: 'Max subarray D&C',
+      waktu: 'O(n)',
+      memori: 'O(log n) stack rekursi',
+      kenapa: 'T(n) = 2T(n/2) + O(1): jumlah daun n mendominasi',
+    },
+    {
+      kasus: 'Max subarray bila gabungnya O(n)',
+      waktu: 'O(n log n)',
+      memori: 'O(log n)',
+      kenapa: 'T(n) = 2T(n/2) + O(n), kasus seri master theorem',
+    },
+    {
+      kasus: 'Kadane (pembanding)',
+      waktu: 'O(n)',
+      memori: 'O(1)',
+      kenapa: 'satu lintasan, simpan jumlah terbaik yang berakhir di posisi sekarang',
+    },
+  ]}
+/>
+
+Semua angka di atas adalah worst-case.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. **Dua panggilan untuk sub-masalah yang sama.** `f(x, n/2) * f(x, n/2)` mengubah O(log n) jadi O(n). Simpan hasilnya di variabel.
+2. **Lupa base case**, atau base case salah (misalnya `n == 1` tetapi `n` bisa 0), menyebabkan rekursi tak berujung.
+3. **Eksponen negatif dan `-2³¹`.** Di bahasa dengan integer 32-bit, `-n` meluap. Di Python dan TypeScript tidak masalah, tetapi soal LeetCode sengaja menguji ini.
+4. **`x = 0` dengan `n < 0`** tidak terdefinisi. Python melempar `ZeroDivisionError`, TypeScript menghasilkan `Infinity`. Soal biasanya menjamin kasus ini tidak muncul.
+5. **Presisi float.** `fast_pow` untuk pecahan menumpuk galat pembulatan; bandingkan hasil dengan toleransi, bukan `==`.
+6. **Max subarray D&C dengan prefix/suffix boleh kosong** menghasilkan 0 untuk array negatif semua. Prefix dan suffix harus tidak kosong.
+7. **Kedalaman rekursi.** D&C yang membelah dua cukup dalam O(log n), aman. Tetapi D&C yang tidak seimbang (satu sisi sepanjang n - 1) bisa memicu `RecursionError` di Python.
+8. **Salah mengira D&C selalu lebih cepat.** Tanpa sub-masalah yang benar-benar independen dan gabungan yang murah, D&C bisa lebih lambat dari satu loop.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Maximum Subarray dengan D&C
+
+Cari jumlah subarray kontigu terbesar pada `[2, -1, 2]`. Jawabannya 3 (seluruh array).
+
+1. **Brute force.** Cek semua subarray: O(n²) dengan prefix sum, O(n³) tanpa.
+2. **Bottleneck.** Ada banyak subarray yang menyeberangi tengah, dan kita menghitungnya satu per satu. Kita cukup
+   tahu **suffix terbaik kiri** dan **prefix terbaik kanan**.
+3. **Optimal.** Tiap potongan melaporkan `(total, prefix, suffix, best)`; penggabungan O(1).
+
+Telusuri: `[2, -1, 2]` dibelah jadi `[2]` dan `[-1, 2]`.
+
+| Potongan | `total` | `prefix` | `suffix` | `best` | Cara mendapatkan |
+| --- | --- | --- | --- | --- | --- |
+| `[2]` | 2 | 2 | 2 | 2 | base case |
+| `[-1]` | -1 | -1 | -1 | -1 | base case |
+| `[2]` (anak kanan dari `[-1, 2]`) | 2 | 2 | 2 | 2 | base case |
+| `[-1, 2]` | 1 | 1 | 2 | 2 | prefix = max(-1, -1 + 2) = 1; suffix = max(2, 2 + (-1)) = 2; best = max(-1, 2, -1 + 2) = 2 |
+| `[2, -1, 2]` | 3 | 3 | 3 | **3** | prefix = max(2, 2 + 1) = 3; suffix = max(2, 1 + 2) = 3; best = max(2, 2, 2 + 1) = 3 |
+
+Subarray terbaik **menyeberangi tengah**: suffix kiri (2) + prefix kanan (1) = 3.
+
+<details>
+<summary>Lihat kode</summary>
+
+<CodeTabs src="f3/divide_conquer/max_subarray_dc" />
+
+Bandingkan dengan Kadane yang O(n) dan O(1) memori; itu yang kamu pakai di judge. Versi D&C ini adalah
+latihan menggabung potongan, dan bentuk empat angka tersebut dipakai ulang di segment tree.
+
+</details>
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Untuk Maximum Subarray, selesaikan dengan **dua cara** lalu bandingkan.
+Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />

@@ -1,0 +1,330 @@
+---
+title: Backtracking Dasar
+description: Template choose, explore, unchoose pada pohon keputusan untuk subsets, permutasi, kombinasi, dan combination sum, termasuk cara menangani duplikat.
+sidebar:
+  order: 2
+lesson:
+  id: f3-02
+  phase: 3
+  level: menengah
+  minutes: 90
+  prereq: [f3-01, f0-05]
+  tags: [backtracking, rekursi, subsets, permutasi, kombinasi, duplikat]
+signals:
+  - 'diminta SEMUA kemungkinan: semua subset, permutasi, kombinasi, partisi, atau susunan'
+  - 'constraint kecil (n <= 15 sampai 20) yang membuat solusi eksponensial masih diterima'
+  - 'tiap langkah punya beberapa pilihan, dan pilihan sebelumnya memengaruhi pilihan berikutnya'
+  - 'diminta menghitung atau mencetak semua jalur yang memenuhi syarat'
+problems:
+  - title: Subsets
+    platform: leetcode
+    url: https://leetcode.com/problems/subsets/
+    difficulty: medium
+    note: 'tiap node pohon keputusan adalah satu subset'
+    verified: false
+  - title: Subsets II
+    platform: leetcode
+    url: https://leetcode.com/problems/subsets-ii/
+    difficulty: medium
+    note: 'ada duplikat: sort, lalu lewati nilai yang sama di tingkat yang sama'
+    verified: false
+  - title: Permutations
+    platform: leetcode
+    url: https://leetcode.com/problems/permutations/
+    difficulty: medium
+    note: 'array used menandai elemen yang sudah ada di path'
+    verified: false
+  - title: Permutations II
+    platform: leetcode
+    url: https://leetcode.com/problems/permutations-ii/
+    difficulty: medium
+    note: 'duplikat: nilai kembar hanya boleh dipakai berurutan'
+    verified: false
+  - title: Combination Sum
+    platform: leetcode
+    url: https://leetcode.com/problems/combination-sum/
+    difficulty: medium
+    note: 'angka boleh dipakai berulang: rekursi ke indeks i, bukan i + 1'
+    verified: false
+  - title: Combination Sum II
+    platform: leetcode
+    url: https://leetcode.com/problems/combination-sum-ii/
+    difficulty: medium
+    note: 'tiap angka dipakai sekali dan ada duplikat: gabungan dua trik di atas'
+    verified: false
+  - title: Letter Combinations of a Phone Number
+    platform: leetcode
+    url: https://leetcode.com/problems/letter-combinations-of-a-phone-number/
+    difficulty: medium
+    note: 'satu tingkat per digit; pilihan tiap tingkat adalah huruf pada tombol'
+    verified: false
+  - title: Palindrome Partitioning
+    platform: leetcode
+    url: https://leetcode.com/problems/palindrome-partitioning/
+    difficulty: medium
+    note: 'pilih ke mana potongan berikutnya berakhir; hanya lanjut bila potongan itu palindrom'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+import BacktrackingViz from '../../../components/viz/BacktrackingViz.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Kamu mengisi kombinasi gembok tiga angka dan lupa angkanya. Cara sistematis: coba angka pertama 0, lalu
+angka kedua 0, angka ketiga 0 (salah), ketiga 1 (salah), ... Setelah semua kemungkinan angka ketiga
+habis, **mundur** ke angka kedua, naikkan jadi 1, dan ulangi. Itu **backtracking**: jelajahi semua pilihan
+dengan cara depth-first, dan setiap kali satu cabang selesai, **batalkan** pilihan terakhir lalu coba
+pilihan lain.
+
+Cara membayangkannya adalah **pohon keputusan**. Akar adalah keadaan awal (belum memilih apa-apa).
+Setiap sisi adalah satu pilihan. Setiap simpul adalah keadaan parsial. Backtracking adalah DFS di pohon itu.
+
+### Template: choose, explore, unchoose
+
+```text
+backtrack(keadaan):
+    jika keadaan adalah jawaban: catat salinannya, (lalu kembali, kalau tidak ada kelanjutan)
+    untuk setiap pilihan yang sah dari keadaan ini:
+        choose:    terapkan pilihan ke path
+        explore:   backtrack(keadaan baru)
+        unchoose:  batalkan pilihan itu
+```
+
+**Invariant:** setiap kali `backtrack(...)` kembali, `path` dan semua state pendukung (misalnya `used`)
+**sama persis** seperti sebelum dipanggil. Jika kamu lupa membatalkan sesuatu, invariant ini rusak dan
+cabang berikutnya mulai dari keadaan yang salah.
+
+### Empat bentuk yang paling sering muncul
+
+- **Subsets:** tiap elemen dipilih atau tidak. Cara tanpa kembar: `backtrack(start)` dan hanya memilih elemen
+  dari indeks `start` ke kanan. Setiap simpul pohon adalah satu subset.
+- **Permutasi:** semua urutan. Pada tiap tingkat, pilih elemen mana pun yang belum dipakai (`used`).
+  Jawaban dicatat di daun (path berisi semua elemen).
+- **Kombinasi (n pilih k):** seperti subsets, tetapi hanya dicatat saat path berukuran k. Bisa dipangkas:
+  jika sisa angka tidak cukup untuk mengisi k, berhenti.
+- **Combination sum:** pilih angka yang jumlahnya mencapai target. Boleh dipakai berulang: rekursi ke
+  indeks `i` (bukan `i + 1`).
+
+### Menangani duplikat
+
+Bila ada angka kembar, mis. `[1, 2, 2]`, subset `[1, 2]` muncul dua kali (memakai `2` pertama atau kedua).
+Obatnya dua langkah:
+
+1. **Sort** agar angka kembar bertetangga.
+2. **Lewati** angka yang sama dengan sebelumnya **di tingkat yang sama**:
+   - subsets / kombinasi: `if i > start and nums[i] == nums[i - 1]: continue`
+   - permutasi: `if i > 0 and nums[i] == nums[i - 1] and not used[i - 1]: continue`
+
+Perhatikan kondisinya `i > start`, bukan `i > 0`: nilai kembar di tingkat **lebih dalam** boleh dipakai
+(`[2, 2]` sah), yang dilarang hanyalah mencoba nilai kembar yang sama sebagai **pilihan pertama di tingkat yang sama**.
+
+### Kapan masuk akal
+
+Backtracking eksponensial. Aturan kasarnya:
+
+| Jenis | Jumlah hasil | Batas wajar |
+| --- | --- | --- |
+| Subsets | 2ⁿ | n sampai sekitar 20 |
+| Permutasi | n! | n sampai sekitar 9 sampai 10 |
+| Kombinasi C(n, k) | tergantung | tergantung nilainya |
+
+Kalau constraint soal n sampai 10⁵, ini bukan backtracking. Lihat apakah ada greedy atau DP.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+<BacktrackingViz client:visible />
+
+Saat menekan ▶, perhatikan:
+
+- Simpul yang **aktif** adalah posisi sekarang; simpul yang menyala redup adalah **jalur dari akar**
+  (isi `path`). Simpul yang **selesai** sudah dijelajah seluruhnya.
+- Tiap simpul muncul dua kali di langkah: saat **dipilih** (choose) dan saat **dibatalkan** (unchoose). Setelah
+  dibatalkan, kita naik ke induk dan mencoba saudara berikutnya. Itulah "mundur" di backtracking.
+- Di mode **Subsets**, tiap simpul dicatat sebagai hasil. Di mode **Permutasi**, hanya simpul daun (path penuh)
+  yang dicatat.
+- Perhatikan di Subsets, setelah memilih 2 di bawah 1, angka 1 tidak pernah dicoba lagi di bawahnya. Itulah
+  `start` yang mencegah subset kembar seperti `[2, 1]`.
+- Aktifkan **Tebak dulu** di tombol Detail, lalu coba tebak angka yang dicoba berikutnya sebelum menekan ▶.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- diminta **semua** kemungkinan: semua subset, permutasi, kombinasi, partisi
+- constraint kecil (n sampai 15 hingga 20), ukuran jawaban memang eksponensial
+- tiap langkah punya beberapa pilihan dan pilihan awal memengaruhi pilihan berikutnya
+- "cetak / kembalikan semua jalur / susunan yang memenuhi syarat"
+
+<Fragment slot="no">
+
+- hanya diminta **banyaknya** atau yang **terbaik**, dan constraint besar: kemungkinan itu DP atau greedy, bukan backtracking
+- sub-masalah berulang (state sama muncul dari banyak jalur): tambahkan memoization atau pakai DP (Fase 7)
+- tidak ada cara memangkas dan n besar: eksponensial akan TLE
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Subsets
+
+Semua subset unik. Menangani duplikat sekaligus: untuk angka yang berbeda-beda, ia menghasilkan semua 2ⁿ subset.
+
+<CodeTabs src="f3/backtracking_dasar/subsets" />
+
+Baris kunci:
+
+- `result.append(path[:])` dilakukan di **awal** `backtrack`, karena setiap simpul adalah subset.
+- **Salin** `path` (`path[:]` atau `[...path]`). Kalau kamu menyimpan `path` itu sendiri, semua entri
+  `result` menunjuk ke objek yang sama dan akhirnya menjadi kosong.
+- `i > start and nums[i] == nums[i - 1]` melewati nilai kembar di tingkat yang sama.
+
+### Permutasi
+
+<CodeTabs src="f3/backtracking_dasar/permutations" />
+
+Baris kunci:
+
+- `used[i]` menandai elemen yang sudah ada di `path`. Di akhir iterasi, `used[i] = False` membatalkannya.
+- Jawaban dicatat saat `len(path) == n`.
+- Kondisi `not used[i - 1]` memastikan nilai kembar dipakai berurutan: kembar kedua baru boleh dipakai
+  setelah kembar pertama berada di path.
+
+<details>
+<summary>Kombinasi n pilih k</summary>
+
+Semua kombinasi k angka dari 1 sampai n, tanpa urutan.
+
+<CodeTabs src="f3/backtracking_dasar/combinations" />
+
+Baris kunci: **pruning** pada batas loop. Bila masih butuh `k - len(path)` angka, awal terbesar yang masuk akal
+adalah `n - (k - len(path)) + 1`. Di luar itu, angka yang tersisa pasti kurang.
+
+</details>
+
+<details>
+<summary>Combination sum (angka boleh dipakai berulang)</summary>
+
+Semua kombinasi unik dari `candidates` (angka positif unik) yang berjumlah `target`.
+
+<CodeTabs src="f3/backtracking_dasar/combination_sum" />
+
+Baris kunci:
+
+- `backtrack(i, remain - x)` memakai `i` (bukan `i + 1`) karena angka yang sama boleh dipakai lagi.
+- Setelah diurutkan, `if x > remain: break` memangkas: kandidat berikutnya lebih besar lagi.
+- Untuk **Combination Sum II** (tiap angka sekali, ada duplikat): gunakan `i + 1`, dan tambahkan
+  `if i > start and candidates[i] == candidates[i - 1]: continue`.
+
+</details>
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Subsets',
+      waktu: 'O(n · 2ⁿ)',
+      memori: 'O(n) rekursi (+ output)',
+      kenapa: '2ⁿ simpul, tiap simpul menyalin path sampai n elemen',
+    },
+    {
+      kasus: 'Permutasi',
+      waktu: 'O(n · n!)',
+      memori: 'O(n) rekursi (+ output)',
+      kenapa: 'n! daun, tiap daun menyalin n elemen; simpul dalam menambah faktor kecil',
+    },
+    {
+      kasus: 'Kombinasi C(n, k)',
+      waktu: 'O(k · C(n, k))',
+      memori: 'O(k) rekursi (+ output)',
+      kenapa: 'C(n, k) hasil, tiap hasil menyalin k elemen; pruning membuang cabang buntu',
+    },
+    {
+      kasus: 'Combination sum',
+      waktu: 'eksponensial, batas atas longgar',
+      memori: 'O(target / min) rekursi',
+      kenapa: 'kedalaman sampai target / kandidat terkecil; pruning dengan sort sangat membantu',
+    },
+  ]}
+/>
+
+Kolom Waktu menghitung ukuran output; tidak ada algoritma yang bisa lebih cepat dari ukuran jawabannya sendiri.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. **Lupa menyalin `path`.** `result.append(path)` menyimpan referensi; di akhir semua entri sama dengan `path` yang kosong. Selalu `path[:]` atau `[...path]`.
+2. **Lupa unchoose.** Setiap `append` butuh `pop`, setiap `used[i] = True` butuh `used[i] = False`. Pastikan keadaan kembali seperti semula.
+3. **Kondisi duplikat salah.** `i > start` (bukan `i > 0`) untuk subsets dan kombinasi, dan pastikan array sudah diurutkan.
+4. **Rekursi ke `i` vs `i + 1`.** `i + 1` bila elemen hanya boleh dipakai sekali, `i` bila boleh berulang.
+5. **Mengubah koleksi saat iterasi.** Jangan menghapus dari `nums` di dalam loop; gunakan `used` atau indeks.
+6. **Constraint terlalu besar.** Subsets dari 30 elemen berarti satu miliar hasil. Cek constraint sebelum menulis.
+7. **Mencampur "catat di setiap simpul" dan "catat di daun".** Subsets mencatat di setiap simpul; permutasi hanya di daun.
+8. **Tidak memangkas.** Tanpa pruning (misalnya `break` saat `x > remain`), pohon bisa jauh lebih besar dari yang perlu.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Subsets II
+
+Semua subset unik dari `[1, 2, 2]`. Jawabannya 6 subset: `[]`, `[1]`, `[1, 2]`, `[1, 2, 2]`, `[2]`, `[2, 2]`.
+
+1. **Brute force.** Bangkitkan semua 2³ = 8 subset (dengan angka kembar dianggap berbeda), lalu buang kembar
+   lewat himpunan. Benar, tetapi menghasilkan pekerjaan sia-sia: subset kembar tetap dibangun dulu.
+2. **Bottleneck.** `[1, 2]` muncul dua kali karena `2` pertama dan `2` kedua dianggap pilihan berbeda di tingkat yang sama.
+3. **Optimal.** Sort, lalu di tiap tingkat lewati nilai yang sama dengan pilihan sebelumnya di tingkat itu. Kembar tidak pernah dibuat.
+
+Telusuri pilihan di tiap simpul (setelah sort: `[1, 2, 2]`, indeks 0, 1, 2):
+
+| Simpul (path) | `start` | Pilihan `i` | Hasil |
+| --- | --- | --- | --- |
+| `[]` | 0 | 0 (angka 1) | lanjut ke `[1]` |
+| `[]` | 0 | 1 (angka 2) | lanjut ke `[2]` |
+| `[]` | 0 | 2 (angka 2) | **dilewati**: `i > start` dan `nums[2] == nums[1]` |
+| `[1]` | 1 | 1 (angka 2) | lanjut ke `[1, 2]` |
+| `[1]` | 1 | 2 (angka 2) | **dilewati**: sama dengan pilihan sebelumnya |
+| `[1, 2]` | 2 | 2 (angka 2) | lanjut ke `[1, 2, 2]` (boleh: `i == start`) |
+| `[2]` | 2 | 2 (angka 2) | lanjut ke `[2, 2]` (boleh: `i == start`) |
+
+Total simpul yang dibuat: `[]`, `[1]`, `[1, 2]`, `[1, 2, 2]`, `[2]`, `[2, 2]` = 6.
+
+<details>
+<summary>Lihat kode Subsets</summary>
+
+<CodeTabs src="f3/backtracking_dasar/subsets" />
+
+Untuk LeetCode, bungkus ke `class Solution` dengan method `subsetsWithDup` yang memanggil fungsi ini.
+
+</details>
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Sebelum menulis kode, gambar pohon keputusan untuk input terkecil. Centang
+soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />
