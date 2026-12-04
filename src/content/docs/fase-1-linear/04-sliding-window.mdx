@@ -1,0 +1,275 @@
+---
+title: Sliding Window
+description: 'Window yang melebar dan menyempit untuk soal subarray/substring kontigu dalam O(n).'
+sidebar:
+  order: 4
+lesson:
+  id: f1-04
+  phase: 1
+  level: menengah
+  minutes: 70
+  prereq: [f1-01, f1-02, f1-03]
+  tags: [array, string, sliding-window, hash-map]
+signals:
+  - 'yang dicari adalah subarray atau substring KONTIGU (terpanjang, terpendek, atau banyaknya)'
+  - 'syaratnya soal "paling banyak k", "tanpa duplikat", atau "memuat semua karakter ..."'
+  - 'ada window berukuran tetap k yang digeser sepanjang array'
+problems:
+  - title: Maximum Average Subarray I
+    platform: leetcode
+    url: https://leetcode.com/problems/maximum-average-subarray-i/
+    difficulty: easy
+    note: 'window tetap; rata-rata = jumlah / k'
+    verified: false
+  - title: Longest Substring Without Repeating Characters
+    platform: leetcode
+    url: https://leetcode.com/problems/longest-substring-without-repeating-characters/
+    difficulty: medium
+    note: 'ini yang divisualisasikan di atas; coba tulis sendiri tanpa melihat template'
+    verified: false
+  - title: Longest Repeating Character Replacement
+    platform: leetcode
+    url: https://leetcode.com/problems/longest-repeating-character-replacement/
+    difficulty: medium
+    note: 'window valid bila panjang dikurangi frekuensi terbanyak <= k'
+    verified: false
+  - title: Find All Anagrams in a String
+    platform: leetcode
+    url: https://leetcode.com/problems/find-all-anagrams-in-a-string/
+    difficulty: medium
+    note: 'window tetap sepanjang p; bandingkan frekuensi'
+    verified: false
+  - title: Minimum Window Substring
+    platform: leetcode
+    url: https://leetcode.com/problems/minimum-window-substring/
+    difficulty: hard
+    note: 'hitung berapa karakter yang masih kurang; susutkan selagi window valid'
+    verified: false
+  - title: Subarrays with K Different Integers
+    platform: leetcode
+    url: https://leetcode.com/problems/subarrays-with-k-different-integers/
+    difficulty: hard
+    note: 'exactly(k) = atMost(k) - atMost(k - 1)'
+    verified: false
+  - title: Bear and Steady Gene
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/bear-and-steady-gene/problem
+    difficulty: medium
+    note: 'window yang dibuang dari string: sisanya harus cukup seimbang'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+import SlidingWindowViz from '../../../components/viz/SlidingWindowViz.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Soal: dalam string `"abcabcbb"`, cari substring terpanjang yang tidak punya karakter berulang.
+
+Cara naif memeriksa semua substring `[i, j]` dan menguji apakah semua karakternya unik: O(n²) substring,
+masing-masing dicek O(n), jadi O(n³). Dengan sedikit penghematan masih O(n²).
+
+Bayangkan sebuah **jendela** yang dipasang di atas string. Kamu hanya boleh melihat isi di dalam jendela.
+Jendela punya dua tepi: tepi kanan `right` yang selalu maju, dan tepi kiri `left` yang ikut maju hanya
+kalau isi jendela jadi melanggar aturan. Karena kedua tepi tidak pernah mundur, total gerakan paling banyak
+2n, jadi O(n).
+
+Ada dua jenis window:
+
+- **Window tetap** (ukuran k): geser satu langkah dengan menambah elemen kanan dan membuang elemen kiri. Contoh: jumlah terbesar dari k elemen berurutan.
+- **Window variabel**: ukuran berubah. Tepi kanan **memperluas**, tepi kiri **menyusut** selama window tidak valid.
+
+**Gagasan inti:** pertahankan window yang selalu **valid** (atau hampir valid), dan perbarui jawaban setiap kali
+window valid. Informasi tentang isi window disimpan di struktur kecil (jumlah, atau peta frekuensi) yang
+diperbarui dalam O(1) setiap kali elemen masuk atau keluar.
+
+**Invariant:** setelah tiap iterasi `right`, jendela `[left, right]` valid, dan `left` adalah indeks terkecil
+yang membuatnya valid. Artinya semua jendela yang dimulai sebelum `left` dan berakhir di `right` sudah terbukti tidak valid.
+
+Kenapa menyusut itu aman? Kalau `[left, right]` tidak valid, maka `[left, right + 1]` juga tidak valid
+(untuk aturan yang bersifat **monoton**, seperti "tidak ada duplikat" atau "paling banyak k jenis"):
+memperbesar window tidak pernah memperbaiki pelanggaran. Jadi satu-satunya jalan adalah membuang dari kiri.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+<SlidingWindowViz client:visible />
+
+Saat memutar langkahnya, perhatikan tiga hal:
+
+- `R` selalu maju satu karakter per putaran. `L` hanya maju saat ada karakter berulang dan tidak pernah mundur.
+- Kotak `count` menunjukkan isi window. Begitu ada karakter bertanda **(ulang)**, window tidak valid dan menyusut sampai hilang.
+- Window yang terbaik disorot di langkah terakhir. Sel di kiri `L` sudah dibuang untuk selamanya.
+
+Coba string `pwwkew` dan `aaaa` untuk melihat kasus di mana window menyusut sampai satu karakter.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- diminta **subarray atau substring kontigu**: terpanjang, terpendek, atau banyaknya
+- syaratnya **"paling banyak k"**, **"tanpa duplikat"**, atau **"memuat semua karakter ..."**
+- ada **window berukuran tetap k** yang digeser (rata-rata, jumlah, anagram)
+
+<Fragment slot="no">
+
+- array bisa berisi **angka negatif** dan syaratnya soal jumlah: window tidak monoton lagi, pakai prefix sum + hash map (f1-05)
+- yang dicari subsequence (boleh loncat), bukan kontigu: biasanya DP (Fase 7)
+- aturan validnya **tidak monoton**, mis. "jumlah tepat K" dengan angka bebas tanda: pakai prefix sum
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Window tetap
+
+Jumlah terbesar dari subarray berukuran tepat `k`.
+
+<CodeTabs src="f1/sliding_window/fixed_window_max_sum" />
+
+Baris kunci:
+
+- Jumlah awal dihitung sekali dari `k` elemen pertama, bukan dihitung ulang tiap geser.
+- Menggeser = tambah elemen yang masuk di kanan, kurangi elemen yang keluar di kiri (`nums[right - k]`).
+
+### Window variabel: expand lalu shrink
+
+Substring terpanjang dengan paling banyak `k` karakter berbeda. Ini kerangka untuk hampir semua soal window variabel.
+
+<CodeTabs src="f1/sliding_window/longest_window_at_most_k" />
+
+Baris kunci:
+
+- `while`, bukan `if`: satu karakter yang masuk bisa memaksa lebih dari satu karakter keluar.
+- Saat hitungan sebuah karakter mencapai 0, **hapus kuncinya**. Syarat validnya memakai ukuran map (jumlah jenis), jadi kunci dengan nilai 0 akan merusak hitungan.
+- Pembaruan `best` dilakukan **setelah** window valid lagi.
+
+Untuk "tanpa duplikat" (yang divisualisasikan di atas), syaratnya cukup diganti: susutkan selama `count[ch] > 1`.
+
+<details>
+<summary>Window terpendek yang memuat semua karakter: Minimum Window Substring</summary>
+
+Di sini aturannya dibalik. Window valid bila **sudah memuat** semua yang dibutuhkan, dan kita ingin yang
+**terpendek**. Jadi pembaruan jawaban dilakukan **di dalam** loop shrink: selama masih valid, catat lalu susutkan.
+
+<CodeTabs src="f1/sliding_window/min_window_cover" />
+
+Variabel `missing` menghitung berapa karakter `t` yang masih kurang. Memeriksa `missing == 0` jauh lebih murah
+daripada membandingkan dua map penuh di tiap langkah.
+
+</details>
+
+<details>
+<summary>Tepat K: exactly(k) = atMost(k) - atMost(k - 1)</summary>
+
+"Tepat k jenis" tidak monoton: memperbesar window bisa menambah jenis, tapi membuang dari kiri bisa
+mengurangi jenis. Tapi **"paling banyak k"** monoton, jadi bisa ditangani template di atas.
+Banyak subarray dengan tepat `k` jenis = banyak dengan paling banyak `k` dikurangi banyak dengan paling banyak `k - 1`.
+
+<CodeTabs src="f1/sliding_window/count_exactly_k" />
+
+Di dalam `at_most`, setiap `right` menambahkan `right - left + 1` subarray valid, yaitu semua subarray
+yang berakhir di `right` dan dimulai di antara `left` dan `right`.
+
+</details>
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Window tetap',
+      waktu: 'O(n)',
+      memori: 'O(1)',
+      kenapa: 'satu lintasan; tiap geser hanya satu tambah dan satu kurang',
+    },
+    {
+      kasus: 'Window variabel (at most k)',
+      waktu: 'O(n)',
+      memori: 'O(k) untuk peta frekuensi',
+      kenapa: 'right maju n kali dan left maju paling banyak n kali; tiap indeks masuk dan keluar sekali (amortized)',
+    },
+    {
+      kasus: 'Minimum window cover',
+      waktu: 'O(n + m)',
+      memori: 'O(jenis karakter)',
+      kenapa: 'm = panjang t untuk membangun need; sisanya satu lintasan dua pointer',
+    },
+    {
+      kasus: 'Exactly K',
+      waktu: 'O(n)',
+      memori: 'O(k)',
+      kenapa: 'dua kali at_most, masing-masing O(n)',
+    },
+  ]}
+/>
+
+Waktu loop `while` di dalam `for` terlihat seperti O(n²), tapi totalnya O(n) karena `left` tidak pernah mundur.
+Semua angka memakai hash map, jadi waktunya rata-rata, bukan worst-case. Untuk alfabet tetap (a sampai z) bisa dianggap O(1) per operasi.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. Memakai `if` alih-alih `while` untuk menyusutkan window. Satu karakter baru bisa membutuhkan beberapa langkah `left`.
+2. Lupa menghapus kunci yang hitungannya 0, padahal syaratnya memakai `len(count)`. Window terlihat punya terlalu banyak jenis.
+3. Menghitung panjang window sebagai `right - left` tanpa `+ 1`. Panjang inklusif adalah `right - left + 1`.
+4. Memakai sliding window untuk array dengan **angka negatif** dan syarat jumlah. Menambah elemen bisa menurunkan jumlah, jadi menyusut tidak lagi aman. Pakai prefix sum + hash map.
+5. Pada soal window terpendek, memperbarui jawaban di luar `while` sehingga window yang sudah tidak valid ikut tercatat.
+6. TypeScript: `s[i]` bertipe `string | undefined` di mode strict. Pakai `s[i]!` bila yakin indeks valid, atau `s.charAt(i)`.
+7. Mengira `exactly(k)` bisa dikerjakan langsung dengan template window. Aturannya tidak monoton, pakai selisih dua `at_most`.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Substring dengan paling banyak 2 karakter berbeda
+
+Cari panjang substring terpanjang dari `"eceba"` yang berisi paling banyak 2 jenis karakter. Jawabannya 3 (`"ece"`).
+
+1. **Brute force.** Periksa semua substring `[i, j]`, hitung jenis karakternya dengan set. O(n²) substring, tiap cek sampai O(n): O(n³), atau O(n²) bila set dibangun sambil `j` maju.
+2. **Bottleneck.** Untuk `i` yang berdekatan, kita memeriksa ulang hampir semua karakter yang sama. Kalau `[i, j]` tidak valid, `[i, j + 1]` pasti tidak valid juga, jadi semua `j` yang lebih besar bisa dilewati.
+3. **Optimal.** Window dengan dua pointer: `right` memperluas, `left` menyusut sampai jenisnya kembali paling banyak 2. O(n).
+
+Telusuri dengan `k = 2`:
+
+| `right` | karakter | isi `count` setelah menyusut | `left` | panjang | `best` |
+| --- | --- | --- | --- | --- | --- |
+| 0 | `e` | `{e:1}` | 0 | 1 | 1 |
+| 1 | `c` | `{e:1, c:1}` | 0 | 2 | 2 |
+| 2 | `e` | `{e:2, c:1}` | 0 | 3 | 3 |
+| 3 | `b` | `{e:1, c:1, b:1}` melebihi 2: buang `e`, buang `c` → `{e:1, b:1}` | 2 | 2 | 3 |
+| 4 | `a` | `{e:1, b:1, a:1}` melebihi 2: buang `e` → `{b:1, a:1}` | 3 | 2 | 3 |
+
+Hasil akhir `best = 3`. Pada `right = 3`, `left` maju dua kali karena membuang `e` pertama saja belum cukup: `c` masih
+membuat jenisnya tiga. Itu alasan memakai `while`.
+
+Kode lengkapnya adalah template window variabel di bagian 4. Untuk LeetCode, bungkus ke `class Solution`
+dengan method yang memanggil fungsi ini.
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />

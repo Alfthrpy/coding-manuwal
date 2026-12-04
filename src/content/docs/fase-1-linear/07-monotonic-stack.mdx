@@ -1,0 +1,285 @@
+---
+title: Monotonic Stack
+description: 'Stack yang isinya selalu terurut untuk mencari elemen terdekat yang lebih besar atau lebih kecil dalam O(n).'
+sidebar:
+  order: 7
+lesson:
+  id: f1-07
+  phase: 1
+  level: menengah
+  minutes: 75
+  prereq: [f1-06]
+  tags: [stack, monotonic-stack, array, histogram]
+signals:
+  - 'untuk tiap elemen, cari elemen TERDEKAT di kiri/kanan yang lebih besar atau lebih kecil'
+  - 'soal histogram, "berapa hari sampai suhu naik", atau persegi panjang terbesar'
+  - 'jumlah/maksimum atas SEMUA subarray yang bergantung pada minimum atau maksimum subarray'
+problems:
+  - title: Next Greater Element I
+    platform: leetcode
+    url: https://leetcode.com/problems/next-greater-element-i/
+    difficulty: easy
+    note: 'hitung next greater untuk seluruh array kedua, simpan di map'
+    verified: false
+  - title: Daily Temperatures
+    platform: leetcode
+    url: https://leetcode.com/problems/daily-temperatures/
+    difficulty: medium
+    note: 'yang diminta selisih indeks, jadi simpan indeks di stack'
+    verified: false
+  - title: Sum of Subarray Minimums
+    platform: leetcode
+    url: https://leetcode.com/problems/sum-of-subarray-minimums/
+    difficulty: medium
+    note: 'teknik kontribusi; atur strict di satu sisi dan non-strict di sisi lain'
+    verified: false
+  - title: Largest Rectangle in Histogram
+    platform: leetcode
+    url: https://leetcode.com/problems/largest-rectangle-in-histogram/
+    difficulty: hard
+    note: 'saat batang di-pop, lebarnya dari batang lebih pendek di kiri sampai posisi sekarang'
+    verified: false
+  - title: Maximal Rectangle
+    platform: leetcode
+    url: https://leetcode.com/problems/maximal-rectangle/
+    difficulty: hard
+    note: 'ubah tiap baris menjadi histogram'
+    verified: false
+  - title: Largest Rectangle
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/largest-rectangle/problem
+    difficulty: medium
+    note: 'histogram yang sama; baca input sekaligus'
+    verified: false
+  - title: Poisonous Plants
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/poisonous-plants/problem
+    difficulty: hard
+    note: 'stack menyimpan tanaman dan berapa hari ia bertahan'
+    verified: false
+  - title: Min Max Riddle
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/min-max-riddle/problem
+    difficulty: medium
+    note: 'jangkauan tiap elemen sebagai minimum, lalu isi jawaban per ukuran window'
+    verified: false
+  - title: AND xor OR
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/and-xor-or/problem
+    difficulty: hard
+    note: 'hanya pasangan minimum dan elemen terdekat yang perlu dicek'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+import MonotonicStackViz from '../../../components/viz/MonotonicStackViz.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Soal: untuk tiap angka di array `[2, 1, 2, 4, 3]`, cari angka **pertama di kanannya** yang lebih besar.
+Jawabannya `[4, 2, 4, -1, -1]`.
+
+Cara naif memindai ke kanan dari tiap indeks sampai ketemu: O(n²) di worst-case (array menurun).
+
+Bayangkan antrean orang yang menunggu seseorang yang lebih tinggi muncul. Siapa pun yang sudah punya
+orang lebih tinggi di depannya tidak perlu menunggu lagi, jadi ia keluar dari antrean. Yang tersisa di
+antrean pasti **makin pendek ke belakang**, karena kalau ada yang lebih tinggi muncul setelahnya, yang pendek sudah pergi.
+
+Itulah **monotonic stack**: stack yang isinya selalu terurut (menurun atau menaik dari bawah ke atas).
+Setiap elemen baru memop elemen-elemen yang melanggar urutan, lalu masuk ke stack.
+
+**Gagasan inti:** saat sebuah elemen di-pop, kita **menemukan jawabannya**: elemen yang menyebabkan pop itu
+adalah tetangga terdekatnya yang lebih besar (atau lebih kecil).
+
+**Invariant:** setelah memproses indeks `i`, stack berisi indeks-indeks yang jawabannya belum ketahuan,
+dan nilainya terurut menurun dari bawah ke atas. Semua indeks yang di-pop sudah punya jawaban final.
+
+Kenapa **O(n)** walau ada `while` di dalam `for`? Setiap indeks di-push tepat satu kali dan di-pop paling
+banyak satu kali. Total pop tidak melebihi n, jadi total kerja O(n), bukan O(n²).
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+<MonotonicStackViz client:visible />
+
+Saat memutar langkahnya, perhatikan tiga hal:
+
+- Isi stack selalu menurun dari bawah ke atas. Angka yang lebih kecil dari angka baru di-pop sebelum angka baru masuk.
+- Saat sebuah angka di-pop, selnya di array hasil langsung terisi dengan angka yang memopnya.
+- Di akhir, angka yang masih tertinggal di stack tidak pernah menemukan yang lebih besar, jadi hasilnya `-1`.
+
+Coba `5, 4, 3, 2, 1` (tidak ada yang pernah di-pop) dan `1, 2, 3, 4, 5` (setiap angka langsung memop angka sebelumnya).
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- untuk tiap elemen, cari **elemen terdekat** di kiri atau kanan yang **lebih besar atau lebih kecil**
+- **histogram**, "berapa hari sampai lebih hangat", atau persegi panjang terbesar
+- jumlah atau maksimum atas **semua subarray** yang bergantung pada **minimum atau maksimum** subarray itu
+
+<Fragment slot="no">
+
+- yang dicari hanya elemen terbesar di satu window bergeser (bukan tetangga terdekat): pakai monotonic deque (f1-08)
+- yang dicari pasangan dengan jumlah tertentu: two pointers (f1-03) atau hashing (f1-02)
+- urutan kemunculan tidak penting dan hanya butuh minimum global: cukup satu variabel
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### Next greater element
+
+Kerangka paling dasar. Stack menyimpan **indeks**, nilainya menurun dari bawah ke atas.
+
+<CodeTabs src="f1/monotonic_stack/next_greater" />
+
+Baris kunci:
+
+- Stack menyimpan **indeks**, bukan nilai. Dengan indeks kamu bisa menghitung jarak (Daily Temperatures) dan lebar (histogram).
+- `nums[stack[-1]] < x` memop hanya yang **lebih kecil secara strict**. Untuk elemen yang sama nilainya, jawabannya `-1` karena yang sama tidak dihitung lebih besar.
+- Elemen yang tersisa di stack di akhir tidak punya next greater, nilai awal `-1` sudah benar.
+
+Variasi lain tinggal mengubah dua hal: **arah** pembacaan dan **tanda** perbandingan.
+
+| Yang dicari | Arah baca | Stack berisi | Pop selama |
+| --- | --- | --- | --- |
+| next greater | kiri ke kanan | menurun | `nums[top] < x` |
+| next smaller | kiri ke kanan | menaik | `nums[top] > x` |
+| previous greater | kiri ke kanan | menurun | `nums[top] <= x` |
+| previous smaller | kiri ke kanan | menaik | `nums[top] >= x` |
+
+### Previous smaller
+
+Untuk tiap elemen, **indeks** tetangga kiri terdekat yang lebih kecil. Setelah memop, elemen yang tersisa di
+atas stack itulah jawabannya, tanpa menunggu.
+
+<CodeTabs src="f1/monotonic_stack/prev_smaller" />
+
+Perhatikan perbedaan dengan `next_greater`: di sini jawaban dibaca **sebelum push** (dari top stack), sedangkan di
+`next_greater` jawaban ditulis **saat pop**. Keduanya sah. Pilih yang membuat kodenya paling jelas untuk soalmu.
+
+### Persegi panjang terbesar di histogram
+
+<CodeTabs src="f1/monotonic_stack/largest_rectangle" />
+
+Baris kunci:
+
+- Stack menyimpan indeks batang dengan tinggi **menaik**. Batang di-pop saat bertemu batang yang lebih pendek.
+- Saat batang `height` di-pop, batas kiri jangkauannya adalah elemen di bawahnya di stack (batang lebih pendek terdekat di kiri), batas kanannya `i` (batang lebih pendek terdekat di kanan). Lebar = `i - left - 1`.
+- Batang semu setinggi 0 di akhir (`i == n`) memaksa semua sisa di stack ikut di-pop.
+
+<details>
+<summary>Teknik kontribusi: Sum of Subarray Minimums</summary>
+
+Menjumlahkan minimum dari semua subarray (ada O(n²) subarray) tampak berat. Balik sudut pandangnya:
+**berapa banyak subarray yang minimumnya adalah `arr[i]`?** Jawabannya `kiri[i] * kanan[i]`, dengan `kiri[i]` jumlah
+pilihan titik awal dan `kanan[i]` jumlah pilihan titik akhir. Kontribusi `arr[i]` adalah `arr[i] * kiri[i] * kanan[i]`.
+
+Contoh `[3, 1, 2, 4]`: kontribusi `3` = 3 · 1 · 1 = 3, `1` = 1 · 2 · 3 = 6, `2` = 2 · 1 · 2 = 4, `4` = 4 · 1 · 1 = 4. Total 17.
+
+<CodeTabs src="f1/monotonic_stack/sum_subarray_mins" />
+
+**Duplikat:** bila ada nilai sama, satu subarray tidak boleh dihitung oleh dua elemen. Aturannya: pada satu
+sisi berhenti di elemen **lebih kecil atau sama**, pada sisi lain berhenti di elemen yang **strictly lebih kecil**.
+Dengan begitu, minimum sebuah subarray selalu diklaim oleh tepat satu elemen (yang paling kiri di antara yang sama).
+Cek dengan `[2, 2, 2]`: harus 12 (6 subarray, masing-masing minimum 2).
+
+</details>
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Next greater / prev smaller',
+      waktu: 'O(n)',
+      memori: 'O(n)',
+      kenapa: 'tiap indeks di-push sekali dan di-pop paling banyak sekali (amortized); stack bisa sebesar n',
+    },
+    {
+      kasus: 'Largest rectangle',
+      waktu: 'O(n)',
+      memori: 'O(n)',
+      kenapa: 'satu lintasan dengan satu batang semu di akhir',
+    },
+    {
+      kasus: 'Sum of subarray minimums',
+      waktu: 'O(n)',
+      memori: 'O(n)',
+      kenapa: 'dua lintasan stack (kiri dan kanan) plus satu lintasan menjumlahkan kontribusi',
+    },
+  ]}
+/>
+
+Semuanya adalah worst-case, bukan rata-rata. Tidak ada hash map di sini.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. Menyimpan **nilai** di stack padahal soal butuh jarak atau lebar. Simpan indeks, ambil nilainya lewat `nums[idx]`.
+2. Salah memilih strict atau non-strict pada duplikat. Untuk Sum of Subarray Minimums, pakai `>` di satu sisi dan `>=` di sisi lain. Kalau dua-duanya sama, subarray dihitung dua kali atau tidak sama sekali.
+3. Lupa batang semu (sentinel) di histogram. Batang yang masih di stack di akhir tidak pernah dihitung luasnya.
+4. Python: `stack[-1]` pada stack kosong menghasilkan `IndexError`. Selalu periksa `while stack and ...` dengan `stack` di depan.
+5. Salah arah monotonic. Next greater butuh stack **menurun** (yang lebih kecil dibuang). Next smaller butuh stack **menaik**.
+6. Array melingkar (Next Greater Element II): proses indeks `0` sampai `2n - 1` dengan `i % n`, tapi hanya push untuk `i < n`.
+7. TypeScript: `Array.pop()` bertipe `number | undefined`. Beri `!` setelah memastikan stack tidak kosong.
+8. Hasil perkalian besar di TypeScript: `arr[i] * kiri * kanan` aman hanya jika di bawah `2^53`. Kerjakan modulo di tiap langkah dan cek batasan soal.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Largest Rectangle in Histogram
+
+Diberikan tinggi batang `[2, 1, 5, 6, 2, 3]` (lebar tiap batang 1), cari luas persegi panjang terbesar. Jawabannya 10 (batang `5` dan `6`, tinggi 5, lebar 2).
+
+1. **Brute force.** Untuk tiap pasangan `(i, j)`, luasnya `min(tinggi[i..j]) * (j - i + 1)`. O(n²) bila minimum dibawa sambil `j` maju. Untuk n = 100.000, itu 5 miliar pasangan.
+2. **Bottleneck.** Untuk tiap batang sebagai tinggi persegi panjang, kita hanya perlu tahu sejauh mana ia bisa melebar: batang lebih pendek terdekat di kiri dan di kanan. Itu persis previous smaller dan next smaller.
+3. **Optimal.** Stack menaik: saat batang yang lebih pendek datang, setiap batang yang di-pop sudah mengetahui batas kanannya (`i`), dan batas kirinya adalah elemen di bawahnya di stack. Hitung luas saat di-pop. O(n).
+
+Telusuri algoritmanya (`i = 6` adalah batang semu setinggi 0):
+
+| `i` | tinggi baru | aksi di stack (indeks) | luas yang dihitung | `best` |
+| --- | --- | --- | --- | --- |
+| 0 | 2 | push → `[0]` | | 0 |
+| 1 | 1 | pop 0 (tinggi 2, kiri `-1`, lebar 1) → push → `[1]` | 2 | 2 |
+| 2 | 5 | push → `[1, 2]` | | 2 |
+| 3 | 6 | push → `[1, 2, 3]` | | 2 |
+| 4 | 2 | pop 3 (tinggi 6, kiri 2, lebar 1), pop 2 (tinggi 5, kiri 1, lebar 2) → push → `[1, 4]` | 6, 10 | 10 |
+| 5 | 3 | push → `[1, 4, 5]` | | 10 |
+| 6 | 0 | pop 5 (tinggi 3, lebar 1), pop 4 (tinggi 2, lebar 4), pop 1 (tinggi 1, lebar 6) | 3, 8, 6 | **10** |
+
+Saat batang tinggi 5 di-pop pada `i = 4`, kiri adalah indeks 1 (tinggi 1, yang lebih pendek), jadi lebarnya
+`4 - 1 - 1 = 2`: persis batang indeks 2 dan 3. Itu luas 5 · 2 = 10.
+
+Kode lengkapnya adalah template histogram di bagian 4. Untuk LeetCode, bungkus ke `class Solution`
+dengan method `largestRectangleArea(self, heights)`.
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />
