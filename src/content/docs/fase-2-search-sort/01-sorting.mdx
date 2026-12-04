@@ -1,0 +1,344 @@
+---
+title: Algoritma Sorting
+description: Cara kerja sorting O(n²) dan O(n log n), kapan memilih yang mana, dan merge sort sebagai alat untuk menghitung inversi.
+sidebar:
+  order: 1
+lesson:
+  id: f2-01
+  phase: 2
+  level: dasar
+  minutes: 90
+  prereq: [f1-01]
+  tags: [sorting, merge-sort, quick-sort, counting-sort, divide-and-conquer, inversi]
+signals:
+  - 'diminta jumlah pasangan (i < j) dengan nums[i] > nums[j], atau "berapa langkah tukar minimum"'
+  - 'nilai berada di rentang kecil (misalnya <= 10^6) sementara n besar'
+  - 'butuh urutan yang stabil: elemen sama harus tetap berurutan seperti aslinya'
+  - 'untuk tiap elemen, hitung berapa elemen di kanannya yang lebih kecil'
+problems:
+  - title: Sort an Array
+    platform: leetcode
+    url: https://leetcode.com/problems/sort-an-array/
+    difficulty: medium
+    note: 'tulis sendiri merge sort atau quick sort; sort bawaan jangan dipakai dulu'
+    verified: false
+  - title: Sort List
+    platform: leetcode
+    url: https://leetcode.com/problems/sort-list/
+    difficulty: medium
+    note: 'merge sort pada linked list; cari tengah dengan slow dan fast pointer'
+    verified: false
+  - title: Count of Smaller Numbers After Self
+    platform: leetcode
+    url: https://leetcode.com/problems/count-of-smaller-numbers-after-self/
+    difficulty: hard
+    note: 'merge sort sambil membawa indeks asli, hitung saat elemen kiri diambil'
+    verified: false
+  - title: Reverse Pairs
+    platform: leetcode
+    url: https://leetcode.com/problems/reverse-pairs/
+    difficulty: hard
+    note: 'mirip inversi, tapi syaratnya nums[i] > 2 * nums[j]; hitung dulu, baru gabung'
+    verified: false
+  - title: 'Merge Sort: Counting Inversions'
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/ctci-merge-sort/problem
+    difficulty: hard
+    note: 'persis template count_inversions; perhatikan jawaban bisa melebihi 2^31'
+    verified: false
+  - title: Fraudulent Activity Notifications
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/fraudulent-activity-notifications/problem
+    difficulty: medium
+    note: 'nilai kecil dan jendela bergeser: counting sort pada frekuensi, bukan sort ulang tiap jendela'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Di hampir semua bahasa, mengurutkan array cukup satu baris: `nums.sort()`. Lalu kenapa kita masih
+belajar cara kerjanya?
+
+- **Sorting adalah langkah persiapan.** Setelah data terurut, banyak soal jadi mudah: binary search,
+  two pointers, menggabungkan interval, mencari duplikat.
+- **Ide di balik sorting dipakai di tempat lain.** Merge sort menghasilkan cara menghitung _inversi_,
+  yaitu pasangan yang urutannya terbalik. Soal seperti ini tidak bisa diselesaikan dengan memanggil `sort`.
+- **Kamu perlu tahu biaya dan sifatnya.** Stabil atau tidak, butuh memori tambahan atau tidak, kapan
+  O(n²) masih boleh dan kapan tidak.
+
+### Dua keluarga
+
+**O(n²): bubble, selection, insertion.** Ketiganya sederhana dan memakai dua loop bersarang.
+
+- _Selection sort_ mencari elemen terkecil di bagian yang belum urut, lalu menaruhnya di depan.
+- _Bubble sort_ menukar tetangga yang terbalik, berulang-ulang, sampai tidak ada yang terbalik.
+- _Insertion sort_ menjaga bagian kiri tetap terurut, dan menyisipkan elemen berikutnya ke tempatnya,
+  seperti merapikan kartu di tangan.
+
+Ketiganya O(n²) karena di worst-case setiap elemen dibandingkan dengan hampir semua elemen lain.
+Untuk n = 100.000 itu sekitar 10 miliar perbandingan, terlalu lambat. Dari ketiganya, hanya insertion
+sort yang masih berguna: O(n) bila data hampir terurut, dan cepat untuk array yang sangat kecil (itu
+sebabnya sort bawaan memakainya di dalam).
+
+**O(n log n): merge sort dan quick sort.** Keduanya memakai _divide and conquer_: bagi masalah jadi dua,
+selesaikan, lalu gabungkan. Kenapa log n? Karena membelah n elemen terus menerus jadi dua hanya butuh
+sekitar log₂ n tingkat. Tiap tingkat total pekerjaannya O(n).
+
+Ada batas yang tidak bisa ditembus: **sorting berbasis perbandingan tidak bisa lebih cepat dari
+Ω(n log n)** di worst-case. Satu-satunya jalan keluar adalah tidak membandingkan sama sekali, seperti
+counting sort.
+
+### Gagasan inti tiap algoritma
+
+- **Merge sort:** urutkan setengah kiri, urutkan setengah kanan, lalu _gabungkan_ dua daftar terurut
+  dengan dua pointer. Pekerjaan sebenarnya ada di penggabungan.
+- **Quick sort:** pilih pivot, pisahkan array jadi "lebih kecil dari pivot", "sama", dan "lebih besar",
+  lalu urutkan dua sisi. Pekerjaan sebenarnya ada di pemisahan (partisi).
+- **Counting sort:** kalau nilainya bilangan bulat di rentang kecil, hitung berapa kali tiap nilai
+  muncul, lalu tulis ulang sesuai urutan nilai. Tanpa perbandingan.
+
+**Invariant merge:** pada setiap langkah, `merged` berisi elemen-elemen terkecil dari `left` dan
+`right` dalam urutan benar, dan elemen berikutnya yang harus diambil adalah yang lebih kecil dari
+`left[i]` dan `right[j]`.
+
+### Stabil atau tidak
+
+Sort **stabil** menjaga urutan relatif elemen yang nilainya sama. Contoh: kamu mengurutkan daftar
+nama berdasarkan umur; dua orang berumur 20 tetap berurutan seperti di daftar awal. Ini penting untuk
+sort bertingkat (urutkan berdasarkan kriteria kedua dulu, lalu kriteria pertama).
+
+| Algoritma         | Stabil                                                       |
+| ----------------- | ------------------------------------------------------------ |
+| Insertion, bubble | ya                                                           |
+| Selection         | tidak                                                        |
+| Merge sort        | ya (asal saat seri mengambil dari kiri)                      |
+| Quick sort        | tidak (versi in-place)                                       |
+| Counting sort     | ya (versi prefix sum untuk objek); untuk angka polos tidak terlihat |
+
+Sort bawaan: Python memakai **Timsort** (stabil, O(n log n), cepat untuk data yang sebagian sudah
+terurut). JavaScript/TypeScript: `Array.prototype.sort` stabil sejak ES2019 dan di V8 juga memakai Timsort.
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+Lesson ini memakai diagram dan tabel penelusuran, bukan visualizer interaktif. Penggabungan dua daftar
+terurut adalah inti merge sort dan hitung inversi; tabel langkah demi langkahnya ada di
+[Contoh dibedah](#7-contoh-dibedah-hitung-inversi).
+
+Bentuk pohon pemecahan merge sort untuk `[5, 2, 3, 1]`:
+
+```text
+            [5, 2, 3, 1]
+           /            \
+       [5, 2]          [3, 1]
+       /    \          /    \
+     [5]    [2]      [3]    [1]
+       \    /          \    /
+       [2, 5]          [1, 3]
+           \            /
+            [1, 2, 3, 5]
+```
+
+Pohon ini punya log₂ n tingkat. Di tiap tingkat, semua elemen digabung tepat sekali, jadi tiap
+tingkat memakan O(n). Total O(n log n).
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- jumlah **pasangan terbalik** (inversi), atau berapa tukar-tetangga minimum untuk mengurutkan
+- nilai berada di **rentang kecil** sementara n besar: pertimbangkan counting sort
+- butuh urutan **stabil** pada sort bertingkat
+- untuk tiap elemen, hitung berapa elemen di **kanannya yang lebih kecil**: merge sort sambil membawa indeks
+
+<Fragment slot="no">
+
+- hanya butuh elemen terkecil/terbesar atau k elemen teratas: pakai heap (Fase 4) atau quickselect, tidak perlu sort penuh
+- hanya perlu mengurutkan sekali lalu pakai hasilnya: panggil sort bawaan, tidak usah tulis sendiri
+- data terus berubah dan kamu butuh urutan selalu terjaga: pakai struktur data terurut, bukan sort berulang
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+Di judge, hampir selalu cukup memakai sort bawaan. Template di bawah ini untuk dipahami dan untuk soal
+yang meminta sorting ditulis sendiri.
+
+### Merge sort
+
+Mengembalikan array baru yang terurut. Stabil.
+
+<CodeTabs src="f2/sorting/merge_sort" />
+
+Baris kunci:
+
+- `left[i] <= right[j]` (bukan `<`): saat seri, ambil dari kiri. Ini yang membuat merge sort stabil.
+- Setelah loop utama, salah satu sisi mungkin masih punya sisa. Sisa itu sudah terurut dan lebih besar
+  dari semua yang sudah diambil, jadi cukup disalin.
+
+### Quick sort
+
+In-place, pivot acak, partisi tiga arah (kecil / sama / besar).
+
+<CodeTabs src="f2/sorting/quick_sort" />
+
+Baris kunci:
+
+- **Pivot acak** membuat worst-case O(n²) sangat tidak mungkin, apa pun urutan input. Pivot di
+  indeks pertama atau terakhir bisa dijebak oleh array yang sudah terurut.
+- **Partisi tiga arah** menaruh semua nilai yang sama dengan pivot di tengah dan tidak ikut diurutkan
+  lagi. Tanpa ini, array yang isinya banyak duplikat (mis. semua `1` dan `2`) menjadi O(n²).
+- Rekursi hanya ke sisi yang lebih kecil, sisi besar dilanjutkan di loop `while`. Kedalaman stack tetap
+  O(log n), jadi tidak kena `RecursionError` di Python.
+
+<details>
+<summary>Counting sort: tanpa perbandingan</summary>
+
+Untuk bilangan bulat dengan rentang `max - min` kecil.
+
+<CodeTabs src="f2/sorting/counting_sort" />
+
+Kuncinya `x - low`: nilai digeser agar indeks mulai dari 0, jadi bilangan negatif atau nilai besar
+dengan rentang kecil tetap aman. Biayanya O(n + k) dengan k = rentang, jadi jangan dipakai bila
+rentangnya lebih besar daripada jumlah elemen secara berlebihan (misalnya nilai sampai 10⁹).
+
+Ide yang sama muncul di soal "Fraudulent Activity Notifications": simpan _frekuensi_ tiap nilai, lalu
+cari median dengan menelusuri frekuensi, tanpa mengurutkan ulang.
+
+</details>
+
+<details>
+<summary>Menghitung inversi dengan merge sort</summary>
+
+Inversi adalah pasangan `(i, j)` dengan `i < j` dan `nums[i] > nums[j]`. Cara menghitungnya dibahas
+di [Contoh dibedah](#7-contoh-dibedah-hitung-inversi).
+
+<CodeTabs src="f2/sorting/count_inversions" />
+
+</details>
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'Insertion, bubble, selection',
+      waktu: 'O(n²)',
+      memori: 'O(1)',
+      kenapa: 'dua loop bersarang; insertion sort O(n) bila data hampir terurut',
+    },
+    {
+      kasus: 'Merge sort',
+      waktu: 'O(n log n)',
+      memori: 'O(n)',
+      kenapa: 'log n tingkat, tiap tingkat menggabungkan semua elemen; butuh array bantu',
+    },
+    {
+      kasus: 'Quick sort (pivot acak)',
+      waktu: 'O(n log n) rata-rata, O(n²) worst-case',
+      memori: 'O(log n) stack',
+      kenapa: 'worst-case terjadi bila pivot selalu ekstrem; pivot acak membuatnya sangat jarang',
+    },
+    {
+      kasus: 'Counting sort',
+      waktu: 'O(n + k)',
+      memori: 'O(k)',
+      kenapa: 'k = max - min + 1; satu lintasan hitung, satu lintasan tulis ulang',
+    },
+    {
+      kasus: 'Hitung inversi',
+      waktu: 'O(n log n)',
+      memori: 'O(n)',
+      kenapa: 'merge sort yang sama, ditambah satu penjumlahan per elemen yang diambil dari kanan',
+    },
+    {
+      kasus: 'Sort bawaan (Timsort)',
+      waktu: 'O(n log n), O(n) bila hampir terurut',
+      memori: 'O(n)',
+      kenapa: 'menggabungkan run yang sudah terurut; stabil',
+    },
+  ]}
+/>
+
+Semua kolom Waktu adalah worst-case kecuali disebut lain.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. TypeScript: `arr.sort()` tanpa comparator mengurutkan sebagai **string**, jadi `[10, 2, 1]` menjadi `[1, 10, 2]`. Selalu tulis `(a, b) => a - b`.
+2. Comparator JavaScript harus mengembalikan angka negatif, nol, atau positif. Comparator yang mengembalikan boolean (`(a, b) => a > b`) bekerja di sebagian mesin dan salah di yang lain.
+3. Python: `nums.sort()` mengubah list dan mengembalikan `None`. Menulis `nums = nums.sort()` membuat `nums` jadi `None`. Pakai `sorted(nums)` bila butuh salinan.
+4. Quick sort dengan pivot tetap (pertama atau terakhir) pada input yang sudah terurut jadi O(n²) dan bisa kena `RecursionError`. Pakai pivot acak.
+5. Quick sort dua arah dengan banyak duplikat jadi O(n²). Pakai partisi tiga arah.
+6. Hitung inversi: elemen yang **sama** bukan inversi. Saat `left[i] == right[j]`, ambil dari kiri dan jangan tambah hitungan.
+7. Jawaban inversi bisa mencapai sekitar n²/2. Di C++/Java itu butuh 64-bit; Python aman; di TypeScript aman sampai sekitar 9 × 10¹⁵ (n kira-kira 10⁸).
+8. Counting sort pada nilai besar tanpa memeriksa rentang bisa menghabiskan memori. Cek `max - min` dulu.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: hitung inversi
+
+Hitung jumlah pasangan `(i, j)` dengan `i < j` dan `nums[i] > nums[j]`. Contoh: `[2, 4, 1, 3, 5]` punya
+3 inversi: `(2, 1)`, `(4, 1)`, `(4, 3)`.
+
+1. **Brute force.** Dua loop, O(n²). Untuk n = 200.000 itu sekitar 2 × 10¹⁰ pasangan, terlalu lambat.
+2. **Bottleneck.** Kita mengulang pekerjaan: membandingkan setiap pasangan satu per satu. Kalau
+   dua bagian sudah terurut masing-masing, kita bisa menghitung banyak pasangan sekaligus.
+3. **Optimal.** Selagi merge sort menggabungkan `left` dan `right`, jika elemen yang diambil adalah dari
+   `right` (karena lebih kecil), maka elemen itu lebih kecil dari **semua sisa elemen di `left`**. Semua
+   itu adalah inversi, dan jumlahnya `mid - i`. Setiap inversi terhitung tepat sekali: pada saat
+   pasangannya dipisahkan oleh penggabungan di tingkat tempat keduanya pertama kali berada di sisi berbeda.
+
+Telusuri penggabungan terakhir `left = [2, 4]`, `right = [1, 3, 5]` (inversi di dalam kedua sisi: 0):
+
+| `left[i]` | `right[j]` | Diambil | Tambah inversi | Alasan |
+| --- | --- | --- | --- | --- |
+| 2 | 1 | 1 (kanan) | +2 | 1 lebih kecil dari 2 dan 4, keduanya masih di kiri |
+| 2 | 3 | 2 (kiri) | 0 | 2 tidak lebih besar dari 3 |
+| 4 | 3 | 3 (kanan) | +1 | 3 lebih kecil dari 4 (sisa kiri hanya 4) |
+| 4 | 5 | 4 (kiri) | 0 | |
+| (habis) | 5 | 5 (kanan) | 0 | sisa kanan disalin |
+
+Total 2 + 1 = 3, sesuai.
+
+<details>
+<summary>Lihat kode hitung inversi</summary>
+
+<CodeTabs src="f2/sorting/count_inversions" />
+
+Untuk soal "Count of Smaller Numbers After Self", ide yang sama dipakai tetapi array membawa
+indeks asli, dan hitungan ditambahkan ke elemen yang berasal dari kiri, bukan ke total tunggal.
+
+</details>
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />

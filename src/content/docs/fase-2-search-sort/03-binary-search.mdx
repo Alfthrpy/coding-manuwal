@@ -1,0 +1,324 @@
+---
+title: Binary Search
+description: Satu template untuk semua binary search, "cari indeks pertama yang predikatnya True", beserta lower_bound, upper_bound, dan array yang diputar.
+sidebar:
+  order: 3
+lesson:
+  id: f2-03
+  phase: 2
+  level: dasar
+  minutes: 90
+  prereq: [f2-01]
+  tags: [binary-search, lower-bound, upper-bound, rotated-array, invariant]
+signals:
+  - 'array atau rentang SUDAH TERURUT dan diminta mencari nilai, posisi sisip, atau batas'
+  - 'constraint n sampai 10^5 atau 10^6 dan diminta O(log n) atau O(n log n)'
+  - 'ada "titik balik" yang membagi data jadi dua bagian: False False False True True True'
+  - 'array terurut yang diputar (rotated), atau matriks yang tiap barisnya terurut'
+problems:
+  - title: Binary Search
+    platform: leetcode
+    url: https://leetcode.com/problems/binary-search/
+    difficulty: easy
+    note: 'template paling polos; tulis dengan first_true atau lower_bound'
+    verified: false
+  - title: Search Insert Position
+    platform: leetcode
+    url: https://leetcode.com/problems/search-insert-position/
+    difficulty: easy
+    note: 'ini persis lower_bound'
+    verified: false
+  - title: Find First and Last Position of Element in Sorted Array
+    platform: leetcode
+    url: https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/
+    difficulty: medium
+    note: 'lower_bound dan upper_bound; kembalikan [-1, -1] bila tidak ada'
+    verified: false
+  - title: Search in Rotated Sorted Array
+    platform: leetcode
+    url: https://leetcode.com/problems/search-in-rotated-sorted-array/
+    difficulty: medium
+    note: 'cari titik putar dulu, atau tentukan sisi mana yang terurut'
+    verified: false
+  - title: Find Minimum in Rotated Sorted Array
+    platform: leetcode
+    url: https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/
+    difficulty: medium
+    note: 'predikat: nums[i] <= nums[-1]'
+    verified: false
+  - title: Search a 2D Matrix
+    platform: leetcode
+    url: https://leetcode.com/problems/search-a-2d-matrix/
+    difficulty: medium
+    note: 'anggap matriks sebagai array rata; indeks i menjadi baris i // kolom, kolom i % kolom'
+    verified: false
+  - title: Climbing the Leaderboard
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/climbing-the-leaderboard/problem
+    difficulty: medium
+    note: 'peringkat unik terurut menurun; cari posisi tiap skor dengan binary search'
+    verified: false
+  - title: Pairs
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/pairs/problem
+    difficulty: medium
+    note: 'sort lalu cari x + k dengan binary search, atau pakai set'
+    verified: false
+  - title: Maximum Subarray Sum
+    platform: hackerrank
+    url: https://www.hackerrank.com/challenges/maximum-subarray-sum/problem
+    difficulty: hard
+    note: 'prefix sum modulo m; untuk tiap prefix cari prefix sebelumnya yang tepat di atasnya dengan lower_bound'
+    verified: false
+---
+
+import CodeTabs from '../../../components/CodeTabs.astro';
+import ComplexityTable from '../../../components/ComplexityTable.astro';
+import Signals from '../../../components/Signals.astro';
+import Pitfalls from '../../../components/Pitfalls.astro';
+import ProblemList from '../../../components/ProblemList.tsx';
+import LessonDone from '../../../components/LessonDone.tsx';
+import BinarySearchViz from '../../../components/viz/BinarySearchViz.tsx';
+
+{/* 1 */}
+
+## 1. Intuisi
+
+Kamu mencari satu halaman di buku telepon. Kamu tidak membaca dari halaman pertama; kamu membuka
+di tengah, melihat halaman itu terlalu depan atau terlalu belakang, lalu membuang separuh buku yang
+pasti salah. Ulangi. Setiap tebakan membuang separuh kemungkinan, jadi 1.000.000 halaman cukup
+sekitar 20 tebakan, bukan 1.000.000.
+
+Itu binary search: O(log n) bukan O(n). Syaratnya satu: data **terurut**, atau lebih umum, ada
+**pertanyaan ya/tidak yang jawabannya berubah tepat satu kali** di sepanjang rentang.
+
+### Satu template untuk semuanya
+
+Kebanyakan bug binary search datang dari variasi: `lo <= hi` atau `lo < hi`, `hi = mid` atau `mid - 1`,
+`n` atau `n - 1`. Hindari semua variasi itu dengan **satu** pertanyaan:
+
+> **Cari indeks pertama `x` di `[lo, hi)` yang membuat `pred(x)` bernilai True.**
+
+Asumsinya `pred` monoton: `False False False True True True`. Rentang ditulis **setengah terbuka**
+`[lo, hi)`, artinya `lo` termasuk dan `hi` tidak. Bila tidak ada yang True, jawabannya `hi`.
+
+**Invariant:** semua indeks `< lo` pasti `False`, dan semua indeks `>= hi` pasti `True`. Jawabannya
+selalu berada di `[lo, hi]`.
+
+Dari invariant itu langkahnya tidak punya pilihan lain. Ambil `mid` di tengah:
+
+- `pred(mid)` True: `mid` bisa jadi jawaban, tetapi mungkin ada yang lebih kiri. Simpan `mid` di rentang:
+  `hi = mid`.
+- `pred(mid)` False: `mid` dan semua di kirinya pasti bukan jawaban. Buang: `lo = mid + 1`.
+
+Loop berjalan selama `lo < hi`. Rentang selalu mengecil (`hi` turun atau `lo` naik), jadi pasti berhenti,
+dan saat `lo == hi` itulah jawabannya.
+
+### lower_bound dan upper_bound hanyalah pilihan predikat
+
+- `lower_bound(target)`: indeks pertama dengan `nums[i] >= target`. Predikat: `nums[i] >= target`.
+- `upper_bound(target)`: indeks pertama dengan `nums[i] > target`. Predikat: `nums[i] > target`.
+
+Dari keduanya: posisi sisip `target` adalah `lower_bound`; jumlah kemunculan `target` adalah
+`upper_bound - lower_bound`; apakah `target` ada adalah `lower_bound < n` dan `nums[lower_bound] == target`.
+
+| `nums = [1, 3, 3, 5, 8]` | `lower_bound` | `upper_bound` | Jumlah kemunculan |
+| --- | --- | --- | --- |
+| `target = 3` | 1 | 3 | 2 |
+| `target = 4` | 3 | 3 | 0 |
+| `target = 9` | 5 | 5 | 0 |
+
+{/* 2 */}
+
+## 2. Visualisasi
+
+<BinarySearchViz client:visible />
+
+Saat menekan ▶, perhatikan:
+
+- `lo` dan `hi` memagari bagian yang masih mungkin. Yang di luar pagar sudah dicoret. `hi` bisa berada
+  di luar array (indeks n), itu wajar karena `hi` tidak termasuk.
+- `mid` selalu di tengah rentang. Setelah perbandingan, **separuh** rentang dibuang. Itulah alasan
+  jumlah langkah hanya log₂ n.
+- Saat `lo` bertemu `hi`, pencarian selesai. Cek apakah nilai di `lo` memang sama dengan target:
+  kalau tidak, `lo` adalah posisi sisip.
+- Coba target yang **tidak ada** (misalnya 10 atau 100) dan target yang **kembar**, untuk melihat
+  bahwa yang ditemukan selalu kemunculan pertama.
+
+{/* 3 */}
+
+## 3. Sinyal di soal
+
+<Signals>
+
+- data **sudah terurut** dan soal minta nilai, posisi sisip, batas bawah, atau batas atas
+- constraint besar (n sampai 10⁵ hingga 10⁶) dan diminta O(log n) atau O(n log n)
+- ada **titik balik** yang membagi rentang: `False False True True`
+- array terurut yang **diputar**, atau matriks yang barisnya terurut
+- "cari yang pertama" atau "cari yang terakhir" dari sesuatu yang monoton
+
+<Fragment slot="no">
+
+- data tidak terurut dan tidak boleh diurutkan karena indeks asli dibutuhkan: pakai hashing (f1-02)
+- yang dicari adalah **nilai optimal** yang jawabannya bukan indeks array: itu binary search pada jawaban, lesson berikutnya
+- data sering diubah di antara pencarian: pakai struktur data terurut seperti tree atau sorted list
+
+</Fragment>
+</Signals>
+
+{/* 4 */}
+
+## 4. Template
+
+### first_true: template tunggal
+
+Indeks terkecil di `[lo, hi)` dengan `pred` True, atau `hi` bila tidak ada.
+
+<CodeTabs src="f2/binary_search/first_true" />
+
+Baris kunci:
+
+- `mid = lo + (hi - lo) // 2`, bukan `(lo + hi) // 2`. Di Python dan JavaScript keduanya sama untuk angka
+  biasa, tetapi di C++ dan Java `lo + hi` bisa meluap. Pakai bentuk aman sebagai kebiasaan.
+- Dua cabang hanya `hi = mid` dan `lo = mid + 1`. Tidak ada `mid - 1`, tidak ada `lo = mid`.
+  Itulah yang membuat loop tidak mungkin macet.
+- Bila `pred` mahal (misalnya menjalankan simulasi), biayanya dikalikan log(hi - lo).
+
+### lower_bound dan upper_bound
+
+Dua turunan paling sering dipakai, ditulis langsung pada array.
+
+<CodeTabs src="f2/binary_search/lower_bound" />
+
+<CodeTabs src="f2/binary_search/upper_bound" />
+
+Satu-satunya beda dari `lower_bound`: `>` bukan `>=`. Di Python, keduanya sudah tersedia sebagai
+`bisect.bisect_left` dan `bisect.bisect_right`. Di TypeScript tidak ada bawaan, jadi tulis sendiri.
+
+<details>
+<summary>Array terurut yang diputar (rotated)</summary>
+
+Array `[4, 5, 6, 7, 0, 1, 2]` adalah `[0, 1, 2, 4, 5, 6, 7]` yang diputar. Dua tahap, keduanya memakai
+template yang sama:
+
+1. **Cari titik putar:** indeks pertama dengan `nums[i] <= nums[-1]`. Di contoh itu indeks 4 (nilai 0).
+   Predikatnya monoton: semua yang di kiri titik putar lebih besar dari elemen terakhir, semua yang
+   di kanannya (termasuk dirinya) tidak.
+2. **Binary search biasa** pada array "virtual" `nums[(i + pivot) % n]`, yang sudah terurut.
+
+<CodeTabs src="f2/binary_search/search_rotated" />
+
+Versi ini mengasumsikan nilai **unik** (seperti soal "Search in Rotated Sorted Array"). Bila ada
+duplikat, predikat `nums[i] <= nums[-1]` tidak lagi monoton dan worst-case menjadi O(n).
+
+</details>
+
+<details>
+<summary>Matriks yang terurut</summary>
+
+Bila baris matriks terurut dan elemen pertama tiap baris lebih besar dari elemen terakhir baris
+sebelumnya, matriks itu sebenarnya satu array panjang yang dilipat. Binary search pada indeks
+`0 .. rows * cols - 1`, lalu terjemahkan indeks `i` menjadi `matrix[i // cols][i % cols]`.
+
+</details>
+
+{/* 5 */}
+
+## 5. Kompleksitas
+
+<ComplexityTable
+  rows={[
+    {
+      kasus: 'first_true / lower_bound / upper_bound',
+      waktu: 'O(log n)',
+      memori: 'O(1)',
+      kenapa: 'rentang dibelah dua tiap iterasi, paling banyak ceil(log₂(n + 1)) iterasi',
+    },
+    {
+      kasus: 'Search rotated (nilai unik)',
+      waktu: 'O(log n)',
+      memori: 'O(1)',
+      kenapa: 'dua binary search berurutan',
+    },
+    {
+      kasus: 'Search matriks terurut',
+      waktu: 'O(log(baris × kolom))',
+      memori: 'O(1)',
+      kenapa: 'satu binary search pada indeks rata',
+    },
+    {
+      kasus: 'first_true dengan pred mahal',
+      waktu: 'O(log(hi - lo) × biaya pred)',
+      memori: 'O(1)',
+      kenapa: 'pred dipanggil sekali per iterasi',
+    },
+  ]}
+/>
+
+Semua angka di atas adalah worst-case.
+
+{/* 6 */}
+
+## 6. Jebakan
+
+<Pitfalls>
+
+1. **Data tidak terurut.** Binary search tetap jalan dan memberi jawaban salah tanpa error.
+2. **Mencampur gaya.** `while lo <= hi` bersama `hi = mid` membuat loop tak berujung: saat `lo == hi == mid`, tidak ada yang berubah. `hi = len(nums) - 1` bersama `lo < hi` membuat jawaban "tidak ada" (indeks n) tak bisa terwakili. Pilih satu gaya (di sini: `[lo, hi)`, `lo < hi`, `hi = mid`, `lo = mid + 1`) dan jangan campur.
+3. **Mengakses `nums[lo]` setelah loop tanpa mengecek `lo < n`.** Jika semua elemen lebih kecil dari target, `lo == n` dan indeksnya di luar array.
+4. **Predikat tidak monoton.** Binary search hanya benar bila perubahan `False` ke `True` terjadi tepat sekali.
+5. **Duplikat.** Binary search klasik yang berhenti saat `nums[mid] == target` tidak menjamin kemunculan pertama atau terakhir. Pakai `lower_bound` / `upper_bound`.
+6. **Overflow `lo + hi`** di C++ dan Java. Selalu tulis `lo + (hi - lo) // 2`.
+7. **Soal meminta indeks yang terakhir (bukan pertama).** Jawabannya `upper_bound(target) - 1`, dan harus dicek `>= 0` dan nilainya benar sama dengan target.
+8. **Array diputar dengan duplikat.** Template rotated di sini mengasumsikan nilai unik.
+
+</Pitfalls>
+
+{/* 7 */}
+
+## 7. Contoh dibedah: Find First and Last Position
+
+Array terurut `nums`, kembalikan indeks pertama dan terakhir dari `target`, atau `[-1, -1]` bila tidak ada.
+Contoh: `[5, 7, 7, 8, 8, 10]` dengan `target = 8` menghasilkan `[3, 4]`.
+
+1. **Brute force.** Scan dari kiri untuk yang pertama, dari kanan untuk yang terakhir: O(n). Untuk satu
+   pencarian itu tidak buruk, tetapi soal ini memaksa O(log n) karena n bisa 10⁵ dan pencarian bisa banyak.
+2. **Bottleneck.** Binary search biasa berhenti di **salah satu** kemunculan, tidak tentu yang pertama
+   atau terakhir. Kamu perlu batas, bukan satu titik.
+3. **Optimal.** Gunakan dua batas:
+   - `first = lower_bound(target)`: indeks pertama yang `>= target`.
+   - `last = upper_bound(target) - 1`: indeks terakhir yang `<= target`.
+   - Jika `first == n` atau `nums[first] != target`, target tidak ada.
+
+Telusuri `[5, 7, 7, 8, 8, 10]`, `target = 8`:
+
+| Langkah | Hasil | Arti |
+| --- | --- | --- |
+| `lower_bound(8)` | 3 | indeks pertama dengan nilai >= 8 |
+| `nums[3]` | 8 | sama dengan target, jadi target ada |
+| `upper_bound(8)` | 5 | indeks pertama dengan nilai > 8 |
+| `upper_bound(8) - 1` | 4 | indeks terakhir yang bernilai 8 |
+
+Jawaban `[3, 4]`. Untuk `target = 6`: `lower_bound = 1`, `nums[1] = 7 != 6`, sehingga `[-1, -1]`.
+
+<details>
+<summary>Lihat kode lower_bound dan upper_bound</summary>
+
+<CodeTabs src="f2/binary_search/lower_bound" />
+
+<CodeTabs src="f2/binary_search/upper_bound" />
+
+Untuk LeetCode, bungkus ke `class Solution` dengan method `searchRange` yang memanggil keduanya.
+
+</details>
+
+{/* 8 */}
+
+## 8. Latihan
+
+Kerjakan dari atas ke bawah. Untuk setiap soal, tulis dulu predikatnya dalam satu kalimat ("indeks
+pertama yang ..."), baru tulis kodenya. Centang soal yang sudah kamu selesaikan tanpa melihat solusi.
+
+<ProblemList problems={frontmatter.problems} client:load />
+
+<LessonDone id={frontmatter.lesson.id} client:load />

@@ -27,7 +27,7 @@ Status: ⬜ belum · 🟡 sedang/sebagian · ✅ selesai · ⛔ menunggu keputus
 | H2 | 04 | Viz framework + semua view primitif + lesson acuan f1-03 | berurutan | 03 | ✅ |
 | H2 | 05 | Lane: Fase 0 Fondasi (6) + Mulai di sini | paralel | 04 | ⬜ |
 | H2 | 06 | Lane: Fase 1 Linear (8 sisa) + Deque/ListNode | paralel | 04 | ⬜ |
-| H2 | 07 | Lane: Fase 2 + Fase 3 (7) | paralel | 04 | ⬜ |
+| H2 | 07 | Lane: Fase 2 + Fase 3 (7) | paralel | 04 | ✅ |
 | H2 | 08 | Lane: Fase 4 Tree (5) + Heap/Trie/TreeNode | paralel | 04 | ⬜ |
 | H2 | 09 | Lane: Fase 5 Graph (7) + DSU | paralel | 04 | ⬜ |
 | H3 | 10 | Lane: Fase 6 Greedy (3) + f9-01, f9-03 | paralel | 04 | ⬜ |
@@ -171,15 +171,15 @@ Status: ⬜ · Branch: `lane/s06-fase-1`
 - [ ] Toolkit: `deque` (ts), `list_node` (py/ts).
 
 ## Sesi 07 — Lane: Fase 2 + Fase 3
-Status: ⬜ · Branch: `lane/s07-fase-2-3`
+Status: ✅ · Branch: `lane/s07-fase-2-3`
 
-- [ ] f2-01 Algoritma Sorting.
-- [ ] f2-02 Custom Sort & Sorting sebagai Teknik.
-- [ ] f2-03 Binary Search (**viz prioritas**).
-- [ ] f2-04 Binary Search on Answer.
-- [ ] f3-01 Divide & Conquer.
-- [ ] f3-02 Backtracking Dasar (**viz prioritas**: pohon keputusan).
-- [ ] f3-03 Backtracking Lanjut & Pruning.
+- [x] f2-01 Algoritma Sorting.
+- [x] f2-02 Custom Sort & Sorting sebagai Teknik.
+- [x] f2-03 Binary Search (**viz prioritas**).
+- [x] f2-04 Binary Search on Answer.
+- [x] f3-01 Divide & Conquer.
+- [x] f3-02 Backtracking Dasar (**viz prioritas**: pohon keputusan).
+- [x] f3-03 Backtracking Lanjut & Pruning.
 
 ## Sesi 08 — Lane: Fase 4 Tree
 Status: ⬜ · Branch: `lane/s08-fase-4`
